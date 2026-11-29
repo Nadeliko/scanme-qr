@@ -243,9 +243,25 @@ export async function generateExportFile(
     };
   }
 
-  // PDF Export (dynamically imports jsPDF only when user clicks PDF)
+  // PDF Export: flatten onto solid white RGB canvas (no alpha channel) and embed high-quality JPEG
+  // to avoid jsPDF RGBA/PNG sMask stream corruption on large canvases.
   const { jsPDF } = await import('jspdf');
-  const dataUrl = canvas.toDataURL('image/png', 1.0);
+  const maxPdfPx = 1400;
+  const pdfScale = Math.min(1, maxPdfPx / Math.max(canvas.width, canvas.height));
+  const pdfCanvas = document.createElement('canvas');
+  pdfCanvas.width = Math.max(1, Math.round(canvas.width * pdfScale));
+  pdfCanvas.height = Math.max(1, Math.round(canvas.height * pdfScale));
+  const pdfCtx = pdfCanvas.getContext('2d');
+  if (!pdfCtx) {
+    throw new Error('Canvas 2D context unavailable for PDF export.');
+  }
+  pdfCtx.fillStyle = '#ffffff';
+  pdfCtx.fillRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+  pdfCtx.imageSmoothingEnabled = true;
+  pdfCtx.imageSmoothingQuality = 'high';
+  pdfCtx.drawImage(canvas, 0, 0, pdfCanvas.width, pdfCanvas.height);
+
+  const jpegDataUrl = pdfCanvas.toDataURL('image/jpeg', 0.96);
   const pdf = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -254,14 +270,15 @@ export async function generateExportFile(
 
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
-  const aspect = canvas.height / canvas.width;
+  const aspect = pdfCanvas.height / pdfCanvas.width;
   const targetWidth = 110;
   const targetHeight = targetWidth * aspect;
   const x = (pageWidth - targetWidth) / 2;
   const y = (pageHeight - targetHeight) / 2;
 
-  pdf.addImage(dataUrl, 'PNG', x, y, targetWidth, targetHeight);
-  const pdfBlob = pdf.output('blob');
+  pdf.addImage(jpegDataUrl, 'JPEG', x, y, targetWidth, targetHeight);
+  const pdfBuffer = pdf.output('arraybuffer');
+  const pdfBlob = new Blob([pdfBuffer], { type: 'application/pdf' });
 
   return {
     blobUrl: URL.createObjectURL(pdfBlob),

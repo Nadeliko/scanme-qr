@@ -223,53 +223,43 @@ export function QrStudio() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+    <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:py-10">
       {/* Hero Header */}
-      <div className="mb-8 max-w-3xl">
-        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl">
+      <div className="mb-5 max-w-3xl sm:mb-8">
+        <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl">
           {t('headline')}
         </h1>
-        <p className="mt-2.5 text-base font-medium text-zinc-600 sm:text-lg">
+        <p className="mt-1.5 text-sm font-medium text-zinc-600 sm:mt-2.5 sm:text-lg">
           {t('subheadline')}
         </p>
       </div>
 
-      {/* Main 2-Column Split Studio (60% Controls / 40% Sticky Preview) */}
-      <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
-        {/* Left Column — 60% (7 of 12 cols on lg) */}
-        <div className="space-y-6 lg:col-span-7">
-          {/* QR Type Tabs + Dynamic Input Card */}
-          <section className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-studio sm:p-6">
-            <QrTypeTabs
+      {/* Responsive Split Studio:
+          - Mobile: Input -> Preview & Download -> Customization Accordions (zero long scrolling!)
+          - Desktop (lg): 60% Left (Input + Accordions) / 40% Right Sticky Preview */}
+      <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-8">
+        {/* 1. QR Type Tabs + Dynamic Input Card */}
+        <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6 lg:col-span-7 lg:col-start-1 lg:row-start-1">
+          <QrTypeTabs
+            activeType={activeType}
+            onSelectType={setActiveType}
+            showPromptPay={isThaiIp}
+          />
+
+          <div className="mt-4 border-t border-zinc-100 pt-4 sm:mt-5 sm:pt-5">
+            <QrInputForm
               activeType={activeType}
-              onSelectType={setActiveType}
-              showPromptPay={isThaiIp}
+              formState={formState}
+              onChange={handleFormChange}
             />
+          </div>
+        </section>
 
-            <div className="mt-5 border-t border-zinc-100 pt-5">
-              <QrInputForm
-                activeType={activeType}
-                formState={formState}
-                onChange={handleFormChange}
-              />
-            </div>
-          </section>
-
-          {/* Collapsible Customization Accordions */}
-          <section>
-            <CustomizationAccordions
-              style={styleConfig}
-              onChange={setStyleConfig}
-              onReset={() => setStyleConfig(INITIAL_STYLE_CONFIG)}
-            />
-          </section>
-        </div>
-
-        {/* Right Column — 40% (5 of 12 cols on lg, sticky on desktop) */}
-        <aside className="lg:sticky lg:top-24 lg:col-span-5">
-          <div className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-studio sm:p-6">
+        {/* 2. Live Preview & Export (appears right under Input on mobile; sticky right column on desktop) */}
+        <aside className="lg:sticky lg:top-24 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6">
             {/* Preview Header */}
-            <div className="mb-5 flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-between sm:mb-5">
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                 {t('preview.liveLabel')}
               </span>
@@ -280,7 +270,7 @@ export function QrStudio() {
             </div>
 
             {/* Live QR Preview Canvas */}
-            <div className="flex justify-center rounded-2xl bg-zinc-50/90 px-4 py-6">
+            <div className="flex justify-center rounded-2xl bg-zinc-50/90 px-3 py-5 sm:px-4 sm:py-6">
               <QrPreviewCanvas
                 ref={previewRef}
                 payload={debouncedPayload}
@@ -291,7 +281,7 @@ export function QrStudio() {
             </div>
 
             {/* Live Scannability & Contrast Meter (uses real rendered pixels when Image QR is active) */}
-            <div className="mt-5">
+            <div className="mt-4 sm:mt-5">
               <ScannabilityMeter
                 report={
                   styleConfig.imageQrDataUrl && imageContrastReport
@@ -311,12 +301,12 @@ export function QrStudio() {
             )}
 
             {/* Export & Member Save Actions */}
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-4 space-y-2.5 sm:mt-5">
               <button
                 type="button"
                 disabled={isExporting}
                 onClick={() => handleExport('png')}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Download className="h-4 w-4" />
                 <span>
@@ -331,7 +321,7 @@ export function QrStudio() {
                   type="button"
                   disabled={isExporting}
                   onClick={() => handleExport('svg')}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-60"
+                  className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-60"
                 >
                   <FileCode2 className="h-3.5 w-3.5" />
                   {t('preview.export.downloadSvg')}
@@ -340,7 +330,7 @@ export function QrStudio() {
                   type="button"
                   disabled={isExporting}
                   onClick={() => handleExport('pdf')}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-60"
+                  className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-60"
                 >
                   <FileText className="h-3.5 w-3.5" />
                   {t('preview.export.downloadPdf')}
@@ -351,7 +341,7 @@ export function QrStudio() {
                 type="button"
                 disabled={isSaving}
                 onClick={handleSaveToAccount}
-                className={`flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                className={`flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
                   savedFeedback
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                     : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
@@ -372,6 +362,15 @@ export function QrStudio() {
             </div>
           </div>
         </aside>
+
+        {/* 3. Collapsible Customization Accordions */}
+        <section className="lg:col-span-7 lg:col-start-1 lg:row-start-2">
+          <CustomizationAccordions
+            style={styleConfig}
+            onChange={setStyleConfig}
+            onReset={() => setStyleConfig(INITIAL_STYLE_CONFIG)}
+          />
+        </section>
       </div>
 
       {/* Monetization Zone A: Responsive Banner Below Main Studio */}

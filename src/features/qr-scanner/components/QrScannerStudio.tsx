@@ -288,21 +288,21 @@ export function QrScannerStudio() {
   const ResultTypeIcon = result ? TYPE_ICONS[result.type] : ScanLine;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+    <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:py-10">
       {/* Hero Header */}
-      <div className="mb-8 max-w-3xl">
-        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl">
+      <div className="mb-5 max-w-3xl sm:mb-8">
+        <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl">
           {t('title')}
         </h1>
-        <p className="mt-2.5 text-base font-medium text-zinc-600 sm:text-lg">
+        <p className="mt-1.5 text-sm font-medium text-zinc-600 sm:mt-2.5 sm:text-lg">
           {t('subtitle')}
         </p>
       </div>
 
       {/* 2-Column Split Scanner Studio */}
-      <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+      <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-8">
         {/* Left Column (60%): Camera or Upload/Paste */}
-        <section className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-studio sm:p-6 lg:col-span-7">
+        <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6 lg:col-span-7">
           {/* Mode Tabs */}
           <div
             role="tablist"
@@ -354,7 +354,7 @@ export function QrScannerStudio() {
 
           {tab === 'camera' ? (
             <div className="mt-5 space-y-4">
-              <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950">
+              <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 sm:aspect-[4/3]">
                 <video
                   ref={videoRef}
                   playsInline

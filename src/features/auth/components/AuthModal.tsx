@@ -40,15 +40,29 @@ export function AuthModal({
   const handleGoogleSignIn = async () => {
     setError(null);
     setNotice(null);
-
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      setError(t('errors.supabaseNotConfigured'));
-      return;
-    }
-
     setOauthLoading(true);
+
     try {
+      // Prefer direct Google OAuth on our own domain (hides *.supabase.co on Google consent screen)
+      const checkRes = await fetch('/api/auth/google?check=1', {
+        cache: 'no-store',
+      });
+      if (checkRes.ok) {
+        const { enabled } = (await checkRes.json()) as { enabled?: boolean };
+        if (enabled) {
+          window.location.href = `/api/auth/google?next=/${locale}`;
+          return;
+        }
+      }
+
+      // Fallback to standard Supabase OAuth if GOOGLE_CLIENT_ID/SECRET aren't set yet
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) {
+        setError(t('errors.supabaseNotConfigured'));
+        setOauthLoading(false);
+        return;
+      }
+
       const redirectTo = `${window.location.origin}/auth/callback?next=/${locale}`;
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: 'google',

@@ -222,47 +222,58 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Nav Row */}
-      <div className="flex items-center gap-1.5 border-t border-zinc-100 px-4 py-2 md:hidden">
-        <Link
-          href="/"
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            isGenerator ? 'bg-zinc-900 text-white' : 'text-zinc-600'
-          }`}
-        >
-          {t('generator')}
-        </Link>
-        <Link
-          href="/scan"
-          className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            isScanner ? 'bg-zinc-900 text-white' : 'text-zinc-600'
-          }`}
-        >
-          <ScanLine className="h-3.5 w-3.5" />
-          {t('scanner')}
-        </Link>
-        {user && (
+      {/* Mobile Nav Row — clean segmented pills with thumb-friendly tap targets */}
+      <div className="border-t border-zinc-100 bg-zinc-50/80 px-3 py-2 md:hidden">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <Link
-            href="/dashboard"
-            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              isDashboard ? 'bg-zinc-900 text-white' : 'text-zinc-600'
+            href="/"
+            className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+              isGenerator
+                ? 'bg-zinc-900 text-white shadow-sm'
+                : 'border border-zinc-200 bg-white text-zinc-700'
             }`}
           >
-            <Bookmark className="h-3.5 w-3.5" />
-            {t('dashboard')}
+            <QrCode className="h-3.5 w-3.5" />
+            {t('generator')}
           </Link>
-        )}
-        {isAdmin && (
           <Link
-            href="/admin"
-            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              isAdminPage ? 'bg-emerald-600 text-white' : 'text-emerald-700'
+            href="/scan"
+            className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+              isScanner
+                ? 'bg-zinc-900 text-white shadow-sm'
+                : 'border border-zinc-200 bg-white text-zinc-700'
             }`}
           >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            {t('admin')}
+            <ScanLine className="h-3.5 w-3.5" />
+            {t('scanner')}
           </Link>
-        )}
+          {user && (
+            <Link
+              href="/dashboard"
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                isDashboard
+                  ? 'bg-zinc-900 text-white shadow-sm'
+                  : 'border border-zinc-200 bg-white text-zinc-700'
+              }`}
+            >
+              <Bookmark className="h-3.5 w-3.5" />
+              {t('dashboard')}
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                isAdminPage
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {t('admin')}
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );
