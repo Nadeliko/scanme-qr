@@ -38,6 +38,11 @@ export async function GET(request: NextRequest) {
   }
 
   const state = crypto.randomBytes(24).toString('hex');
+  const rawNonce = crypto.randomBytes(16).toString('hex');
+  const hashedNonce = crypto
+    .createHash('sha256')
+    .update(rawNonce)
+    .digest('hex');
   const redirectUri = `${origin}/api/auth/google/callback`;
 
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
@@ -46,12 +51,13 @@ export async function GET(request: NextRequest) {
   authUrl.searchParams.set('response_type', 'code');
   authUrl.searchParams.set('scope', 'openid email profile');
   authUrl.searchParams.set('state', state);
+  authUrl.searchParams.set('nonce', hashedNonce);
   authUrl.searchParams.set('prompt', 'select_account');
 
   const response = NextResponse.redirect(authUrl.toString());
   response.cookies.set(
     GOOGLE_OAUTH_COOKIE,
-    JSON.stringify({ state, next: safeNext }),
+    JSON.stringify({ state, rawNonce, next: safeNext }),
     {
       httpOnly: true,
       sameSite: 'lax',

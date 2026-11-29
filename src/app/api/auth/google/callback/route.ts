@@ -6,6 +6,7 @@ const GOOGLE_OAUTH_COOKIE = 'scanme_google_oauth';
 
 interface StoredOAuthState {
   state: string;
+  rawNonce?: string;
   next: string;
 }
 
@@ -80,9 +81,11 @@ export async function GET(request: NextRequest) {
     const { error: sbError } = await supabase.auth.signInWithIdToken({
       provider: 'google',
       token: tokenData.id_token,
+      ...(stored.rawNonce ? { nonce: stored.rawNonce } : {}),
     });
 
     if (sbError) {
+      console.error('Supabase signInWithIdToken error:', sbError.message);
       return failRedirect('supabase_id_token_failed');
     }
 

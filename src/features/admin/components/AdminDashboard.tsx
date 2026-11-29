@@ -305,9 +305,9 @@ export function AdminDashboard() {
 
       {/* TAB 1: Overview (Traffic & Download Charts + Formats + System Health) */}
       {activeTab === 'overview' && (
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* 7-Day Traffic & Downloads Dual Bar Chart */}
-          <section className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-studio lg:col-span-7">
+          <section className="min-w-0 rounded-3xl border border-zinc-200 bg-white p-5 shadow-studio sm:p-6 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-zinc-500" />
@@ -367,7 +367,7 @@ export function AdminDashboard() {
           </section>
 
           {/* Breakdown by QR Type + Export Format Split */}
-          <section className="space-y-6 rounded-3xl border border-zinc-200 bg-white p-6 shadow-studio lg:col-span-5">
+          <section className="min-w-0 space-y-6 rounded-3xl border border-zinc-200 bg-white p-5 shadow-studio sm:p-6 lg:col-span-5">
             <div>
               <div className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-zinc-500" />

@@ -300,9 +300,9 @@ export function QrScannerStudio() {
       </div>
 
       {/* 2-Column Split Scanner Studio */}
-      <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-8">
         {/* Left Column (60%): Camera or Upload/Paste */}
-        <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6 lg:col-span-7">
+        <section className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6 lg:col-span-7">
           {/* Mode Tabs */}
           <div
             role="tablist"
@@ -484,7 +484,7 @@ export function QrScannerStudio() {
         </section>
 
         {/* Right Column (40%): Smart Result & History */}
-        <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-5">
+        <aside className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:col-span-5 lg:space-y-6">
           <div className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-studio sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">

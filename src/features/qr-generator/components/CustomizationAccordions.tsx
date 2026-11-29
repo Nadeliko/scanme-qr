@@ -368,7 +368,7 @@ export function CustomizationAccordions({
               <p className="text-xs font-semibold text-zinc-600">
                 {t('shapes.dots')}
               </p>
-              <div className="mt-2 grid grid-cols-3 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {DOT_STYLE_OPTIONS.map((dot) => (
                   <button
                     key={dot}

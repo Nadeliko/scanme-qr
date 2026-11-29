@@ -237,9 +237,9 @@ export function QrStudio() {
       {/* Responsive Split Studio:
           - Mobile: Input -> Preview & Download -> Customization Accordions (zero long scrolling!)
           - Desktop (lg): 60% Left (Input + Accordions) / 40% Right Sticky Preview */}
-      <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-8">
         {/* 1. QR Type Tabs + Dynamic Input Card */}
-        <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6 lg:col-span-7 lg:col-start-1 lg:row-start-1">
+        <section className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6 lg:col-span-7 lg:col-start-1 lg:row-start-1">
           <QrTypeTabs
             activeType={activeType}
             onSelectType={setActiveType}
@@ -256,7 +256,7 @@ export function QrStudio() {
         </section>
 
         {/* 2. Live Preview & Export (appears right under Input on mobile; sticky right column on desktop) */}
-        <aside className="lg:sticky lg:top-24 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
           <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6">
             {/* Preview Header */}
             <div className="mb-4 flex items-center justify-between sm:mb-5">
@@ -364,7 +364,7 @@ export function QrStudio() {
         </aside>
 
         {/* 3. Collapsible Customization Accordions */}
-        <section className="lg:col-span-7 lg:col-start-1 lg:row-start-2">
+        <section className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-2">
           <CustomizationAccordions
             style={styleConfig}
             onChange={setStyleConfig}

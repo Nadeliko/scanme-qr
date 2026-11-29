@@ -108,14 +108,14 @@ export const QrPreviewCanvas = forwardRef<
   const frameLabel = (style.frameText.trim() || 'SCAN ME').toUpperCase();
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex w-full max-w-full flex-col items-center">
       <div
-        className="transition-all duration-200"
+        className="max-w-full transition-all duration-200"
         style={
           style.frameStyle !== 'none'
             ? {
                 backgroundColor: style.frameColor,
-                padding: '14px',
+                padding: '12px',
                 borderRadius: '20px',
               }
             : undefined
@@ -123,7 +123,7 @@ export const QrPreviewCanvas = forwardRef<
       >
         {style.frameStyle === 'top' && (
           <div
-            className="pb-2.5 text-center text-sm font-extrabold tracking-wide"
+            className="pb-2 text-center text-sm font-extrabold tracking-wide"
             style={{ color: style.frameTextColor }}
           >
             {frameLabel}
@@ -131,7 +131,7 @@ export const QrPreviewCanvas = forwardRef<
         )}
 
         <div
-          className="relative flex h-[264px] w-[264px] items-center justify-center overflow-hidden rounded-2xl border border-zinc-200/80 p-2 shadow-sm"
+          className="relative flex aspect-square w-[min(264px,calc(100vw-80px))] items-center justify-center overflow-hidden rounded-2xl border border-zinc-200/80 p-2 shadow-sm sm:h-[264px] sm:w-[264px]"
           style={{ backgroundColor: style.backgroundColor }}
         >
           {!isMounted && (
