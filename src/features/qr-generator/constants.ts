@@ -1,11 +1,11 @@
 import type { DotType, CornerSquareType, CornerDotType } from 'qr-code-styling';
 import type { QrFormState, QrStyleConfig, PresetLogoId } from './types';
 
-export const DEFAULT_QR_FALLBACK_URL = 'https://scanme-qr.com';
+export const DEFAULT_QR_FALLBACK_URL = 'https://scanme-qr.vercel.app';
 
 export const INITIAL_FORM_STATE: QrFormState = {
   url: {
-    url: 'https://scanme-qr.com',
+    url: 'https://scanme-qr.vercel.app',
   },
   wifi: {
     ssid: '',
