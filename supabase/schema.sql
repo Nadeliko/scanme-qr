@@ -1,0 +1,60 @@
+-- Run this SQL in Supabase Dashboard -> SQL Editor
+-- 1. Member saved QR codes table (with Row Level Security)
+
+create table if not exists public.saved_qrs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  label text not null,
+  type text not null,
+  payload text not null,
+  style jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_saved_qrs_user_created
+  on public.saved_qrs (user_id, created_at desc);
+
+alter table public.saved_qrs enable row level security;
+
+drop policy if exists "Users can view own saved QRs" on public.saved_qrs;
+create policy "Users can view own saved QRs"
+  on public.saved_qrs
+  for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert own saved QRs" on public.saved_qrs;
+create policy "Users can insert own saved QRs"
+  on public.saved_qrs
+  for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete own saved QRs" on public.saved_qrs;
+create policy "Users can delete own saved QRs"
+  on public.saved_qrs
+  for delete
+  using (auth.uid() = user_id);
+
+-- 2. Privacy-first anonymous analytics table (Traffic, Free Downloads, Scans)
+-- Never stores user URLs, Wi-Fi passwords, or personal payloads.
+
+create table if not exists public.analytics_events (
+  id uuid primary key default gen_random_uuid(),
+  event_type text not null check (event_type in ('page_view', 'qr_download', 'qr_scan')),
+  qr_type text,
+  format text,
+  is_image_qr boolean not null default false,
+  is_member boolean not null default false,
+  locale text,
+  country text,
+  path text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_analytics_events_created
+  on public.analytics_events (created_at desc);
+
+create index if not exists idx_analytics_events_type_created
+  on public.analytics_events (event_type, created_at desc);
+
+alter table public.analytics_events enable row level security;
+-- No public read/write policies: written & queried strictly on the server via SUPABASE_SERVICE_ROLE_KEY.

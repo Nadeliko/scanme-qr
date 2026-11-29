@@ -1,0 +1,69 @@
+import type { QrContentType } from '@/features/qr-generator/types';
+
+export interface AdminUserRow {
+  id: string;
+  name: string;
+  email: string;
+  provider: string;
+  createdAt: string;
+  lastSignInAt: string | null;
+  qrCount: number;
+  isAdmin: boolean;
+}
+
+export interface AdminQrRow {
+  id: string;
+  userId: string;
+  ownerEmail: string;
+  label: string;
+  type: QrContentType;
+  payload: string;
+  createdAt: string;
+}
+
+export interface AdminTypeStat {
+  type: QrContentType;
+  count: number;
+  percentage: number;
+}
+
+export interface AdminDailyStat {
+  date: string; // YYYY-MM-DD
+  label: string; // e.g. 29/11
+  views: number;
+  downloads: number;
+  scans: number;
+}
+
+export interface AdminFormatStat {
+  format: 'png' | 'svg' | 'pdf';
+  count: number;
+  percentage: number;
+}
+
+export interface AdminOverviewPayload {
+  summary: {
+    totalUsers: number;
+    totalSavedQrs: number;
+    totalPageViews: number;
+    totalDownloads: number;
+    guestDownloads: number;
+    memberDownloads: number;
+    totalScans: number;
+    imageQrDownloads: number;
+    topType: QrContentType | null;
+  };
+  typeBreakdown: AdminTypeStat[];
+  formatBreakdown: AdminFormatStat[];
+  dailyActivity: AdminDailyStat[];
+  users: AdminUserRow[];
+  recentQrs: AdminQrRow[];
+  system: {
+    supabaseConnected: boolean;
+    serviceRoleConfigured: boolean;
+    analyticsStorage: 'supabase' | 'local';
+    adminCount: number;
+    dynamicQrEnabled: boolean;
+    qrChainEnabled: boolean;
+  };
+}

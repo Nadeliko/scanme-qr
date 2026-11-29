@@ -1,0 +1,453 @@
+{
+  "metadata": {
+    "title": "ScanMe-QR — สร้าง QR Code ฟรีตลอดไป",
+    "description": "เครื่องมือสร้าง QR Code แบบ Static ฟรี 100% ไม่มีวันหมดอายุ ปรับแต่งโลโก้ กรอบสี และดาวน์โหลดไฟล์คมชัดได้ทันที"
+  },
+  "nav": {
+    "brand": "ScanMe-QR",
+    "trustBadge": "Static QR ฟรี 100% • ไม่มีวันหมดอายุ",
+    "generator": "สร้าง QR Code",
+    "scanner": "สแกน QR",
+    "dynamicQr": "Dynamic QR (10฿/ด.)",
+    "qrChain": "🔥 เกม QR Chain",
+    "comingSoon": "เร็วๆ นี้",
+    "login": "เข้าสู่ระบบ",
+    "register": "สมัครสมาชิก",
+    "dashboard": "QR ของฉัน",
+    "admin": "แอดมิน",
+    "logout": "ออกจากระบบ"
+  },
+  "studio": {
+    "headline": "ScanMe-QR",
+    "subheadline": "QR code free forever",
+    "saveToAccount": "บันทึกลงบัญชี",
+    "savedSuccess": "บันทึกลงบัญชีของคุณแล้ว!",
+    "tabs": {
+      "url": "ลิงก์ URL",
+      "wifi": "Wi-Fi",
+      "vcard": "นามบัตร",
+      "text": "ข้อความ",
+      "email": "อีเมล",
+      "whatsapp": "WhatsApp",
+      "promptpay": "พร้อมเพย์"
+    },
+    "forms": {
+      "url": {
+        "label": "ลิงก์เว็บไซต์ (URL)",
+        "placeholder": "https://example.com",
+        "hint": "ฝังลิงก์ลงใน QR Code โดยตรง ใช้งานได้ถาวรไม่มีวันหมดอายุ"
+      },
+      "wifi": {
+        "ssid": "ชื่อเครือข่าย Wi-Fi (SSID)",
+        "ssidPlaceholder": "Cafe_Guest_5G",
+        "password": "รหัสผ่าน Wi-Fi",
+        "passwordPlaceholder": "กรอกรหัสผ่าน Wi-Fi",
+        "encryption": "ประเภทความปลอดภัย",
+        "wpa": "WPA / WPA2 / WPA3",
+        "wep": "WEP",
+        "nopass": "ไม่มีรหัสผ่าน (Open)",
+        "hidden": "เครือข่ายแบบซ่อนชื่อ (Hidden SSID)"
+      },
+      "vcard": {
+        "firstName": "ชื่อจริง",
+        "firstNamePlaceholder": "สมชาย",
+        "lastName": "นามสกุล",
+        "lastNamePlaceholder": "ใจดี",
+        "phone": "เบอร์โทรศัพท์",
+        "phonePlaceholder": "081-234-5678",
+        "email": "อีเมล",
+        "emailPlaceholder": "somchai@company.co.th",
+        "organization": "บริษัท / ร้านค้า",
+        "organizationPlaceholder": "สตูดิโอตัวอย่าง",
+        "title": "ตำแหน่งงาน",
+        "titlePlaceholder": "ผู้ก่อตั้ง",
+        "website": "เว็บไซต์",
+        "websitePlaceholder": "https://example.co.th"
+      },
+      "text": {
+        "label": "ข้อความทั่วไป",
+        "placeholder": "พิมพ์ข้อความ รหัสสินค้า หรือโน้ตที่ต้องการ...",
+        "charCount": "{count} ตัวอักษร"
+      },
+      "email": {
+        "to": "อีเมลผู้รับ",
+        "toPlaceholder": "hello@example.com",
+        "subject": "หัวข้ออีเมล",
+        "subjectPlaceholder": "สอบถามข้อมูลเพิ่มเติม",
+        "body": "ข้อความ",
+        "bodyPlaceholder": "สวัสดีครับ/ค่ะ สแกนมาจาก QR Code..."
+      },
+      "whatsapp": {
+        "phone": "เบอร์โทรศัพท์ (พร้อมรหัสประเทศ)",
+        "phonePlaceholder": "+66 81 234 5678",
+        "message": "ข้อความอัตโนมัติ (ไม่บังคับ)",
+        "messagePlaceholder": "สวัสดีครับ สนใจสอบถามรายละเอียด..."
+      },
+      "promptpay": {
+        "badge": "มาตรฐาน EMVCo พร้อมเพย์ประเทศไทย",
+        "target": "รหัสพร้อมเพย์ (เบอร์มือถือ / บัตรประชาชน / e-Wallet)",
+        "targetPlaceholder": "081-234-5678 หรือ เลขบัตร 13 หลัก",
+        "amount": "จำนวนเงิน (บาท - ไม่บังคับ)",
+        "amountPlaceholder": "เช่น 150.00",
+        "hint": "รองรับเบอร์มือถือ 10 หลัก, เลขประจำตัวประชาชน/ผู้เสียภาษี 13 หลัก และ e-Wallet 15 หลัก",
+        "invalidTarget": "กรุณากรอกเบอร์มือถือ 10 หลัก, เลขบัตร 13 หลัก หรือ e-Wallet 15 หลักให้ถูกต้อง",
+        "detectedPhone": "เบอร์โทรศัพท์มือถือ",
+        "detectedNationalId": "เลขบัตรประชาชน / ผู้เสียภาษี",
+        "detectedEwallet": "รหัส e-Wallet"
+      }
+    },
+    "customize": {
+      "heading": "ปรับแต่งดีไซน์",
+      "reset": "รีเซ็ต",
+      "colors": {
+        "title": "สีและไล่เฉดสี",
+        "mode": "รูปแบบสีหลัก",
+        "solid": "สีเดียว",
+        "gradient": "ไล่เฉดสี",
+        "foreground": "สีจุด QR",
+        "gradientStart": "สีเริ่มต้น",
+        "gradientEnd": "สีปลายทาง",
+        "gradientAngle": "องศาไล่สี",
+        "background": "สีพื้นหลัง"
+      },
+      "shapes": {
+        "title": "รูปทรงจุดและมุม QR",
+        "dots": "รูปแบบจุด",
+        "cornerSquare": "กรอบมุม QR",
+        "cornerDot": "จุดกลางมุม QR",
+        "styles": {
+          "square": "เหลี่ยม",
+          "rounded": "มน",
+          "dots": "จุดกลม",
+          "classy": "คลาสสิก",
+          "classy-rounded": "คลาสสิกมน",
+          "extra-rounded": "มนนุ่ม",
+          "dot": "กลม"
+        }
+      },
+      "logo": {
+        "title": "โลโก้ตรงกลาง",
+        "upload": "อัปโหลดโลโก้",
+        "remove": "ลบโลโก้",
+        "size": "ขนาดโลโก้",
+        "margin": "ขอบขาวรอบโลโก้",
+        "hideDots": "ซ่อนจุด QR ด้านหลังโลโก้",
+        "presets": "ไอคอนสำเร็จรูป",
+        "none": "ไม่มี",
+        "wifi": "Wi-Fi",
+        "instagram": "Instagram",
+        "line": "LINE",
+        "promptpay": "พร้อมเพย์",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube",
+        "whatsapp": "WhatsApp",
+        "hint": "ระบบปรับ Error Correction เป็นระดับสูงสุด (H) อัตโนมัติเมื่อใส่โลโก้"
+      },
+      "imageQr": {
+        "title": "รูปภาพ / โลโก้เป็น QR Code",
+        "badge": "Artistic",
+        "upload": "อัปโหลดรูปภาพหรือโลโก้",
+        "remove": "ลบรูปภาพ",
+        "mode": "สไตล์ภาพ",
+        "halftone": "รูปเต็มแผ่น (Halftone)",
+        "mask": "จุด QR สีตามโลโก้",
+        "strength": "ความเข้มจุด QR (ช่วยสแกนง่าย)",
+        "hint": "ระบบจะเปลี่ยนรูปภาพหรือโลโก้ของคุณให้เป็น QR Code เต็มแผ่น พร้อมล็อกมุม 3 จุดให้สแกนติดง่ายบนมือถือ"
+      },
+      "frame": {
+        "title": "กรอบข้อความ (CTA)",
+        "style": "รูปแบบกรอบ",
+        "none": "ไม่ใส่กรอบ",
+        "bottom": "แถบข้อความด้านล่าง",
+        "top": "แถบข้อความด้านบน",
+        "label": "ข้อความบนกรอบ",
+        "labelPlaceholder": "สแกนเลย",
+        "presets": "ข้อความแนะนำ",
+        "frameColor": "สีกรอบ",
+        "textColor": "สีตัวอักษร"
+      }
+    },
+    "preview": {
+      "liveLabel": "ตัวอย่างแบบเรียลไทม์",
+      "clientSideBadge": "ประมวลผลบนเครื่อง 100%",
+      "emptyHint": "กรอกข้อมูลด้านซ้ายเพื่อสร้าง QR Code ของคุณ",
+      "contrast": {
+        "title": "ความคมชัดและการสแกน",
+        "ratio": "อัตราส่วน {ratio}:1",
+        "excellent": "สแกนติดง่ายมาก (Excellent)",
+        "excellentDesc": "ความต่างสีสูง สแกนติดไวทั้งในที่มืดและมือถือทุกรุ่น",
+        "caution": "ความต่างสีปานกลาง — ควรทดสอบก่อนพิมพ์",
+        "cautionDesc": "สแกนได้บนมือถือรุ่นใหม่ แต่อาจสแกนยากในที่แสงน้อย",
+        "poor": "ความต่างสีต่ำ — อาจสแกนไม่ติด",
+        "poorDesc": "ควรเพิ่มความต่างระหว่างสีจุด QR กับสีพื้นหลัง (แนะนำ 4.5:1 ขึ้นไป)",
+        "inverted": "ตรวจพบสีกลับด้าน (พื้นเข้มจุดอ่อน)",
+        "invertedDesc": "พื้นหลังสีเข้มอาจทำให้กล้องมือถือบางรุ่นสแกนไม่ติด",
+        "imageBadge": "ทดสอบสแกนจริง",
+        "imageChecking": "กำลังทดสอบการสแกนรูปภาพ QR...",
+        "imagePass": "สแกนติดง่ายมาก (ผ่านการทดสอบเข้มงวด)",
+        "imagePassDesc": "ผ่านการตรวจจากตัวถอดรหัสเข้มงวด สแกนติดไวบนมือถือทุกรุ่น",
+        "imageArtistic": "โหมดภาพศิลปะ — ใช้งานได้บนมือถือรุ่นใหม่",
+        "imageArtisticDesc": "กล้อง iPhone/Android รุ่นใหม่สแกนได้ แนะนำลองสแกนก่อนนำไปพิมพ์",
+        "imageFail": "จุด QR จางเกินไป — อาจสแกนไม่ติด",
+        "imageFailDesc": "ลองเพิ่มสไลเดอร์ความเข้มจุด QR หรือเปลี่ยนมุม 3 จุดเป็นแบบ คมชัด / กลมกลืน"
+      },
+      "modeToggle": {
+        "staticTitle": "Static",
+        "staticBadge": "ฟรีตลอดไป",
+        "dynamicTitle": "Dynamic",
+        "dynamicBadge": "แก้ลิงก์ได้ + สถิติ"
+      },
+      "export": {
+        "downloadPng": "ดาวน์โหลด PNG (ฟรี)",
+        "downloadSvg": "SVG (เวกเตอร์)",
+        "downloadPdf": "PDF (พร้อมพิมพ์)",
+        "exporting": "กำลังสร้างไฟล์..."
+      }
+    }
+  },
+  "auth": {
+    "loginTab": "เข้าสู่ระบบ",
+    "registerTab": "สมัครสมาชิก",
+    "loginTitle": "ยินดีต้อนรับกลับ",
+    "loginSubtitle": "เข้าสู่ระบบเพื่อดู QR Code ที่บันทึกไว้และจัดการบัญชีของคุณ",
+    "registerTitle": "สมัครสมาชิกฟรี",
+    "registerSubtitle": "บันทึกดีไซน์ QR Code ของคุณไว้เรียกดูและใช้งานได้ทุกเมื่อ",
+    "nameLabel": "ชื่อ-นามสกุล",
+    "namePlaceholder": "สมชาย ใจดี",
+    "emailLabel": "อีเมล",
+    "emailPlaceholder": "you@example.com",
+    "passwordLabel": "รหัสผ่าน",
+    "passwordPlaceholder": "อย่างน้อย 6 ตัวอักษร",
+    "loginButton": "เข้าสู่ระบบ",
+    "registerButton": "สมัครสมาชิก",
+    "submitting": "กำลังดำเนินการ...",
+    "switchToRegister": "ยังไม่มีบัญชี?",
+    "switchToLogin": "มีบัญชีอยู่แล้ว?",
+    "continueGoogle": "เข้าสู่ระบบด้วย Google",
+    "orContinueEmail": "หรือใช้อีเมล",
+    "checkEmailConfirm": "สมัครสมาชิกสำเร็จ! กรุณาเช็กอีเมลของคุณเพื่อยืนยันบัญชี",
+    "errors": {
+      "generic": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+      "supabaseNotConfigured": "การเข้าสู่ระบบด้วย Google ต้องตั้งค่า Supabase ในไฟล์ .env.local ก่อน (ดูตัวอย่างใน .env.local.example)"
+    }
+  },
+  "dashboard": {
+    "title": "QR Code ที่บันทึกไว้",
+    "subtitle": "จัดการ QR Code ทั้งหมดที่คุณบันทึกไว้ในบัญชี ScanMe-QR ของคุณ",
+    "memberSince": "เป็นสมาชิกตั้งแต่ {date}",
+    "createNew": "สร้าง QR ใหม่",
+    "tabStatic": "Static QR",
+    "tabDynamic": "Dynamic QR",
+    "openInGenerator": "สร้าง QR จากข้อมูลนี้",
+    "emptyTitle": "ยังไม่มี Static QR ที่บันทึกไว้",
+    "emptyDesc": "สร้าง QR Code ในหน้าหลักแล้วกดปุ่ม 'บันทึกลงบัญชี' เพื่อเก็บไว้ที่นี่",
+    "emptyDynamicTitle": "ยังไม่มี Dynamic QR",
+    "emptyDynamicDesc": "QR Code แบบ Dynamic ที่แก้ไขลิงก์ได้พร้อมดูสถิติการสแกนจะแสดงในแท็บนี้",
+    "signInPromptTitle": "เข้าสู่ระบบเพื่อดู QR Code ที่บันทึกไว้",
+    "signInPromptDesc": "สมัครสมาชิกฟรีหรือเข้าสู่ระบบเพื่อบันทึกและจัดการ QR Code ของคุณ",
+    "signInButton": "เข้าสู่ระบบ / สมัครสมาชิก",
+    "copyPayload": "คัดลอกข้อมูล",
+    "copied": "คัดลอกแล้ว",
+    "delete": "ลบ",
+    "createdAt": "บันทึกเมื่อ {date}"
+  },
+  "monetization": {
+    "adLabel": "พื้นที่ผู้สนับสนุน",
+    "bannerTitle": "พื้นที่โฆษณา AdSense แบบ Responsive (Zone A)",
+    "bannerSubtitle": "วางอย่างไม่รบกวนการใช้งาน — และจะไม่มีโฆษณาคั่นเมื่อลูกค้าสแกน QR ของคุณ",
+    "modal": {
+      "preparing": "กำลังเตรียมไฟล์ {format}...",
+      "ready": "ไฟล์ QR Code ของคุณพร้อมแล้ว!",
+      "readyDesc": "ระบบเริ่มดาวน์โหลดให้อัตโนมัติ Static QR ไม่มีวันหมดอายุ",
+      "downloadAgain": "ดาวน์โหลดอีกครั้ง",
+      "close": "เสร็จสิ้น",
+      "adSlotTitle": "พื้นที่ผู้สนับสนุน (Zone B)",
+      "adSlotDesc": "ช่วยสนับสนุนให้ ScanMe-QR เปิดบริการสร้าง QR ฟรี 100% ตลอดไป",
+      "affiliate": {
+        "badge": "อุปกรณ์แนะนำ",
+        "cta": "ดูสินค้าแนะนำ",
+        "wifi": {
+          "title": "สั่งทำป้ายตั้งโต๊ะอะคริลิก Wi-Fi",
+          "description": "วางโชว์รหัส Wi-Fi หน้าร้านกาแฟหรือที่พักอย่างสวยงาม ทนรอยขีดข่วน สแกนง่าย"
+        },
+        "promptpay": {
+          "title": "สั่งทำป้ายตั้งโต๊ะพร้อมเพย์อะคริลิก",
+          "description": "ป้ายตั้งโต๊ะรับเงินพร้อมเพย์กันน้ำ สำหรับร้านอาหาร คาเฟ่ และร้านค้าทั่วไป"
+        },
+        "vcard": {
+          "title": "นามบัตร NFC + QR Code สั่งทำพิเศษ",
+          "description": "นามบัตร PVC/โลหะ สกรีน QR นามบัตรคมชัด แชร์คอนแทคได้ใน 1 วินาที"
+        },
+        "whatsapp": {
+          "title": "ป้ายตั้งโต๊ะแชทหน้าร้าน WhatsApp / LINE",
+          "description": "เปลี่ยนลูกค้าหน้าร้านเป็นแชทสั่งซื้อได้ทันทีด้วยป้ายตั้งโต๊ะมินิมอล"
+        },
+        "default": {
+          "title": "สติกเกอร์ไวนิล QR Code กันน้ำ (50 ชิ้น)",
+          "description": "สติกเกอร์กันแดดกันฝน พิมพ์คมชัด 600 DPI สแกนติดไวทุกพื้นผิว"
+        }
+      }
+    }
+  },
+  "dynamicModal": {
+    "badge": "เร็วๆ นี้",
+    "title": "Dynamic QR Code แบบแก้ไขลิงก์ได้",
+    "subtitle": "แก้ไขลิงก์ปลายทางได้ตลอดแม้พิมพ์ป้ายไปแล้ว พร้อมสถิติการสแกนแบบเรียลไทม์",
+    "priceEn": "10 บาท / เดือน",
+    "priceTh": "หรือ $1 / เดือน",
+    "features": {
+      "edit": "เปลี่ยนลิงก์ปลายทางได้ทุกเมื่อ ไม่ต้องพิมพ์ป้ายใหม่",
+      "analytics": "ดูยอดสแกน ช่วงเวลา จังหวัด และอุปกรณ์ที่สแกน",
+      "fast": "รีไดเรกต์ไวต่ำกว่า 20ms ด้วย Cloudflare Workers",
+      "honest": "ยกเลิกได้ทุกเมื่อ ราคาโปร่งใส"
+    },
+    "emailPlaceholder": "you@example.com",
+    "joinButton": "ลงชื่อรับสิทธิ์ใช้งานก่อนใคร",
+    "joinedTitle": "ลงทะเบียนสำเร็จแล้ว!",
+    "joinedDesc": "เราจะแจ้งเตือนทันทีที่ Dynamic QR เปิดให้บริการ",
+    "close": "ใช้งาน Static QR ฟรีต่อ"
+  },
+  "dynamicPage": {
+    "badge": "พรีวิว",
+    "title": "Dynamic QR Code ราคาโปร่งใส",
+    "subtitle": "แก้ไขลิงก์ปลายทางได้ทุกเมื่อพร้อมสถิติการสแกนแบบเรียลไทม์",
+    "backToGenerator": "กลับไปสร้าง Static QR ฟรี"
+  },
+  "qrChainPage": {
+    "badge": "เร็วๆ นี้",
+    "title": "🔥 เกม The Longest QR Chain",
+    "subtitle": "โปรเจกต์เกมไวรัลระดับโลก: สแกน QR ล่าสุด ฝากข้อความหรือชื่อของคุณต่อห่วงโซ่ แล้วส่งต่อให้คนถัดไปทั่วโลกสแกน",
+    "stat1Label": "ความยาวห่วงโซ่",
+    "stat1Value": "เปิดซีซัน 1 เร็วๆ นี้",
+    "stat2Label": "ผู้ร่วมเล่น",
+    "stat2Value": "ทั่วโลก",
+    "stat3Label": "ค่าเข้าร่วม",
+    "stat3Value": "ฟรี 100%",
+    "backToGenerator": "กลับไปสร้าง Static QR ฟรี"
+  },
+  "scanner": {
+    "title": "สแกน QR Code",
+    "subtitle": "สแกนผ่านกล้องสด อัปโหลดรูปภาพ หรือกด Ctrl+V วางภาพจากหน้าจอได้ทันที",
+    "tabCamera": "กล้องสด",
+    "tabUpload": "อัปโหลด / วางรูป",
+    "startCamera": "เปิดกล้องสแกน",
+    "stopCamera": "ปิดกล้อง",
+    "switchCamera": "สลับกล้อง",
+    "cameraHint": "หันกล้องไปที่ QR Code ระบบจะอ่านให้อัตโนมัติทันที",
+    "cameraPermissionError": "ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์กล้อง หรือสลับไปใช้การอัปโหลดรูปแทน",
+    "uploadTitle": "วางรูปภาพ QR Code ที่นี่",
+    "uploadSubtitle": "คลิกเพื่อเลือกไฟล์ ลากวาง หรือกด Ctrl+V เพื่อวางรูปจาก Clipboard ได้เลย",
+    "chooseImage": "เลือกรูปภาพ",
+    "noQrFound": "ไม่พบ QR Code ในรูปภาพนี้ ลองใช้รูปที่คมชัดขึ้นหรือใกล้ขึ้นครับ",
+    "resultTitle": "ผลการสแกน",
+    "scanAgain": "สแกนใหม่",
+    "copy": "คัดลอก",
+    "copied": "คัดลอกแล้ว!",
+    "openLink": "เปิดลิงก์",
+    "sendEmail": "ส่งอีเมล",
+    "openWhatsApp": "เปิด WhatsApp",
+    "callPhone": "โทรออก",
+    "copyPassword": "คัดลอกรหัสผ่าน",
+    "types": {
+      "url": "ลิงก์เว็บไซต์",
+      "wifi": "เครือข่าย Wi-Fi",
+      "promptpay": "พร้อมเพย์ (PromptPay)",
+      "vcard": "นามบัตร (vCard)",
+      "email": "อีเมล",
+      "whatsapp": "WhatsApp",
+      "text": "ข้อความทั่วไป"
+    },
+    "fields": {
+      "ssid": "ชื่อเครือข่าย (SSID)",
+      "password": "รหัสผ่าน",
+      "security": "ความปลอดภัย",
+      "amount": "จำนวนเงิน",
+      "amountOpen": "ไม่ระบุยอด (กรอกในแอปธนาคาร)",
+      "name": "ชื่อ",
+      "phone": "เบอร์โทร",
+      "email": "อีเมล",
+      "org": "บริษัท / ร้านค้า",
+      "rawPayload": "ข้อมูลดิบใน QR"
+    },
+    "historyTitle": "ประวัติการสแกนล่าสุด",
+    "clearHistory": "ล้างประวัติ",
+    "emptyResultHint": "สแกนหรืออัปโหลดรูป QR Code ด้านซ้าย เพื่อดูรายละเอียดและปุ่มใช้งานด่วน"
+  },
+  "admin": {
+    "badge": "แผงควบคุมแอดมิน",
+    "title": "ภาพรวมระบบ ScanMe-QR",
+    "subtitle": "ติดตาม Traffic ยอดดาวน์โหลดจากผู้ใช้ฟรี ยอดสแกน QR สมาชิก และสถานะระบบแบบครบถ้วน",
+    "refresh": "รีเฟรชข้อมูล",
+    "analyticsTableNoticeTitle": "กำลังเก็บสถิติแบบ Local ชั่วคราว",
+    "analyticsTableNoticeDesc": "รัน SQL ในไฟล์ supabase/schema.sql ใน Supabase SQL Editor เพื่อเก็บสถิติ Traffic และยอดดาวน์โหลดลง Supabase Postgres ถาวร",
+    "serviceRoleNoticeTitle": "กำลังดูเฉพาะข้อมูลบัญชีของคุณ",
+    "serviceRoleNoticeDesc": "ใส่ SUPABASE_SERVICE_ROLE_KEY ใน .env.local เพื่อดึงรายชื่อสมาชิกและ QR ของผู้ใช้ทุกคนทั้งระบบ",
+    "unauthorizedTitle": "เฉพาะผู้ดูแลระบบ (Admin)",
+    "unauthorizedDesc": "กรุณาเข้าสู่ระบบด้วยอีเมลที่กำหนดไว้ใน ADMIN_EMAILS (.env.local) เพื่อเข้าใช้งานหน้านี้",
+    "signInButton": "เข้าสู่ระบบ",
+    "backHome": "กลับหน้าหลัก",
+    "kpi": {
+      "pageViews": "ยอดเข้าชมเว็บ (Traffic)",
+      "pageViewsSub": "รวมหน้าสร้างและหน้าสแกน QR",
+      "totalDownloads": "ยอดดาวน์โหลด QR จริง",
+      "downloadsSplit": "ผู้ใช้ฟรี: {guest} · สมาชิก: {member}",
+      "totalScans": "ยอดสแกน QR",
+      "imageQrCount": "โหมดรูปภาพเป็น QR: {count}",
+      "totalUsers": "สมาชิกทั้งหมด",
+      "savedQrsCount": "บันทึกในบัญชี {count} รายการ",
+      "none": "ยังไม่มีข้อมูล"
+    },
+    "charts": {
+      "dailyTitle": "สถิติเข้าชมและดาวน์โหลดย้อนหลัง 7 วัน",
+      "legendViews": "เข้าชมเว็บ",
+      "legendDownloads": "ดาวน์โหลด QR",
+      "typeTitle": "สัดส่วนตามประเภท QR Code",
+      "formatTitle": "สัดส่วนไฟล์ที่ดาวน์โหลด"
+    },
+    "system": {
+      "title": "สถานะระบบและฟีเจอร์",
+      "supabase": "ฐานข้อมูล Supabase",
+      "serviceRole": "สิทธิ์อ่านข้อมูลทั้งระบบ (Service Role)",
+      "analyticsStorage": "ที่เก็บสถิติ Analytics",
+      "supabaseTable": "Supabase Postgres",
+      "dynamicQr": "Dynamic QR (เฟส 2)",
+      "qrChain": "เกม QR Chain (เฟส 3)",
+      "connected": "เชื่อมต่อแล้ว",
+      "localMode": "โหมด Local",
+      "enabled": "เปิดใช้งาน",
+      "hidden": "ซ่อนไว้",
+      "missing": "ยังไม่ตั้งค่า"
+    },
+    "tabs": {
+      "overview": "ภาพรวม",
+      "members": "รายชื่อสมาชิก",
+      "qrs": "QR ทั้งหมดในระบบ"
+    },
+    "members": {
+      "searchPlaceholder": "ค้นหาจากชื่อหรืออีเมล...",
+      "colName": "สมาชิก",
+      "colProvider": "ช่องทางล็อกอิน",
+      "colQrs": "จำนวน QR",
+      "colJoined": "วันที่สมัคร",
+      "colLastLogin": "เข้าสู่ระบบล่าสุด",
+      "adminBadge": "แอดมิน",
+      "empty": "ไม่พบสมาชิกที่ค้นหา"
+    },
+    "qrs": {
+      "searchPlaceholder": "ค้นหาชื่อ QR, ข้อมูล หรืออีเมลเจ้าของ...",
+      "allTypes": "ทุกประเภท",
+      "colType": "ประเภท",
+      "colLabel": "ชื่อและข้อมูลใน QR",
+      "colOwner": "เจ้าของบัญชี",
+      "colCreated": "วันที่บันทึก",
+      "colAction": "จัดการ",
+      "delete": "ลบ",
+      "empty": "ไม่พบรายการ QR Code"
+    }
+  },
+  "footer": {
+    "tagline": "ScanMe-QR — QR code free forever",
+    "privacy": "Static QR Code ใช้งานได้ถาวร ไม่มีวันหมดอายุ"
+  }
+}

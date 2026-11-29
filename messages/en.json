@@ -1,0 +1,453 @@
+{
+  "metadata": {
+    "title": "ScanMe-QR — QR Code Generator Free Forever",
+    "description": "Create 100% free static QR codes that never expire, with custom logos, frames, and instant high-res downloads."
+  },
+  "nav": {
+    "brand": "ScanMe-QR",
+    "trustBadge": "100% Free Static QR • Never Expires",
+    "generator": "Generator",
+    "scanner": "Scan QR",
+    "dynamicQr": "Dynamic QR ($1/mo)",
+    "qrChain": "🔥 QR Chain Game",
+    "comingSoon": "Coming Soon",
+    "login": "Sign In",
+    "register": "Sign Up",
+    "dashboard": "My QR Codes",
+    "admin": "Admin",
+    "logout": "Sign Out"
+  },
+  "studio": {
+    "headline": "ScanMe-QR",
+    "subheadline": "QR code free forever",
+    "saveToAccount": "Save to Account",
+    "savedSuccess": "Saved to your account!",
+    "tabs": {
+      "url": "URL",
+      "wifi": "Wi-Fi",
+      "vcard": "vCard",
+      "text": "Text",
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "promptpay": "PromptPay"
+    },
+    "forms": {
+      "url": {
+        "label": "Website URL",
+        "placeholder": "https://example.com",
+        "hint": "Direct link encoded straight into the QR code — works permanently."
+      },
+      "wifi": {
+        "ssid": "Network Name (SSID)",
+        "ssidPlaceholder": "Cafe_Guest_5G",
+        "password": "Password",
+        "passwordPlaceholder": "Enter Wi-Fi password",
+        "encryption": "Security Type",
+        "wpa": "WPA / WPA2 / WPA3",
+        "wep": "WEP",
+        "nopass": "None (Open Network)",
+        "hidden": "Hidden network"
+      },
+      "vcard": {
+        "firstName": "First Name",
+        "firstNamePlaceholder": "Alex",
+        "lastName": "Last Name",
+        "lastNamePlaceholder": "Morgan",
+        "phone": "Phone Number",
+        "phonePlaceholder": "+1 555 019 2834",
+        "email": "Email Address",
+        "emailPlaceholder": "alex@company.com",
+        "organization": "Company / Organization",
+        "organizationPlaceholder": "Acme Studio",
+        "title": "Job Title",
+        "titlePlaceholder": "Product Designer",
+        "website": "Website",
+        "websitePlaceholder": "https://alexmorgan.design"
+      },
+      "text": {
+        "label": "Plain Text",
+        "placeholder": "Type any message, serial code, or note...",
+        "charCount": "{count} characters"
+      },
+      "email": {
+        "to": "Recipient Email",
+        "toPlaceholder": "hello@example.com",
+        "subject": "Subject",
+        "subjectPlaceholder": "Quick question",
+        "body": "Message",
+        "bodyPlaceholder": "Hi there, I scanned your QR code..."
+      },
+      "whatsapp": {
+        "phone": "Phone Number (with country code)",
+        "phonePlaceholder": "+66 81 234 5678",
+        "message": "Pre-filled Message (Optional)",
+        "messagePlaceholder": "Hi! I'd like to know more about..."
+      },
+      "promptpay": {
+        "badge": "Thailand EMVCo Standard",
+        "target": "PromptPay ID (Phone / National ID / e-Wallet)",
+        "targetPlaceholder": "081-234-5678 or 13-digit ID",
+        "amount": "Amount in THB (Optional)",
+        "amountPlaceholder": "e.g. 150.00",
+        "hint": "Supports 10-digit Thai mobile numbers, 13-digit National/Tax IDs, and 15-digit e-Wallet IDs.",
+        "invalidTarget": "Enter a valid 10-digit phone, 13-digit National ID, or 15-digit e-Wallet ID.",
+        "detectedPhone": "Mobile Number",
+        "detectedNationalId": "National / Tax ID",
+        "detectedEwallet": "e-Wallet ID"
+      }
+    },
+    "customize": {
+      "heading": "Customize Design",
+      "reset": "Reset",
+      "colors": {
+        "title": "Colors & Gradient",
+        "mode": "Foreground Style",
+        "solid": "Solid",
+        "gradient": "Gradient",
+        "foreground": "Foreground Color",
+        "gradientStart": "Gradient Start",
+        "gradientEnd": "Gradient End",
+        "gradientAngle": "Gradient Angle",
+        "background": "Background Color"
+      },
+      "shapes": {
+        "title": "Shapes & Eyes",
+        "dots": "Dot Style",
+        "cornerSquare": "Corner Frame Style",
+        "cornerDot": "Corner Center Style",
+        "styles": {
+          "square": "Square",
+          "rounded": "Rounded",
+          "dots": "Dots",
+          "classy": "Classy",
+          "classy-rounded": "Classy Soft",
+          "extra-rounded": "Extra Soft",
+          "dot": "Dot"
+        }
+      },
+      "logo": {
+        "title": "Center Logo",
+        "upload": "Upload Logo",
+        "remove": "Remove Logo",
+        "size": "Logo Size",
+        "margin": "Logo Padding",
+        "hideDots": "Clear QR dots behind logo",
+        "presets": "Quick Presets",
+        "none": "None",
+        "wifi": "Wi-Fi",
+        "instagram": "Instagram",
+        "line": "LINE",
+        "promptpay": "PromptPay",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube",
+        "whatsapp": "WhatsApp",
+        "hint": "Error correction automatically upgrades to High (H) when a logo is active."
+      },
+      "imageQr": {
+        "title": "Image / Logo as QR Code",
+        "badge": "Artistic",
+        "upload": "Upload Photo or Logo",
+        "remove": "Remove Image",
+        "mode": "Art Style",
+        "halftone": "Full Photo (Halftone)",
+        "mask": "Colored Dots (Logo Mask)",
+        "strength": "QR Dot Strength",
+        "hint": "Your photo or logo fills the entire QR code with high-contrast finder eyes so phones can scan it reliably."
+      },
+      "frame": {
+        "title": "CTA Frame",
+        "style": "Frame Style",
+        "none": "No Frame",
+        "bottom": "Bottom Pill",
+        "top": "Top Banner",
+        "label": "Call-to-Action Text",
+        "labelPlaceholder": "SCAN ME",
+        "presets": "Quick Labels",
+        "frameColor": "Frame Color",
+        "textColor": "Text Color"
+      }
+    },
+    "preview": {
+      "liveLabel": "Live Preview",
+      "clientSideBadge": "100% Client-Side",
+      "emptyHint": "Enter content on the left to generate your QR code",
+      "contrast": {
+        "title": "Scannability & Contrast",
+        "ratio": "{ratio}:1 ratio",
+        "excellent": "Excellent Scannability",
+        "excellentDesc": "High contrast. Reliable on all phone cameras and low light.",
+        "caution": "Fair Contrast — Test Before Print",
+        "cautionDesc": "Works on modern phones, but may struggle in dim lighting.",
+        "poor": "Low Contrast — May Fail to Scan",
+        "poorDesc": "Increase contrast between foreground and background (aim for 4.5:1+).",
+        "inverted": "Inverted Colors Detected",
+        "invertedDesc": "Dark backgrounds with light dots can fail on older scanners.",
+        "imageBadge": "Live Scan Test",
+        "imageChecking": "Testing image QR scannability...",
+        "imagePass": "Verified Scannable (All Cameras)",
+        "imagePassDesc": "Passed strict decoder check — reliable on all phones.",
+        "imageArtistic": "Artistic Balance — Test on Phone",
+        "imageArtisticDesc": "Works on modern iPhone/Android cameras; test once before printing.",
+        "imageFail": "Low Dot Strength — May Fail to Scan",
+        "imageFailDesc": "Increase QR Dot Strength or switch 3 Corner Eyes to Solid / Blended."
+      },
+      "modeToggle": {
+        "staticTitle": "Static",
+        "staticBadge": "Free Forever",
+        "dynamicTitle": "Dynamic",
+        "dynamicBadge": "Editable + Analytics"
+      },
+      "export": {
+        "downloadPng": "Download PNG (Free)",
+        "downloadSvg": "SVG (Vector)",
+        "downloadPdf": "PDF (Print)",
+        "exporting": "Generating..."
+      }
+    }
+  },
+  "auth": {
+    "loginTab": "Sign In",
+    "registerTab": "Create Account",
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to access your saved QR codes and account.",
+    "registerTitle": "Create your free account",
+    "registerSubtitle": "Save your QR designs and manage them anytime.",
+    "nameLabel": "Full Name",
+    "namePlaceholder": "Alex Morgan",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "you@example.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "At least 6 characters",
+    "loginButton": "Sign In",
+    "registerButton": "Create Account",
+    "submitting": "Please wait...",
+    "switchToRegister": "Don't have an account?",
+    "switchToLogin": "Already have an account?",
+    "continueGoogle": "Continue with Google",
+    "orContinueEmail": "or continue with email",
+    "checkEmailConfirm": "Account created! Please check your email inbox to confirm your account.",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "supabaseNotConfigured": "Google sign-in requires Supabase keys in .env.local (see .env.local.example)."
+    }
+  },
+  "dashboard": {
+    "title": "My Saved QR Codes",
+    "subtitle": "Manage the QR codes you have saved to your ScanMe-QR account.",
+    "memberSince": "Member since {date}",
+    "createNew": "Create New QR",
+    "tabStatic": "Static QR",
+    "tabDynamic": "Dynamic QR",
+    "openInGenerator": "Open in Generator",
+    "emptyTitle": "No saved Static QR codes yet",
+    "emptyDesc": "Generate any QR code in the studio and click 'Save to Account' to keep it here.",
+    "emptyDynamicTitle": "No Dynamic QR codes yet",
+    "emptyDynamicDesc": "Editable Dynamic QR codes with scan analytics will appear here once enabled.",
+    "signInPromptTitle": "Sign in to view your saved QR codes",
+    "signInPromptDesc": "Create a free account or sign in to save and organize your QR codes.",
+    "signInButton": "Sign In / Sign Up",
+    "copyPayload": "Copy Data",
+    "copied": "Copied",
+    "delete": "Delete",
+    "createdAt": "Saved {date}"
+  },
+  "monetization": {
+    "adLabel": "Sponsored",
+    "bannerTitle": "AdSense Responsive Banner Slot (Zone A)",
+    "bannerSubtitle": "Non-intrusive placement — your QR codes never show ads when scanned.",
+    "modal": {
+      "preparing": "Preparing your {format} QR...",
+      "ready": "Your QR code is ready!",
+      "readyDesc": "Your download started automatically. Direct static QR that never expires.",
+      "downloadAgain": "Download Again",
+      "close": "Done",
+      "adSlotTitle": "Sponsored Partner Slot (Zone B)",
+      "adSlotDesc": "Supports keeping ScanMe-QR 100% free forever.",
+      "affiliate": {
+        "badge": "Recommended Gear",
+        "cta": "View Deal",
+        "wifi": {
+          "title": "Print Acrylic Wi-Fi Table Stand",
+          "description": "Display your Wi-Fi QR cleanly on cafe counters or Airbnb desks with a scratch-resistant acrylic stand."
+        },
+        "promptpay": {
+          "title": "Order PromptPay Acrylic Table Tent",
+          "description": "Waterproof countertop PromptPay stand for shops, cafes, and market stalls."
+        },
+        "vcard": {
+          "title": "Custom NFC + QR Business Cards",
+          "description": "Matte metal or recycled PVC cards engraved with your scannable vCard QR."
+        },
+        "whatsapp": {
+          "title": "Countertop WhatsApp Support Plaque",
+          "description": "Turn walk-in visitors into instant WhatsApp leads with a minimalist desk sign."
+        },
+        "default": {
+          "title": "Weatherproof Vinyl QR Stickers (50-Pack)",
+          "description": "UV-resistant matte vinyl stickers printed at 600 DPI for crisp, instant scanning."
+        }
+      }
+    }
+  },
+  "dynamicModal": {
+    "badge": "Coming Soon",
+    "title": "Editable Dynamic QR Codes",
+    "subtitle": "Edit your destination URL anytime after printing, plus privacy-first scan analytics powered by global edge redirects.",
+    "priceEn": "$1 / month",
+    "priceTh": "or 10 THB / month",
+    "features": {
+      "edit": "Edit destination URLs anytime without reprinting",
+      "analytics": "Real-time scan counts, city & device insights",
+      "fast": "Sub-20ms Cloudflare Workers edge redirects",
+      "honest": "Cancel anytime with transparent pricing"
+    },
+    "emailPlaceholder": "you@example.com",
+    "joinButton": "Join Early Access",
+    "joinedTitle": "You're on the early-access list!",
+    "joinedDesc": "We'll notify you as soon as Dynamic QR launches.",
+    "close": "Continue with Free Static QR"
+  },
+  "dynamicPage": {
+    "badge": "Preview",
+    "title": "Transparent Dynamic QR Codes",
+    "subtitle": "Editable QR codes with simple, flat-rate pricing and fast global redirects.",
+    "backToGenerator": "Back to Free Static Generator"
+  },
+  "qrChainPage": {
+    "badge": "Coming Soon",
+    "title": "🔥 The Longest QR Chain",
+    "subtitle": "A global viral experiment: scan the active QR code, sign your link in the chain, and pass the torch to the next scanner around the world.",
+    "stat1Label": "Global Links",
+    "stat1Value": "Season 1 Soon",
+    "stat2Label": "Countries",
+    "stat2Value": "Worldwide",
+    "stat3Label": "Entry Fee",
+    "stat3Value": "100% Free",
+    "backToGenerator": "Back to Free Static Generator"
+  },
+  "scanner": {
+    "title": "Scan QR Code",
+    "subtitle": "Scan instantly with your camera, upload an image, or press Ctrl+V to paste a screenshot.",
+    "tabCamera": "Camera",
+    "tabUpload": "Upload / Paste Image",
+    "startCamera": "Start Camera",
+    "stopCamera": "Stop Camera",
+    "switchCamera": "Switch Camera",
+    "cameraHint": "Point your camera at any QR code — it detects automatically.",
+    "cameraPermissionError": "Unable to access camera. Please allow camera permission or use Image Upload instead.",
+    "uploadTitle": "Drop a QR code image here",
+    "uploadSubtitle": "Click to choose a file, drag & drop, or press Ctrl+V to paste from clipboard",
+    "chooseImage": "Choose Image",
+    "noQrFound": "No QR code found in this image. Try a clearer or closer photo.",
+    "resultTitle": "Scan Result",
+    "scanAgain": "Scan Again",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "openLink": "Open Link",
+    "sendEmail": "Send Email",
+    "openWhatsApp": "Open WhatsApp",
+    "callPhone": "Call",
+    "copyPassword": "Copy Password",
+    "types": {
+      "url": "Website Link",
+      "wifi": "Wi-Fi Network",
+      "promptpay": "Thai PromptPay",
+      "vcard": "Contact (vCard)",
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "text": "Plain Text"
+    },
+    "fields": {
+      "ssid": "Network Name (SSID)",
+      "password": "Password",
+      "security": "Security",
+      "amount": "Amount",
+      "amountOpen": "Open amount (enter in banking app)",
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "org": "Organization",
+      "rawPayload": "Raw Data"
+    },
+    "historyTitle": "Recent Scans",
+    "clearHistory": "Clear",
+    "emptyResultHint": "Scan a QR code on the left to inspect its decoded content and quick actions."
+  },
+  "admin": {
+    "badge": "Admin Console",
+    "title": "ScanMe-QR System Overview",
+    "subtitle": "Monitor traffic, free user downloads, QR scans, members, and platform health.",
+    "refresh": "Refresh",
+    "analyticsTableNoticeTitle": "Using local analytics fallback",
+    "analyticsTableNoticeDesc": "Run the updated supabase/schema.sql in Supabase SQL Editor to store Traffic & Free Download events in Postgres.",
+    "serviceRoleNoticeTitle": "Single-account preview mode",
+    "serviceRoleNoticeDesc": "Add SUPABASE_SERVICE_ROLE_KEY in .env.local to list all registered members and all saved QRs across the entire system.",
+    "unauthorizedTitle": "Admin access required",
+    "unauthorizedDesc": "Sign in with an account listed in ADMIN_EMAILS (.env.local) to access this console.",
+    "signInButton": "Sign In",
+    "backHome": "Back to Home",
+    "kpi": {
+      "pageViews": "Page Views (Traffic)",
+      "pageViewsSub": "Public generator & scanner visits",
+      "totalDownloads": "QR Downloads",
+      "downloadsSplit": "Free guests: {guest} · Members: {member}",
+      "totalScans": "QR Scans",
+      "imageQrCount": "Image/Logo QR: {count}",
+      "totalUsers": "Total Members",
+      "savedQrsCount": "{count} saved in accounts",
+      "none": "None yet"
+    },
+    "charts": {
+      "dailyTitle": "7-Day Traffic & Downloads",
+      "legendViews": "Views",
+      "legendDownloads": "Downloads",
+      "typeTitle": "Breakdown by QR Type",
+      "formatTitle": "Download Formats"
+    },
+    "system": {
+      "title": "System Health & Flags",
+      "supabase": "Supabase Auth & DB",
+      "serviceRole": "Global Admin Read (Service Role)",
+      "analyticsStorage": "Analytics Storage",
+      "supabaseTable": "Supabase Postgres",
+      "dynamicQr": "Dynamic QR (Phase 2)",
+      "qrChain": "QR Chain Game (Phase 3)",
+      "connected": "Connected",
+      "localMode": "Local Fallback",
+      "enabled": "Active",
+      "hidden": "Hidden",
+      "missing": "Not Set"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "members": "Members",
+      "qrs": "All Saved QRs"
+    },
+    "members": {
+      "searchPlaceholder": "Search by name or email...",
+      "colName": "Member",
+      "colProvider": "Auth Provider",
+      "colQrs": "Saved QRs",
+      "colJoined": "Joined",
+      "colLastLogin": "Last Sign In",
+      "adminBadge": "Admin",
+      "empty": "No matching members found."
+    },
+    "qrs": {
+      "searchPlaceholder": "Search label, payload, or owner email...",
+      "allTypes": "All Types",
+      "colType": "Type",
+      "colLabel": "Label & Payload",
+      "colOwner": "Owner",
+      "colCreated": "Created",
+      "colAction": "Action",
+      "delete": "Delete",
+      "empty": "No saved QR records found."
+    }
+  },
+  "footer": {
+    "tagline": "ScanMe-QR — QR code free forever.",
+    "privacy": "Direct static QR codes that never expire."
+  }
+}
