@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from '@/i18n/routing';
 
-export const GOOGLE_OAUTH_COOKIE = 'scanme_google_oauth';
+const GOOGLE_OAUTH_COOKIE = 'scanme_google_oauth';
 
 function getGoogleOAuthConfig() {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim() ?? '';

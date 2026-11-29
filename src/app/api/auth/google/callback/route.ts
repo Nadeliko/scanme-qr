@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from '@/i18n/routing';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
-import { GOOGLE_OAUTH_COOKIE } from '../route';
+
+const GOOGLE_OAUTH_COOKIE = 'scanme_google_oauth';
 
 interface StoredOAuthState {
   state: string;
