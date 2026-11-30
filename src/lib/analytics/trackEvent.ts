@@ -1,7 +1,13 @@
 'use client';
 
 export interface TrackEventPayload {
-  eventType: 'page_view' | 'qr_download' | 'qr_scan';
+  eventType:
+    | 'page_view'
+    | 'qr_download'
+    | 'qr_scan'
+    | 'prank_start'
+    | 'prank_fail'
+    | 'prank_win';
   qrType?: string | null;
   format?: string | null;
   isImageQr?: boolean;

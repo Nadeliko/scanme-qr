@@ -41,6 +41,42 @@ export interface AdminFormatStat {
   percentage: number;
 }
 
+export interface AdminPrankGameStat {
+  gameId: string;
+  plays: number;
+  wins: number;
+  fails: number;
+}
+
+export interface AdminPrankDailyStat {
+  date: string;
+  label: string;
+  plays: number;
+  wins: number;
+}
+
+export interface AdminPrankEventRow {
+  id: string;
+  eventType: 'prank_start' | 'prank_fail' | 'prank_win';
+  gameId: string;
+  detail: string | null;
+  country: string | null;
+  locale: string | null;
+  createdAt: string;
+}
+
+export interface AdminPrankStats {
+  prankDownloads: number;
+  totalPlays: number;
+  totalWins: number;
+  totalFails: number;
+  winRate: number;
+  avgFailsPerPlay: number;
+  dailyPrank: AdminPrankDailyStat[];
+  gameBreakdown: AdminPrankGameStat[];
+  recentEvents: AdminPrankEventRow[];
+}
+
 export interface AdminOverviewPayload {
   summary: {
     totalUsers: number;
@@ -56,6 +92,7 @@ export interface AdminOverviewPayload {
   typeBreakdown: AdminTypeStat[];
   formatBreakdown: AdminFormatStat[];
   dailyActivity: AdminDailyStat[];
+  prankStats: AdminPrankStats;
   users: AdminUserRow[];
   recentQrs: AdminQrRow[];
   system: {

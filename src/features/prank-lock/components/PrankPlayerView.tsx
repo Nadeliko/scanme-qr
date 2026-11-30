@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Check,
   Copy,
@@ -16,6 +16,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { trackEvent } from '@/lib/analytics/trackEvent';
 import { decodePrankPayload } from '../codec';
 import { BlindTimerGame } from '../games/BlindTimerGame';
 import { DodgingBossGame } from '../games/DodgingBossGame';
@@ -47,8 +48,10 @@ function pickGameQueue(gameId: PrankGameId): ConcretePrankGameId[] {
 
 export function PrankPlayerView() {
   const t = useTranslations('prank');
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const encoded = searchParams.get('d') ?? '';
+  const startTrackedRef = useRef<string | null>(null);
 
   const payload = useMemo(() => decodePrankPayload(encoded), [encoded]);
 
@@ -65,7 +68,7 @@ export function PrankPlayerView() {
   const [unlocked, setUnlocked] = useState(false);
   const [copiedSecret, setCopiedSecret] = useState(false);
 
-  // Re-initialize queue if encoded payload changes
+  // Re-initialize queue if encoded payload changes + track prank_start once per payload
   useEffect(() => {
     if (!payload) return;
     setQueue(pickGameQueue(payload.gameId));
@@ -73,7 +76,18 @@ export function PrankPlayerView() {
     setFailCount(0);
     setFailReason(null);
     setUnlocked(false);
-  }, [payload]);
+
+    if (startTrackedRef.current !== encoded) {
+      startTrackedRef.current = encoded;
+      trackEvent({
+        eventType: 'prank_start',
+        qrType: payload.gameId,
+        format: payload.type,
+        locale,
+        path: '/play',
+      });
+    }
+  }, [payload, encoded, locale]);
 
   // Global session timer while playing
   useEffect(() => {
@@ -90,10 +104,21 @@ export function PrankPlayerView() {
     soundEngine.setMuted(next);
   };
 
-  const handleStageFail = useCallback((reason?: string) => {
-    setFailCount((prev) => prev + 1);
-    setFailReason(reason ?? null);
-  }, []);
+  const handleStageFail = useCallback(
+    (reason?: string) => {
+      setFailCount((prev) => prev + 1);
+      setFailReason(reason ?? null);
+      const activeGame = queue[stageIndex] ?? payload?.gameId ?? 'blind-timer';
+      trackEvent({
+        eventType: 'prank_fail',
+        qrType: activeGame,
+        format: payload?.type ?? 'url',
+        locale,
+        path: '/play',
+      });
+    },
+    [queue, stageIndex, payload, locale]
+  );
 
   const handleStageWin = useCallback(() => {
     setFailReason(null);
@@ -101,10 +126,18 @@ export function PrankPlayerView() {
       setStageIndex((prev) => prev + 1);
       return;
     }
-    setElapsedSec((Date.now() - startTime) / 1000);
+    const finalSec = (Date.now() - startTime) / 1000;
+    setElapsedSec(finalSec);
     setUnlocked(true);
     soundEngine.playVictoryFanfare();
-  }, [stageIndex, queue.length, startTime]);
+    trackEvent({
+      eventType: 'prank_win',
+      qrType: payload?.gameId ?? 'blind-timer',
+      format: `${finalSec.toFixed(1)}s`,
+      locale,
+      path: '/play',
+    });
+  }, [stageIndex, queue.length, startTime, payload, locale]);
 
   const getEscalatingTaunt = (fails: number): string => {
     if (fails <= 0) return '';

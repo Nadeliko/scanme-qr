@@ -2,7 +2,13 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
-export type AnalyticsEventType = 'page_view' | 'qr_download' | 'qr_scan';
+export type AnalyticsEventType =
+  | 'page_view'
+  | 'qr_download'
+  | 'qr_scan'
+  | 'prank_start'
+  | 'prank_fail'
+  | 'prank_win';
 
 export interface AnalyticsEventRecord {
   id: string;

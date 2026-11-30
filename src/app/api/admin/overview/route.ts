@@ -10,6 +10,10 @@ import type {
   AdminDailyStat,
   AdminFormatStat,
   AdminOverviewPayload,
+  AdminPrankDailyStat,
+  AdminPrankEventRow,
+  AdminPrankGameStat,
+  AdminPrankStats,
   AdminQrRow,
   AdminTypeStat,
   AdminUserRow,
@@ -34,7 +38,134 @@ const ALL_QR_TYPES: QrContentType[] = [
   'email',
   'whatsapp',
   'promptpay',
+  'prank',
 ];
+
+const ALL_PRANK_GAME_IDS = [
+  'blind-timer',
+  'hold-unlock',
+  'slippery-slider',
+  'dodging-boss',
+  'troll-captcha',
+  'shaky-maze',
+  'random',
+  'gauntlet',
+  'all-games',
+] as const;
+
+function classifyPrankEvent(
+  e: AnalyticsEventRecord
+): 'prank_start' | 'prank_fail' | 'prank_win' | null {
+  if (
+    e.event_type === 'prank_start' ||
+    e.event_type === 'prank_fail' ||
+    e.event_type === 'prank_win'
+  ) {
+    return e.event_type;
+  }
+  if (e.event_type === 'page_view' && e.path) {
+    if (e.path === '/play/start') return 'prank_start';
+    if (e.path === '/play/fail') return 'prank_fail';
+    if (e.path === '/play/win') return 'prank_win';
+    // Also count historical /th/play or /en/play visits recorded before prank tracking
+    if (e.path === '/play' || e.path.endsWith('/play')) return 'prank_start';
+  }
+  return null;
+}
+
+function buildPrankStats(
+  events: AnalyticsEventRecord[],
+  downloads: AnalyticsEventRecord[]
+): AdminPrankStats {
+  const prankDownloads = downloads.filter((d) => d.qr_type === 'prank').length;
+  const prankEvents: Array<{
+    ev: AnalyticsEventRecord;
+    kind: 'prank_start' | 'prank_fail' | 'prank_win';
+  }> = [];
+
+  for (const ev of events) {
+    const kind = classifyPrankEvent(ev);
+    if (kind) prankEvents.push({ ev, kind });
+  }
+
+  const totalPlays = prankEvents.filter((x) => x.kind === 'prank_start').length;
+  const totalWins = prankEvents.filter((x) => x.kind === 'prank_win').length;
+  const totalFails = prankEvents.filter((x) => x.kind === 'prank_fail').length;
+  const winRate =
+    totalPlays > 0 ? Math.min(100, Math.round((totalWins / totalPlays) * 100)) : 0;
+  const avgFailsPerPlay =
+    totalPlays > 0 ? Math.round((totalFails / totalPlays) * 10) / 10 : 0;
+
+  // 7-day Plays vs Wins
+  const today = new Date();
+  const dailyPrank: AdminPrankDailyStat[] = [];
+  const dayMap = new Map<string, AdminPrankDailyStat>();
+  for (let i = 6; i >= 0; i -= 1) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const iso = d.toISOString().slice(0, 10);
+    const bucket: AdminPrankDailyStat = {
+      date: iso,
+      label: `${d.getDate()}/${d.getMonth() + 1}`,
+      plays: 0,
+      wins: 0,
+    };
+    dailyPrank.push(bucket);
+    dayMap.set(iso, bucket);
+  }
+
+  // Per-game breakdown
+  const gameMap = new Map<string, AdminPrankGameStat>();
+  for (const id of ALL_PRANK_GAME_IDS) {
+    gameMap.set(id, { gameId: id, plays: 0, wins: 0, fails: 0 });
+  }
+
+  for (const { ev, kind } of prankEvents) {
+    const dayKey = ev.created_at.slice(0, 10);
+    const dayBucket = dayMap.get(dayKey);
+    if (dayBucket) {
+      if (kind === 'prank_start') dayBucket.plays += 1;
+      else if (kind === 'prank_win') dayBucket.wins += 1;
+    }
+
+    const gId = ev.qr_type ?? 'blind-timer';
+    if (!gameMap.has(gId)) {
+      gameMap.set(gId, { gameId: gId, plays: 0, wins: 0, fails: 0 });
+    }
+    const gStat = gameMap.get(gId)!;
+    if (kind === 'prank_start') gStat.plays += 1;
+    else if (kind === 'prank_win') gStat.wins += 1;
+    else if (kind === 'prank_fail') gStat.fails += 1;
+  }
+
+  const gameBreakdown = Array.from(gameMap.values()).sort(
+    (a, b) => b.plays + b.fails - (a.plays + a.fails)
+  );
+
+  const recentEvents: AdminPrankEventRow[] = prankEvents
+    .slice(0, 40)
+    .map(({ ev, kind }) => ({
+      id: ev.id,
+      eventType: kind,
+      gameId: ev.qr_type ?? 'blind-timer',
+      detail: ev.format ?? null,
+      country: ev.country ?? null,
+      locale: ev.locale ?? null,
+      createdAt: ev.created_at,
+    }));
+
+  return {
+    prankDownloads,
+    totalPlays,
+    totalWins,
+    totalFails,
+    winRate,
+    avgFailsPerPlay,
+    dailyPrank,
+    gameBreakdown,
+    recentEvents,
+  };
+}
 
 interface RawSavedQrRow {
   id: string;
@@ -306,7 +437,13 @@ export async function GET() {
     }));
   }
 
-  const pageViews = analyticsEvents.filter((e) => e.event_type === 'page_view');
+  const pageViews = analyticsEvents.filter(
+    (e) =>
+      e.event_type === 'page_view' &&
+      e.path !== '/play/start' &&
+      e.path !== '/play/fail' &&
+      e.path !== '/play/win'
+  );
   const downloads = analyticsEvents.filter((e) => e.event_type === 'qr_download');
   const scans = analyticsEvents.filter((e) => e.event_type === 'qr_scan');
   const guestDownloads = downloads.filter((d) => !d.is_member).length;
@@ -316,6 +453,7 @@ export async function GET() {
   const dailyActivity = buildLast7Days(analyticsEvents);
   const { typeBreakdown, topType } = buildTypeBreakdown(downloads, recentQrs);
   const formatBreakdown = buildFormatBreakdown(downloads);
+  const prankStats = buildPrankStats(analyticsEvents, downloads);
 
   const payload: AdminOverviewPayload = {
     summary: {
@@ -332,6 +470,7 @@ export async function GET() {
     typeBreakdown,
     formatBreakdown,
     dailyActivity,
+    prankStats,
     users,
     recentQrs,
     system: {

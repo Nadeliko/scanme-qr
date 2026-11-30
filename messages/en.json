@@ -606,8 +606,36 @@
     },
     "tabs": {
       "overview": "Overview",
+      "prank": "Prank Games",
       "members": "Members",
       "qrs": "All Saved QRs"
+    },
+    "prank": {
+      "kpiPlays": "Prank Plays (Started)",
+      "kpiDownloadsSub": "{count} Prank QRs downloaded",
+      "kpiWins": "Unlocked (Wins)",
+      "kpiWinRateSub": "{rate}% completion rate",
+      "kpiFails": "Total Fails (Rage)",
+      "kpiAvgFailsSub": "Avg {avg} fails / play",
+      "kpiCreated": "Prank QRs Created",
+      "kpiCreatedSub": "Downloaded from Prank Lock tab",
+      "dailyTitle": "7-Day Prank Plays vs Wins",
+      "legendPlays": "Started",
+      "legendWins": "Unlocked",
+      "gameBreakdownTitle": "Activity & Rage by Minigame",
+      "gameStatsRow": "{plays} plays · {wins} wins · {fails} fails",
+      "recentTitle": "Recent Prank Activity",
+      "recentEmpty": "No prank game sessions recorded yet. Share a Prank QR to see live stats!",
+      "colTime": "Time",
+      "colEvent": "Event",
+      "colGame": "Game Mode",
+      "colDetail": "Detail / Time",
+      "colCountry": "Country",
+      "eventLabels": {
+        "prank_start": "Started",
+        "prank_fail": "Failed",
+        "prank_win": "Unlocked!"
+      }
     },
     "members": {
       "searchPlaceholder": "Search by name or email...",

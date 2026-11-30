@@ -606,8 +606,36 @@
     },
     "tabs": {
       "overview": "ภาพรวม",
+      "prank": "เกมปั่น (Prank)",
       "members": "รายชื่อสมาชิก",
       "qrs": "QR ทั้งหมดในระบบ"
+    },
+    "prank": {
+      "kpiPlays": "คนโดนแกล้ง (เริ่มเล่น)",
+      "kpiDownloadsSub": "ดาวน์โหลด QR เกมปั่น {count} ครั้ง",
+      "kpiWins": "เล่นผ่าน / ปลดล็อกได้",
+      "kpiWinRateSub": "อัตราผ่านด่าน {rate}%",
+      "kpiFails": "จำนวนครั้งที่พลาดรวม",
+      "kpiAvgFailsSub": "เฉลี่ยพลาด {avg} รอบ / คน",
+      "kpiCreated": "สร้าง QR เกมปั่น",
+      "kpiCreatedSub": "ยอดดาวน์โหลดจากแท็บล็อกเกมปั่น",
+      "dailyTitle": "สถิติคนเล่น vs เล่นผ่านย้อนหลัง 7 วัน",
+      "legendPlays": "เริ่มเล่น",
+      "legendWins": "ปลดล็อกได้",
+      "gameBreakdownTitle": "สถิติแยกตามมินิเกม (เกมไหนหัวร้อนสุด)",
+      "gameStatsRow": "เล่น {plays} · ผ่าน {wins} · พลาด {fails}",
+      "recentTitle": "ประวัติการเล่นเกมปั่นล่าสุด",
+      "recentEmpty": "ยังไม่มีสถิติการเล่นเกมปั่น ลองส่ง QR แกล้งเพื่อนแล้วมารีเฟรชดูได้เลย!",
+      "colTime": "วัน-เวลา",
+      "colEvent": "สถานะ",
+      "colGame": "โหมดเกม",
+      "colDetail": "รายละเอียด / เวลา",
+      "colCountry": "ประเทศ",
+      "eventLabels": {
+        "prank_start": "เริ่มเล่น",
+        "prank_fail": "พลาด",
+        "prank_win": "ปลดล็อกแล้ว!"
+      }
     },
     "members": {
       "searchPlaceholder": "ค้นหาจากชื่อหรืออีเมล...",
