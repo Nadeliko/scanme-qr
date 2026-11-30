@@ -67,18 +67,78 @@ export interface QrFormState {
 }
 
 export type ColorMode = 'solid' | 'gradient';
-export type PresetLogoId =
-  | 'none'
-  | 'wifi'
-  | 'instagram'
+
+export type BuiltInLogoId =
+  // Social & Chat (18)
   | 'line'
-  | 'promptpay'
+  | 'instagram'
   | 'facebook'
   | 'tiktok'
   | 'youtube'
   | 'whatsapp'
-  | 'custom';
-export type FrameStyle = 'none' | 'bottom' | 'top';
+  | 'x'
+  | 'telegram'
+  | 'linkedin'
+  | 'messenger'
+  | 'threads'
+  | 'discord'
+  | 'spotify'
+  | 'pinterest'
+  | 'snapchat'
+  | 'wechat'
+  | 'twitch'
+  | 'reddit'
+  // Food, Delivery & Wi-Fi (11)
+  | 'wifi'
+  | 'menu'
+  | 'coffee'
+  | 'utensils'
+  | 'cake'
+  | 'cocktail'
+  | 'delivery'
+  | 'grab'
+  | 'lineman'
+  | 'robinhood'
+  | 'wongnai'
+  // Payment & Shop (13)
+  | 'promptpay'
+  | 'shopee'
+  | 'lazada'
+  | 'truemoney'
+  | 'tiktokShop'
+  | 'paypal'
+  | 'applePay'
+  | 'googlePay'
+  | 'wallet'
+  | 'shop'
+  | 'tag'
+  | 'gift'
+  | 'star'
+  // Business, Maps & Productivity (10)
+  | 'googleMaps'
+  | 'googleReview'
+  | 'zoom'
+  | 'notion'
+  | 'github'
+  | 'globe'
+  | 'phone'
+  | 'mail'
+  | 'mapPin'
+  | 'calendar';
+
+export type PresetLogoId = 'none' | BuiltInLogoId | 'custom';
+
+export type FrameStyle =
+  | 'none'
+  | 'bottom'
+  | 'top'
+  | 'card'
+  | 'badge-top'
+  | 'polaroid'
+  | 'phone'
+  | 'ticket'
+  | 'double';
+
 export type ExportFormat = 'png' | 'svg' | 'pdf';
 export type ImageQrMode = 'halftone' | 'mask';
 
@@ -102,8 +162,12 @@ export interface QrStyleConfig {
   imageQrStrength: number; // 0.55 to 1.0 (dot visibility over image)
   frameStyle: FrameStyle;
   frameText: string;
+  frameSubtitle: string;
   frameColor: string;
   frameTextColor: string;
+  frameAccentColor: string;
+  frameRadius: number; // 0 to 36 (px in preview)
+  frameBorderWidth: number; // 2 to 12 (px in preview)
 }
 
 export type ScannabilityLevel = 'excellent' | 'caution' | 'poor';

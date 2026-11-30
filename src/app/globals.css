@@ -6,11 +6,12 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
-    @apply overflow-x-hidden bg-zinc-50 text-zinc-900 selection:bg-emerald-100 selection:text-emerald-900;
+    @apply bg-zinc-50 text-zinc-900 selection:bg-emerald-100 selection:text-emerald-900;
+    overflow-x: clip;
   }
 }
 

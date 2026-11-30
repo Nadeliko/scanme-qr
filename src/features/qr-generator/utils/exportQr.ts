@@ -46,16 +46,17 @@ function drawRoundedRect(
   height: number,
   radius: number
 ): void {
+  const r = Math.min(radius, width / 2, height / 2);
   ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + width - radius, y);
-  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-  ctx.lineTo(x + width, y + height - radius);
-  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-  ctx.lineTo(x + radius, y + height);
-  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + width - r, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+  ctx.lineTo(x + width, y + height - r);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  ctx.lineTo(x + r, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
   ctx.closePath();
 }
 
@@ -79,8 +80,8 @@ async function buildRawQrSvgBlob(
 }
 
 /**
- * Rasterizes the vector SVG directly onto a 2048x2048 canvas in a single pass (~30ms)
- * for razor-sharp PNG and PDF output.
+ * Rasterizes the vector SVG (or Artistic Image QR) directly onto a 2048px+ canvas
+ * with full support for all 9 print-ready frame styles, subtitles, radius & border width.
  */
 async function buildFramedHighResCanvas(
   payload: string,
@@ -88,7 +89,6 @@ async function buildFramedHighResCanvas(
 ): Promise<HTMLCanvasElement> {
   const qrSize = PNG_EXPORT_SIZE;
 
-  // Source QR image (either Artistic Image QR rendered natively at 2048px or Vector SVG)
   let sourceDrawable: CanvasImageSource;
   if (style.imageQrDataUrl) {
     const qrCanvas = document.createElement('canvas');
@@ -116,49 +116,308 @@ async function buildFramedHighResCanvas(
     return canvas;
   }
 
-  const padding = 112;
-  const bannerHeight = 296;
-  const totalWidth = qrSize + padding * 2;
-  const totalHeight = qrSize + padding * 2 + bannerHeight;
-
-  canvas.width = totalWidth;
-  canvas.height = totalHeight;
-
-  // Outer frame container
-  drawRoundedRect(ctx, 0, 0, totalWidth, totalHeight, 96);
-  ctx.fillStyle = style.frameColor;
-  ctx.fill();
-
+  const scale = qrSize / 256; // 8x preview scale
   const label = (style.frameText.trim() || 'SCAN ME').toUpperCase();
-  const qrY = style.frameStyle === 'top' ? padding + bannerHeight : padding;
-  const textY =
-    style.frameStyle === 'top'
-      ? padding + bannerHeight / 2 + 12
-      : padding + qrSize + bannerHeight / 2 + 24;
+  const sub = style.frameSubtitle?.trim() || '';
+  const radius = Math.round((style.frameRadius ?? 20) * scale);
+  const innerRadius = Math.max(24, radius - Math.round(6 * scale));
+  const bw = Math.round((style.frameBorderWidth ?? 4) * scale);
+  const accent = style.frameAccentColor || '#ffffff';
+  const padding = Math.round(14 * scale); // 112px
+  const titleFont = '800 108px Inter, system-ui, -apple-system, sans-serif';
+  const subFont = '600 68px Inter, system-ui, -apple-system, sans-serif';
 
-  // Inner QR card background
-  drawRoundedRect(ctx, padding, qrY, qrSize, qrSize, 56);
-  ctx.fillStyle = style.backgroundColor;
+  const drawQrAt = (x: number, y: number, r: number) => {
+    drawRoundedRect(ctx, x, y, qrSize, qrSize, r);
+    ctx.fillStyle = style.backgroundColor;
+    ctx.fill();
+    ctx.save();
+    drawRoundedRect(ctx, x, y, qrSize, qrSize, r);
+    ctx.clip();
+    ctx.drawImage(sourceDrawable, x, y, qrSize, qrSize);
+    ctx.restore();
+  };
+
+  const drawCaption = (
+    cx: number,
+    cy: number,
+    color: string,
+    maxWidth: number
+  ) => {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.font = titleFont;
+    if (sub) {
+      ctx.fillText(label, cx, cy - 42, maxWidth);
+      ctx.save();
+      ctx.globalAlpha = 0.8;
+      ctx.font = subFont;
+      ctx.fillText(sub, cx, cy + 56, maxWidth);
+      ctx.restore();
+    } else {
+      ctx.fillText(label, cx, cy, maxWidth);
+    }
+  };
+
+  const fs = style.frameStyle;
+
+  if (fs === 'top' || fs === 'bottom') {
+    const bannerH = sub ? 340 : 272;
+    const totalW = qrSize + padding * 2;
+    const totalH = qrSize + padding * 2 + bannerH;
+    canvas.width = totalW;
+    canvas.height = totalH;
+
+    drawRoundedRect(ctx, 0, 0, totalW, totalH, radius);
+    ctx.fillStyle = style.frameColor;
+    ctx.fill();
+
+    const qrY = fs === 'top' ? padding + bannerH : padding;
+    const textY =
+      fs === 'top'
+        ? padding + bannerH / 2 - 8
+        : padding + qrSize + bannerH / 2 + 12;
+
+    drawQrAt(padding, qrY, innerRadius);
+    drawCaption(totalW / 2, textY, style.frameTextColor, totalW - padding * 2);
+    return canvas;
+  }
+
+  if (fs === 'card' || fs === 'double') {
+    const inset = fs === 'double' ? 40 : 0;
+    const bannerH = sub ? 350 : 270;
+    const totalW = qrSize + (padding + bw + inset) * 2;
+    const totalH = qrSize + (padding + bw + inset) * 2 + bannerH;
+    canvas.width = totalW;
+    canvas.height = totalH;
+
+    drawRoundedRect(ctx, bw / 2, bw / 2, totalW - bw, totalH - bw, radius);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.lineWidth = bw;
+    ctx.strokeStyle = style.frameColor;
+    ctx.stroke();
+
+    if (fs === 'double') {
+      const innerOff = bw + 28;
+      drawRoundedRect(
+        ctx,
+        innerOff,
+        innerOff,
+        totalW - innerOff * 2,
+        totalH - innerOff * 2,
+        Math.max(16, radius - 36)
+      );
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = style.frameColor;
+      ctx.stroke();
+    }
+
+    const qrX = padding + bw + inset;
+    const qrY = padding + bw + inset;
+    drawQrAt(qrX, qrY, innerRadius);
+    drawCaption(
+      totalW / 2,
+      qrY + qrSize + bannerH / 2 + 16,
+      style.frameTextColor,
+      totalW - qrX * 2
+    );
+    return canvas;
+  }
+
+  if (fs === 'badge-top') {
+    const topBarH = 220;
+    const bottomH = sub ? 180 : 40;
+    const totalW = qrSize + (padding + bw) * 2;
+    const totalH = qrSize + (padding + bw) * 2 + topBarH + bottomH;
+    canvas.width = totalW;
+    canvas.height = totalH;
+
+    drawRoundedRect(ctx, bw / 2, bw / 2, totalW - bw, totalH - bw, radius);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.lineWidth = bw;
+    ctx.strokeStyle = style.frameColor;
+    ctx.stroke();
+
+    // Top pill badge
+    ctx.font = '800 88px Inter, system-ui, sans-serif';
+    const measured = Math.min(totalW - padding * 2, ctx.measureText(label).width + 220);
+    const pillW = Math.max(560, measured);
+    const pillH = 148;
+    const pillX = (totalW - pillW) / 2;
+    const pillY = bw + padding - 16;
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+    ctx.fillStyle = style.frameColor;
+    ctx.fill();
+
+    ctx.fillStyle = style.frameTextColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, totalW / 2, pillY + pillH / 2 + 4, pillW - 80);
+
+    const qrX = padding + bw;
+    const qrY = bw + padding + topBarH;
+    drawQrAt(qrX, qrY, innerRadius);
+
+    if (sub) {
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = style.frameColor;
+      ctx.font = subFont;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sub, totalW / 2, qrY + qrSize + bottomH / 2 + 12, totalW - padding * 2);
+      ctx.restore();
+    }
+    return canvas;
+  }
+
+  if (fs === 'polaroid') {
+    const topStripH = 72;
+    const bottomH = sub ? 440 : 350;
+    const borderW = Math.max(16, Math.round(bw / 2));
+    const totalW = qrSize + (padding + borderW) * 2;
+    const totalH = topStripH + qrSize + padding * 2 + bottomH + borderW * 2;
+    canvas.width = totalW;
+    canvas.height = totalH;
+
+    ctx.save();
+    drawRoundedRect(ctx, 0, 0, totalW, totalH, radius);
+    ctx.clip();
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, totalW, totalH);
+    ctx.fillStyle = style.frameColor;
+    ctx.fillRect(0, 0, totalW, topStripH);
+    ctx.restore();
+
+    drawRoundedRect(ctx, borderW / 2, borderW / 2, totalW - borderW, totalH - borderW, radius);
+    ctx.lineWidth = borderW;
+    ctx.strokeStyle = style.frameColor;
+    ctx.stroke();
+
+    const qrX = padding + borderW;
+    const qrY = topStripH + padding;
+    drawQrAt(qrX, qrY, innerRadius);
+
+    // Subtle center divider
+    const divY = qrY + qrSize + 88;
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    drawRoundedRect(ctx, totalW / 2 - 190, divY, 380, 16, 8);
+    ctx.fillStyle = style.frameColor;
+    ctx.fill();
+    ctx.restore();
+
+    drawCaption(
+      totalW / 2,
+      divY + (bottomH - 88) / 2 + 24,
+      style.frameTextColor,
+      totalW - padding * 2
+    );
+    return canvas;
+  }
+
+  if (fs === 'phone') {
+    const phoneRadius = Math.max(192, radius + 48);
+    const sidePad = 88;
+    const screenPad = 64;
+    const topNotchH = 148;
+    const bottomCtaH = sub ? 320 : 240;
+    const totalW = qrSize + (sidePad + screenPad) * 2;
+    const totalH = topNotchH + qrSize + screenPad * 2 + bottomCtaH;
+    canvas.width = totalW;
+    canvas.height = totalH;
+
+    drawRoundedRect(ctx, 0, 0, totalW, totalH, phoneRadius);
+    ctx.fillStyle = style.frameColor;
+    ctx.fill();
+
+    // Speaker notch
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    drawRoundedRect(ctx, totalW / 2 - 220, 56, 440, 36, 18);
+    ctx.fillStyle = style.frameTextColor;
+    ctx.fill();
+    ctx.restore();
+
+    // Inner screen
+    const screenSize = qrSize + screenPad * 2;
+    drawRoundedRect(
+      ctx,
+      sidePad,
+      topNotchH,
+      screenSize,
+      screenSize,
+      Math.max(88, innerRadius)
+    );
+    ctx.fillStyle = accent;
+    ctx.fill();
+
+    drawQrAt(sidePad + screenPad, topNotchH + screenPad, Math.max(48, innerRadius - 24));
+    drawCaption(
+      totalW / 2,
+      topNotchH + screenSize + bottomCtaH / 2,
+      style.frameTextColor,
+      totalW - sidePad * 2
+    );
+    return canvas;
+  }
+
+  // Ticket frame ('ticket')
+  const bottomH = sub ? 410 : 330;
+  const totalW = qrSize + (padding + bw) * 2;
+  const totalH = qrSize + (padding + bw) * 2 + bottomH;
+  canvas.width = totalW;
+  canvas.height = totalH;
+
+  drawRoundedRect(ctx, bw / 2, bw / 2, totalW - bw, totalH - bw, radius);
+  ctx.fillStyle = accent;
   ctx.fill();
+  ctx.lineWidth = bw;
+  ctx.strokeStyle = style.frameColor;
+  ctx.stroke();
 
+  const qrX = padding + bw;
+  const qrY = padding + bw;
+  drawQrAt(qrX, qrY, innerRadius);
+
+  const dashY = qrY + qrSize + 84;
   ctx.save();
-  drawRoundedRect(ctx, padding, qrY, qrSize, qrSize, 56);
-  ctx.clip();
-  ctx.drawImage(sourceDrawable, padding, qrY, qrSize, qrSize);
+  ctx.strokeStyle = style.frameColor;
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 14;
+  ctx.setLineDash([42, 32]);
+  ctx.beginPath();
+  ctx.moveTo(bw + 64, dashY);
+  ctx.lineTo(totalW - bw - 64, dashY);
+  ctx.stroke();
   ctx.restore();
 
-  // Crisp CTA Label
-  ctx.fillStyle = style.frameTextColor;
-  ctx.font = '800 116px Inter, system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(label, totalWidth / 2, textY, totalWidth - padding * 2);
+  // Semicircular ticket side punches
+  ctx.save();
+  ctx.fillStyle = style.frameColor;
+  ctx.beginPath();
+  ctx.arc(0, dashY, 72, -Math.PI / 2, Math.PI / 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(totalW, dashY, 72, Math.PI / 2, (3 * Math.PI) / 2);
+  ctx.fill();
+  ctx.restore();
 
+  drawCaption(
+    totalW / 2,
+    dashY + (totalH - dashY - bw) / 2,
+    style.frameTextColor,
+    totalW - padding * 2
+  );
   return canvas;
 }
 
 /**
- * Generates a crisp 1024x1024 vector SVG Blob, optionally wrapped in a vector CTA frame.
+ * Generates a crisp 1024px vector SVG Blob (or embeds high-res canvas when Artistic Image QR
+ * or complex frame styles are active).
  */
 async function buildVectorSvgBlob(
   payload: string,
@@ -175,33 +434,107 @@ async function buildVectorSvgBlob(
   }
 
   const rawBlob = await buildRawQrSvgBlob(payload, style);
-
   if (style.frameStyle === 'none') {
     return rawBlob;
   }
 
   const innerSvgText = await rawBlob.text();
-  const qrSize = VECTOR_SVG_SIZE;
-  const padding = 56;
-  const bannerHeight = 148;
-  const totalWidth = qrSize + padding * 2;
-  const totalHeight = qrSize + padding * 2 + bannerHeight;
-  const qrY = style.frameStyle === 'top' ? padding + bannerHeight : padding;
-  const textY =
-    style.frameStyle === 'top'
-      ? padding + bannerHeight / 2 + 20
-      : padding + qrSize + bannerHeight / 2 + 24;
-  const label = escapeXml((style.frameText.trim() || 'SCAN ME').toUpperCase());
-
   const cleanedInner = innerSvgText.replace(/<\?xml[^>]*\?>/i, '');
+  const qrSize = VECTOR_SVG_SIZE;
+  const s = qrSize / 256; // 4x preview scale
+  const padding = Math.round(14 * s); // 56
+  const radius = Math.round((style.frameRadius ?? 20) * s);
+  const innerRadius = Math.max(12, radius - Math.round(6 * s));
+  const bw = Math.round((style.frameBorderWidth ?? 4) * s);
+  const accent = style.frameAccentColor || '#ffffff';
+  const label = escapeXml((style.frameText.trim() || 'SCAN ME').toUpperCase());
+  const sub = style.frameSubtitle?.trim()
+    ? escapeXml(style.frameSubtitle.trim())
+    : '';
+
+  const renderSvgText = (cx: number, cy: number, color: string) =>
+    sub
+      ? `<text x="${cx}" y="${cy - 14}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="54" fill="${color}">${label}</text>
+  <text x="${cx}" y="${cy + 36}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="34" fill="${color}" opacity="0.8">${sub}</text>`
+      : `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="54" fill="${color}">${label}</text>`;
+
+  const fs = style.frameStyle;
+
+  if (fs === 'top' || fs === 'bottom') {
+    const bannerH = sub ? 170 : 136;
+    const totalW = qrSize + padding * 2;
+    const totalH = qrSize + padding * 2 + bannerH;
+    const qrY = fs === 'top' ? padding + bannerH : padding;
+    const textY =
+      fs === 'top'
+        ? padding + bannerH / 2
+        : padding + qrSize + bannerH / 2 + 8;
+
+    const wrappedSvg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
+  <rect width="${totalW}" height="${totalH}" rx="${radius}" fill="${style.frameColor}" />
+  <rect x="${padding}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="${innerRadius}" fill="${style.backgroundColor}" />
+  <svg x="${padding}" y="${qrY}" width="${qrSize}" height="${qrSize}" viewBox="0 0 ${qrSize} ${qrSize}">${cleanedInner}</svg>
+  ${renderSvgText(totalW / 2, textY, style.frameTextColor)}
+</svg>`;
+    return new Blob([wrappedSvg], { type: 'image/svg+xml;charset=utf-8' });
+  }
+
+  // Vector SVG for card / double / badge-top / polaroid / phone / ticket
+  const bannerH = sub ? 175 : 135;
+  const inset = fs === 'double' ? 20 : 0;
+  const topExtra = fs === 'badge-top' ? 110 : fs === 'phone' ? 74 : fs === 'polaroid' ? 36 : 0;
+  const bottomExtra = fs === 'badge-top' ? (sub ? 90 : 20) : bannerH;
+  const totalW = qrSize + (padding + bw + inset) * 2;
+  const totalH = qrSize + (padding + bw + inset) * 2 + topExtra + bottomExtra;
+  const qrX = padding + bw + inset;
+  const qrY = padding + bw + inset + topExtra;
+  const bgFill = fs === 'phone' ? style.frameColor : accent;
+  const strokeAttr =
+    fs === 'phone'
+      ? ''
+      : `stroke="${style.frameColor}" stroke-width="${bw}"`;
+
+  let extraDecor = '';
+  if (fs === 'double') {
+    const off = bw + 14;
+    extraDecor += `<rect x="${off}" y="${off}" width="${totalW - off * 2}" height="${totalH - off * 2}" rx="${Math.max(8, radius - 18)}" fill="none" stroke="${style.frameColor}" stroke-width="6" />`;
+  } else if (fs === 'badge-top') {
+    const pillW = Math.min(totalW - padding * 2, Math.max(320, label.length * 36 + 100));
+    const pillH = 74;
+    const pillX = (totalW - pillW) / 2;
+    const pillY = bw + padding - 8;
+    extraDecor += `<rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="${pillH / 2}" fill="${style.frameColor}" />
+    <text x="${totalW / 2}" y="${pillY + pillH / 2 + 15}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="44" fill="${style.frameTextColor}">${label}</text>`;
+  } else if (fs === 'phone') {
+    extraDecor += `<rect x="${totalW / 2 - 110}" y="28" width="220" height="18" rx="9" fill="${style.frameTextColor}" opacity="0.35" />`;
+  } else if (fs === 'ticket') {
+    const dashY = qrY + qrSize + 42;
+    extraDecor += `<line x1="${bw + 32}" y1="${dashY}" x2="${totalW - bw - 32}" y2="${dashY}" stroke="${style.frameColor}" stroke-width="7" stroke-dasharray="21 16" opacity="0.45" />
+    <circle cx="0" cy="${dashY}" r="36" fill="${style.frameColor}" />
+    <circle cx="${totalW}" cy="${dashY}" r="36" fill="${style.frameColor}" />`;
+  } else if (fs === 'polaroid') {
+    extraDecor += `<rect x="${bw / 2}" y="${bw / 2}" width="${totalW - bw}" height="36" fill="${style.frameColor}" />`;
+  }
+
+  const captionBlock =
+    fs === 'badge-top'
+      ? sub
+        ? `<text x="${totalW / 2}" y="${qrY + qrSize + bottomExtra / 2 + 12}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="34" fill="${style.frameColor}" opacity="0.85">${sub}</text>`
+        : ''
+      : renderSvgText(
+          totalW / 2,
+          qrY + qrSize + bottomExtra / 2 + 12,
+          style.frameTextColor
+        );
+
   const wrappedSvg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="${totalHeight}" viewBox="0 0 ${totalWidth} ${totalHeight}">
-  <rect width="${totalWidth}" height="${totalHeight}" rx="48" fill="${style.frameColor}" />
-  <rect x="${padding}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="28" fill="${style.backgroundColor}" />
-  <svg x="${padding}" y="${qrY}" width="${qrSize}" height="${qrSize}" viewBox="0 0 ${qrSize} ${qrSize}">
-    ${cleanedInner}
-  </svg>
-  <text x="${totalWidth / 2}" y="${textY}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="58" fill="${style.frameTextColor}">${label}</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
+  <rect x="${bw / 2}" y="${bw / 2}" width="${totalW - bw}" height="${totalH - bw}" rx="${radius}" fill="${bgFill}" ${strokeAttr} />
+  ${extraDecor}
+  <rect x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="${innerRadius}" fill="${style.backgroundColor}" />
+  <svg x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}" viewBox="0 0 ${qrSize} ${qrSize}">${cleanedInner}</svg>
+  ${captionBlock}
 </svg>`;
 
   return new Blob([wrappedSvg], { type: 'image/svg+xml;charset=utf-8' });
@@ -244,7 +577,6 @@ export async function generateExportFile(
   }
 
   // PDF Export: flatten onto solid white RGB canvas (no alpha channel) and embed high-quality JPEG
-  // to avoid jsPDF RGBA/PNG sMask stream corruption on large canvases.
   const { jsPDF } = await import('jspdf');
   const maxPdfPx = 1400;
   const pdfScale = Math.min(1, maxPdfPx / Math.max(canvas.width, canvas.height));

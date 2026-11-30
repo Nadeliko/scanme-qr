@@ -10,11 +10,13 @@ import {
   Crown,
   Download,
   ExternalLink,
+  Eye,
   FileCode2,
   FileText,
   Plus,
   ShieldCheck,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { AdSlot } from '@/components/monetization/AdSlot';
 import { PostDownloadModal } from '@/components/monetization/PostDownloadModal';
@@ -68,6 +70,7 @@ export function QrStudio() {
   const [formState, setFormState] = useState<QrFormState>(INITIAL_FORM_STATE);
   const [styleConfig, setStyleConfig] =
     useState<QrStyleConfig>(INITIAL_STYLE_CONFIG);
+  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
 
   // Dynamic QR mode state (Premium / Admin)
   const [dynLabel, setDynLabel] = useState('');
@@ -82,6 +85,7 @@ export function QrStudio() {
 
   const [dynamicModalOpen, setDynamicModalOpen] = useState(false);
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [activeExportFormat, setActiveExportFormat] =
     useState<ExportFormat>('png');
   const [exportResult, setExportResult] = useState<ExportResult | null>(null);
@@ -326,7 +330,7 @@ export function QrStudio() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:py-10">
+    <div className="mx-auto max-w-7xl px-3.5 pb-24 pt-5 sm:px-6 sm:pt-8 lg:py-10">
       {/* Hero Header */}
       <div className="mb-5 max-w-3xl sm:mb-8">
         <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl">
@@ -523,8 +527,8 @@ export function QrStudio() {
           )}
         </section>
 
-        {/* 2. Live Preview & Export (appears right under Input on mobile; sticky right column on desktop) */}
-        <aside className="min-w-0 lg:sticky lg:top-24 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+        {/* 2. Live Preview & Export (sticky & pinned in viewport on desktop) */}
+        <aside className="min-w-0 lg:sticky lg:top-20 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto no-scrollbar">
           <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6">
             {/* Preview Header */}
             <div className="mb-4 flex items-center justify-between sm:mb-5">
@@ -667,8 +671,22 @@ export function QrStudio() {
         <section className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-2">
           <CustomizationAccordions
             style={styleConfig}
-            onChange={setStyleConfig}
-            onReset={() => setStyleConfig(INITIAL_STYLE_CONFIG)}
+            onChange={(next) => {
+              setStyleConfig(next);
+            }}
+            onReset={() => {
+              setStyleConfig(INITIAL_STYLE_CONFIG);
+              setActiveTemplateId(null);
+            }}
+            activeTemplateId={activeTemplateId}
+            onApplyTemplate={(nextStyle, templateId, suggestedType) => {
+              setStyleConfig(nextStyle);
+              setActiveTemplateId(templateId);
+              if (qrMode === 'static') {
+                if (suggestedType === 'promptpay' && !isThaiIp) return;
+                setActiveType(suggestedType);
+              }
+            }}
           />
         </section>
       </div>
@@ -695,6 +713,123 @@ export function QrStudio() {
         exportResult={exportResult}
         onClose={() => setDownloadModalOpen(false)}
       />
+
+      {/* Mobile Floating Bottom Bar: Instant Preview + Quick Download without scrolling */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 px-3.5 py-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setMobilePreviewOpen(true)}
+            className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-800 active:scale-[0.99]"
+          >
+            <Eye className="h-4 w-4 text-emerald-600" />
+            <span>{t('preview.mobilePreview')}</span>
+          </button>
+          <button
+            type="button"
+            disabled={isExporting || (qrMode === 'dynamic' && !activeDynamicQr)}
+            onClick={() => handleExport('png')}
+            className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-3 py-2 text-xs font-bold text-white shadow-sm disabled:opacity-50 active:scale-[0.99]"
+          >
+            <Download className="h-4 w-4" />
+            <span>
+              {isExporting
+                ? t('preview.export.exporting')
+                : t('preview.mobileDownload')}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Live Preview Bottom Sheet */}
+      {mobilePreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/55 p-2 backdrop-blur-sm sm:items-center sm:p-4 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setMobilePreviewOpen(false)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                {t('preview.liveLabel')}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobilePreviewOpen(false)}
+                aria-label="Close"
+                className="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex justify-center rounded-2xl bg-zinc-50 px-3 py-5">
+              <QrPreviewCanvas
+                payload={effectivePayload}
+                style={styleConfig}
+                emptyHint={
+                  qrMode === 'dynamic'
+                    ? t('dynamicMode.emptyPreviewHint')
+                    : t('preview.emptyHint')
+                }
+              />
+            </div>
+
+            <div className="mt-4">
+              <ScannabilityMeter
+                report={
+                  styleConfig.imageQrDataUrl && imageContrastReport
+                    ? imageContrastReport
+                    : contrastReport
+                }
+              />
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                disabled={isExporting || (qrMode === 'dynamic' && !activeDynamicQr)}
+                onClick={() => {
+                  setMobilePreviewOpen(false);
+                  handleExport('png');
+                }}
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-zinc-900 px-3 py-2.5 text-xs font-bold text-white disabled:opacity-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                PNG
+              </button>
+              <button
+                type="button"
+                disabled={isExporting || (qrMode === 'dynamic' && !activeDynamicQr)}
+                onClick={() => {
+                  setMobilePreviewOpen(false);
+                  handleExport('svg');
+                }}
+                className="inline-flex items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-800 disabled:opacity-50"
+              >
+                <FileCode2 className="h-3.5 w-3.5" />
+                SVG
+              </button>
+              <button
+                type="button"
+                disabled={isExporting || (qrMode === 'dynamic' && !activeDynamicQr)}
+                onClick={() => {
+                  setMobilePreviewOpen(false);
+                  handleExport('pdf');
+                }}
+                className="inline-flex items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-800 disabled:opacity-50"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -39,7 +39,7 @@ export const QrPreviewCanvas = forwardRef<
   const isImageQrMode = Boolean(style.imageQrDataUrl);
 
   const options = useMemo(
-    () => buildQrOptions(payload, style, 248, 8),
+    () => buildQrOptions(payload, style, 240, 8),
     [payload, style]
   );
 
@@ -67,6 +67,9 @@ export const QrPreviewCanvas = forwardRef<
         instance.append(containerRef.current);
       } else {
         qrInstanceRef.current.update(options);
+        if (containerRef.current.childElementCount === 0) {
+          qrInstanceRef.current.append(containerRef.current);
+        }
       }
 
       setIsMounted(true);
@@ -77,7 +80,7 @@ export const QrPreviewCanvas = forwardRef<
     return () => {
       cancelled = true;
     };
-  }, [options, isImageQrMode]);
+  }, [options, isImageQrMode, style.frameStyle]);
 
   // Artistic Image / Logo-as-QR Canvas renderer + real pixel contrast measurement
   useEffect(() => {
@@ -90,7 +93,7 @@ export const QrPreviewCanvas = forwardRef<
     async function drawArtisticQr() {
       const canvas = imageCanvasRef.current;
       if (!canvas) return;
-      const report = await renderImageQrToCanvas(canvas, payload, style, 496);
+      const report = await renderImageQrToCanvas(canvas, payload, style, 480);
       if (!cancelled) {
         setIsMounted(true);
         onImageContrastReport?.(report);
@@ -106,63 +109,352 @@ export const QrPreviewCanvas = forwardRef<
 
   const isUsingFallback = !payload.trim();
   const frameLabel = (style.frameText.trim() || 'SCAN ME').toUpperCase();
+  const frameSub = style.frameSubtitle?.trim() || '';
+  const radius = style.frameRadius ?? 20;
+  const borderWidth = style.frameBorderWidth ?? 4;
+  const accent = style.frameAccentColor || '#ffffff';
+  const innerRadius = Math.max(6, radius - 6);
+
+  const qrBox = (
+    <div
+      className="relative flex aspect-square w-[min(256px,calc(100vw-88px))] items-center justify-center overflow-hidden p-2 sm:h-[256px] sm:w-[256px]"
+      style={{
+        backgroundColor: style.backgroundColor,
+        borderRadius: `${innerRadius}px`,
+        border:
+          style.frameStyle === 'none'
+            ? '1px solid rgba(228,228,231,0.85)'
+            : 'none',
+      }}
+    >
+      {!isMounted && (
+        <div className="h-[240px] w-[240px] animate-pulse rounded-xl bg-zinc-100" />
+      )}
+
+      {/* Artistic Image/Logo QR Canvas */}
+      <canvas
+        ref={imageCanvasRef}
+        className={`h-[240px] w-[240px] rounded-lg transition-opacity duration-150 ${
+          isImageQrMode && isMounted ? 'block opacity-100' : 'hidden'
+        }`}
+      />
+
+      {/* Standard Styled QR SVG Container */}
+      <div
+        ref={containerRef}
+        className={`items-center justify-center transition-opacity duration-150 ${
+          !isImageQrMode && isMounted ? 'flex opacity-100' : 'hidden'
+        }`}
+      />
+    </div>
+  );
+
+  const renderFramedQr = () => {
+    switch (style.frameStyle) {
+      case 'none':
+        return <div className="max-w-full shadow-sm" style={{ borderRadius: `${innerRadius}px` }}>{qrBox}</div>;
+
+      case 'top':
+        return (
+          <div
+            className="max-w-full shadow-sm transition-all duration-200"
+            style={{
+              backgroundColor: style.frameColor,
+              padding: '12px',
+              borderRadius: `${radius}px`,
+            }}
+          >
+            <div className="pb-2.5 text-center">
+              <div
+                className="text-sm font-extrabold tracking-wide"
+                style={{ color: style.frameTextColor }}
+              >
+                {frameLabel}
+              </div>
+              {frameSub && (
+                <div
+                  className="mt-0.5 text-[11px] font-medium opacity-85"
+                  style={{ color: style.frameTextColor }}
+                >
+                  {frameSub}
+                </div>
+              )}
+            </div>
+            {qrBox}
+          </div>
+        );
+
+      case 'bottom':
+        return (
+          <div
+            className="max-w-full shadow-sm transition-all duration-200"
+            style={{
+              backgroundColor: style.frameColor,
+              padding: '12px',
+              borderRadius: `${radius}px`,
+            }}
+          >
+            {qrBox}
+            <div className="pt-2.5 text-center">
+              <div
+                className="text-sm font-extrabold tracking-wide"
+                style={{ color: style.frameTextColor }}
+              >
+                {frameLabel}
+              </div>
+              {frameSub && (
+                <div
+                  className="mt-0.5 text-[11px] font-medium opacity-85"
+                  style={{ color: style.frameTextColor }}
+                >
+                  {frameSub}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'card':
+        return (
+          <div
+            className="max-w-full shadow-sm transition-all duration-200"
+            style={{
+              backgroundColor: accent,
+              border: `${borderWidth}px solid ${style.frameColor}`,
+              borderRadius: `${radius}px`,
+              padding: '14px',
+            }}
+          >
+            {qrBox}
+            <div className="mt-3 text-center">
+              <div
+                className="text-sm font-extrabold tracking-wide"
+                style={{ color: style.frameTextColor }}
+              >
+                {frameLabel}
+              </div>
+              {frameSub && (
+                <div
+                  className="mt-0.5 text-[11px] font-medium opacity-75"
+                  style={{ color: style.frameTextColor }}
+                >
+                  {frameSub}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'badge-top':
+        return (
+          <div
+            className="max-w-full shadow-sm transition-all duration-200"
+            style={{
+              backgroundColor: accent,
+              border: `${borderWidth}px solid ${style.frameColor}`,
+              borderRadius: `${radius}px`,
+              padding: '14px',
+            }}
+          >
+            <div className="mb-3 flex justify-center">
+              <span
+                className="inline-block rounded-full px-4 py-1 text-xs font-extrabold tracking-wider"
+                style={{
+                  backgroundColor: style.frameColor,
+                  color: style.frameTextColor,
+                }}
+              >
+                {frameLabel}
+              </span>
+            </div>
+            {qrBox}
+            {frameSub && (
+              <div
+                className="mt-2.5 text-center text-[11px] font-semibold opacity-80"
+                style={{ color: style.frameColor }}
+              >
+                {frameSub}
+              </div>
+            )}
+          </div>
+        );
+
+      case 'polaroid':
+        return (
+          <div
+            className="max-w-full overflow-hidden shadow-md transition-all duration-200"
+            style={{
+              backgroundColor: accent,
+              border: `${Math.max(2, Math.round(borderWidth / 2))}px solid ${style.frameColor}`,
+              borderRadius: `${radius}px`,
+            }}
+          >
+            <div
+              className="h-2.5 w-full"
+              style={{ backgroundColor: style.frameColor }}
+            />
+            <div className="px-3.5 pt-3.5 pb-4">
+              {qrBox}
+              <div
+                className="mx-auto my-3 h-0.5 w-12 rounded-full opacity-35"
+                style={{ backgroundColor: style.frameColor }}
+              />
+              <div className="text-center">
+                <div
+                  className="text-sm font-extrabold tracking-wide"
+                  style={{ color: style.frameTextColor }}
+                >
+                  {frameLabel}
+                </div>
+                {frameSub && (
+                  <div
+                    className="mt-1 text-[11px] font-medium opacity-75"
+                    style={{ color: style.frameTextColor }}
+                  >
+                    {frameSub}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'phone':
+        return (
+          <div
+            className="max-w-full shadow-md transition-all duration-200"
+            style={{
+              backgroundColor: style.frameColor,
+              borderRadius: `${Math.max(24, radius + 6)}px`,
+              padding: '10px 10px 14px',
+            }}
+          >
+            {/* Speaker notch */}
+            <div className="mb-2 flex justify-center">
+              <div
+                className="h-1.5 w-14 rounded-full opacity-35"
+                style={{ backgroundColor: style.frameTextColor }}
+              />
+            </div>
+            <div
+              className="p-2"
+              style={{
+                backgroundColor: accent,
+                borderRadius: `${Math.max(14, innerRadius)}px`,
+              }}
+            >
+              {qrBox}
+            </div>
+            <div className="mt-2.5 text-center">
+              <div
+                className="text-xs font-extrabold tracking-wider"
+                style={{ color: style.frameTextColor }}
+              >
+                {frameLabel}
+              </div>
+              {frameSub && (
+                <div
+                  className="mt-0.5 text-[10px] font-medium opacity-80"
+                  style={{ color: style.frameTextColor }}
+                >
+                  {frameSub}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'ticket':
+        return (
+          <div
+            className="relative max-w-full overflow-hidden shadow-sm transition-all duration-200"
+            style={{
+              backgroundColor: accent,
+              border: `${borderWidth}px solid ${style.frameColor}`,
+              borderRadius: `${radius}px`,
+              padding: '14px',
+            }}
+          >
+            {/* Ticket side notches */}
+            <span
+              className="pointer-events-none absolute -left-2.5 bottom-12 h-5 w-5 rounded-full"
+              style={{ backgroundColor: style.frameColor }}
+            />
+            <span
+              className="pointer-events-none absolute -right-2.5 bottom-12 h-5 w-5 rounded-full"
+              style={{ backgroundColor: style.frameColor }}
+            />
+            {qrBox}
+            <div
+              className="my-3 border-t-2 border-dashed opacity-45"
+              style={{ borderColor: style.frameColor }}
+            />
+            <div className="text-center">
+              <div
+                className="text-sm font-extrabold tracking-wider"
+                style={{ color: style.frameTextColor }}
+              >
+                {frameLabel}
+              </div>
+              {frameSub && (
+                <div
+                  className="mt-0.5 text-[11px] font-semibold opacity-75"
+                  style={{ color: style.frameTextColor }}
+                >
+                  {frameSub}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'double':
+        return (
+          <div
+            className="max-w-full shadow-sm transition-all duration-200"
+            style={{
+              backgroundColor: accent,
+              border: `${borderWidth}px solid ${style.frameColor}`,
+              borderRadius: `${radius}px`,
+              padding: '5px',
+            }}
+          >
+            <div
+              style={{
+                border: `1.5px solid ${style.frameColor}`,
+                borderRadius: `${Math.max(4, radius - 5)}px`,
+                padding: '10px',
+              }}
+            >
+              {qrBox}
+              <div className="mt-3 text-center">
+                <div
+                  className="text-xs font-extrabold tracking-[0.18em]"
+                  style={{ color: style.frameTextColor }}
+                >
+                  {frameLabel}
+                </div>
+                {frameSub && (
+                  <div
+                    className="mt-1 text-[11px] font-medium opacity-75"
+                    style={{ color: style.frameTextColor }}
+                  >
+                    {frameSub}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+
+      default:
+        return qrBox;
+    }
+  };
 
   return (
     <div className="flex w-full max-w-full flex-col items-center">
-      <div
-        className="max-w-full transition-all duration-200"
-        style={
-          style.frameStyle !== 'none'
-            ? {
-              backgroundColor: style.frameColor,
-              padding: '12px',
-              borderRadius: '20px',
-            }
-            : undefined
-        }
-      >
-        {style.frameStyle === 'top' && (
-          <div
-            className="pb-2 text-center text-sm font-extrabold tracking-wide"
-            style={{ color: style.frameTextColor }}
-          >
-            {frameLabel}
-          </div>
-        )}
-
-        <div
-          className="relative flex aspect-square w-[min(264px,calc(100vw-80px))] items-center justify-center overflow-hidden rounded-2xl border border-zinc-200/80 p-2 shadow-sm sm:h-[264px] sm:w-[264px]"
-          style={{ backgroundColor: style.backgroundColor }}
-        >
-          {!isMounted && (
-            <div className="h-[248px] w-[248px] animate-pulse rounded-xl bg-zinc-100" />
-          )}
-
-          {/* Artistic Image/Logo QR Canvas */}
-          <canvas
-            ref={imageCanvasRef}
-            className={`h-[248px] w-[248px] rounded-lg transition-opacity duration-150 ${isImageQrMode && isMounted ? 'block opacity-100' : 'hidden'
-              } ${isUsingFallback ? 'opacity-65' : ''}`}
-          />
-
-          {/* Standard Styled QR SVG Container */}
-          <div
-            ref={containerRef}
-            className={`items-center justify-center transition-opacity duration-150 ${!isImageQrMode && isMounted ? 'flex opacity-100' : 'hidden'
-              } ${isUsingFallback ? 'opacity-65' : ''}`}
-          />
-        </div>
-
-        {style.frameStyle === 'bottom' && (
-          <div
-            className="pt-2.5 text-center text-sm font-extrabold tracking-wide"
-            style={{ color: style.frameTextColor }}
-          >
-            {frameLabel}
-          </div>
-        )}
-      </div>
-
+      {renderFramedQr()}
       {isUsingFallback && (
         <p className="mt-3 text-center text-xs text-zinc-400">{emptyHint}</p>
       )}
