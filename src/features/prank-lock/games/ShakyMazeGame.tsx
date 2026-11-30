@@ -7,7 +7,9 @@ import type { MinigameProps } from '../types';
 
 const CANVAS_W = 320;
 const CANVAS_H = 350;
-const DOT_RADIUS = 9;
+const DOT_RADIUS = 8;
+// On touch screens, offset dot above fingertip so the finger never blocks the path ahead!
+const TOUCH_Y_OFFSET = 32;
 
 type MazeShape = 'zigzag' | 'wave' | 'spiral';
 
@@ -26,7 +28,7 @@ function createMazeConfig(): MazeConfig {
     flipX: Math.random() < 0.5 ? 1 : -1,
     gate1Phase: Math.random() * Math.PI * 2,
     gate2Phase: Math.random() * Math.PI * 2,
-    gateSpeed: 1.65 + Math.random() * 0.65,
+    gateSpeed: 1.15 + Math.random() * 0.4,
   };
 }
 
@@ -35,39 +37,37 @@ function corridorCenterX(y: number, timeSec: number, cfg: MazeConfig): number {
   let offset = 0;
 
   if (cfg.shape === 'zigzag') {
-    // Sharp triangle-like zigzag turns
-    const saw = Math.asin(Math.sin(progress * Math.PI * 2.6)) / (Math.PI / 2);
-    offset = saw * 92 * cfg.flipX;
+    const saw = Math.asin(Math.sin(progress * Math.PI * 2.2)) / (Math.PI / 2);
+    offset = saw * 72 * cfg.flipX;
   } else if (cfg.shape === 'wave') {
-    // Tighter multi-crest S-wave
-    offset = Math.sin(progress * Math.PI * 3.1) * 86 * cfg.flipX;
+    offset = Math.sin(progress * Math.PI * 2.5) * 70 * cfg.flipX;
   } else {
-    // Deep sweeping spiral-S
     offset =
-      (Math.sin(progress * Math.PI * 2.2) * 76 +
-        Math.cos(progress * Math.PI * 4.4) * 22) *
+      (Math.sin(progress * Math.PI * 2.0) * 62 +
+        Math.cos(progress * Math.PI * 3.8) * 14) *
       cfg.flipX;
   }
 
-  // Final 22%: corridor subtly wobbles left/right
+  // Final 22%: gentle tense wobble left/right (fair on mobile)
   if (progress > 0.78) {
-    const wobble = ((progress - 0.78) / 0.22) * Math.sin(timeSec * 4.6) * 20;
-    return CANVAS_W / 2 + offset * 0.75 + wobble;
+    const wobble = ((progress - 0.78) / 0.22) * Math.sin(timeSec * 3.1) * 12;
+    return CANVAS_W / 2 + offset * 0.72 + wobble;
   }
 
   return CANVAS_W / 2 + offset;
 }
 
-/** Corridor starts comfortable (30px half-width) and narrows sharply to 15.5px */
+/** Fair mobile-friendly corridor: starts wide (38px half-width) and narrows to 23px */
 function corridorHalfWidth(y: number): number {
   const progress = Math.max(0, Math.min(1, (CANVAS_H - 34 - y) / (CANVAS_H - 68)));
-  return 30 - progress * 14.5;
+  return 38 - progress * 15;
 }
 
-/** Returns whether a moving gate at gateY is blocking the corridor */
+/** Smooth 0 (fully open) -> 1 (closed) oscillation with a generous open window */
 function getGateBlockRatio(timeSec: number, phase: number, speed: number): number {
-  // Smooth 0 (open) -> 1 (closed) oscillation
-  return (Math.sin(timeSec * speed + phase) + 1) / 2;
+  const raw = (Math.sin(timeSec * speed + phase) + 1) / 2;
+  // Bias slightly toward open so players get a clear fair window
+  return Math.max(0, (raw - 0.18) / 0.82);
 }
 
 export function ShakyMazeGame({ onWin, onFail }: MinigameProps) {
@@ -75,6 +75,8 @@ export function ShakyMazeGame({ onWin, onFail }: MinigameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cfgRef = useRef<MazeConfig>(createMazeConfig());
   const draggingRef = useRef(false);
+  const isTouchRef = useRef(false);
+  const fingerRef = useRef<{ x: number; y: number } | null>(null);
   const dotRef = useRef({
     x: corridorCenterX(CANVAS_H - 34, 0, cfgRef.current),
     y: CANVAS_H - 34,
@@ -86,6 +88,7 @@ export function ShakyMazeGame({ onWin, onFail }: MinigameProps) {
   const resetDot = useCallback(
     (triggerFail: boolean, reason?: string) => {
       draggingRef.current = false;
+      fingerRef.current = null;
       setStatus('idle');
       if (triggerFail) {
         cfgRef.current = createMazeConfig();
@@ -105,9 +108,9 @@ export function ShakyMazeGame({ onWin, onFail }: MinigameProps) {
   useEffect(() => {
     let rafId = 0;
     const startTs = performance.now();
-    const GATE1_Y = 210;
-    const GATE2_Y = 115;
-    const GATE_H = 14;
+    const GATE1_Y = 215;
+    const GATE2_Y = 120;
+    const GATE_H = 12;
 
     const render = (now: number) => {
       const timeSec = (now - startTs) / 1000;
@@ -148,7 +151,7 @@ export function ShakyMazeGame({ onWin, onFail }: MinigameProps) {
           ctx.fillStyle = '#ffffff';
           ctx.fill();
 
-          // Draw 2 Moving Crush Gates (slide in from left/right walls)
+          // 2 Moving Red Gates (fair timing & open window)
           const gates = [
             { y: GATE1_Y, phase: cfg.gate1Phase },
             { y: GATE2_Y, phase: cfg.gate2Phase },
@@ -157,20 +160,17 @@ export function ShakyMazeGame({ onWin, onFail }: MinigameProps) {
             const cx = corridorCenterX(g.y, timeSec, cfg);
             const hw = corridorHalfWidth(g.y);
             const closedRatio = getGateBlockRatio(timeSec, g.phase, cfg.gateSpeed);
-            const barLen = hw * 0.92 * closedRatio;
+            const barLen = hw * 0.88 * closedRatio;
 
             ctx.fillStyle = '#dc2626';
-            // Left piston
             ctx.fillRect(cx - hw - 2, g.y - GATE_H / 2, barLen + 2, GATE_H);
-            // Right piston
             ctx.fillRect(cx + hw - barLen, g.y - GATE_H / 2, barLen + 2, GATE_H);
 
-            // Check gate collision if player is dragging
             if (draggingRef.current && !wonRef.current) {
               const { x, y } = dotRef.current;
-              if (Math.abs(y - g.y) < GATE_H / 2 + DOT_RADIUS - 2) {
+              if (Math.abs(y - g.y) < GATE_H / 2 + DOT_RADIUS - 3) {
                 const gapHalf = hw - barLen;
-                if (Math.abs(x - cx) + DOT_RADIUS - 2 > gapHalf) {
+                if (Math.abs(x - cx) + DOT_RADIUS - 3 > gapHalf) {
                   resetDot(true, t('hitGate'));
                 }
               }
@@ -181,40 +181,53 @@ export function ShakyMazeGame({ onWin, onFail }: MinigameProps) {
           const finishY = 30;
           const finishCx = corridorCenterX(finishY, timeSec, cfg);
           ctx.beginPath();
-          ctx.arc(finishCx, finishY, 15, 0, Math.PI * 2);
+          ctx.arc(finishCx, finishY, 17, 0, Math.PI * 2);
           ctx.fillStyle = '#10b981';
           ctx.fill();
           ctx.fillStyle = '#ffffff';
-          ctx.font = '800 8.5px Inter, system-ui, sans-serif';
+          ctx.font = '800 9px Inter, system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('GOAL', finishCx, finishY);
 
-          // Start ring (bottom)
+          // Start pad (bottom)
           const startY = CANVAS_H - 34;
           const startCx = corridorCenterX(startY, timeSec, cfg);
           ctx.beginPath();
-          ctx.arc(startCx, startY, 17, 0, Math.PI * 2);
+          ctx.arc(startCx, startY, 20, 0, Math.PI * 2);
           ctx.strokeStyle = '#d4d4d8';
           ctx.lineWidth = 2;
           ctx.stroke();
 
-          // Continuous wall collision check
+          // Continuous wall collision check (with 3px fair forgiveness)
           if (draggingRef.current && !wonRef.current) {
             const { x, y } = dotRef.current;
             const cx = corridorCenterX(y, timeSec, cfg);
             const hw = corridorHalfWidth(y);
             if (
-              Math.abs(x - cx) + DOT_RADIUS - 2.5 > hw ||
-              y < 14 ||
-              y > CANVAS_H - 14
+              Math.abs(x - cx) + DOT_RADIUS - 3.5 > hw ||
+              y < 12 ||
+              y > CANVAS_H - 12
             ) {
               resetDot(true, t('hitWall'));
             }
           }
 
-          // Player dot
+          // Subtle tether line on touch devices showing finger-to-dot offset
           const dot = dotRef.current;
+          if (draggingRef.current && isTouchRef.current && fingerRef.current) {
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = 'rgba(24,24,27,0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(fingerRef.current.x, fingerRef.current.y);
+            ctx.lineTo(dot.x, dot.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Player dot
           ctx.beginPath();
           ctx.arc(dot.x, dot.y, DOT_RADIUS, 0, Math.PI * 2);
           ctx.fillStyle = '#09090b';
@@ -246,8 +259,11 @@ export function ShakyMazeGame({ onWin, onFail }: MinigameProps) {
     e.preventDefault();
     const pt = toCanvasCoords(e);
     if (!pt) return;
-    if (Math.hypot(pt.x - dotRef.current.x, pt.y - dotRef.current.y) <= 32) {
+    // Generous 44px grab radius so mobile thumbs grab effortlessly
+    if (Math.hypot(pt.x - dotRef.current.x, pt.y - dotRef.current.y) <= 44) {
       e.currentTarget.setPointerCapture(e.pointerId);
+      isTouchRef.current = e.pointerType === 'touch';
+      fingerRef.current = pt;
       draggingRef.current = true;
       setStatus('playing');
       soundEngine.playTick(520);
@@ -258,12 +274,19 @@ export function ShakyMazeGame({ onWin, onFail }: MinigameProps) {
     if (!draggingRef.current || wonRef.current) return;
     const pt = toCanvasCoords(e);
     if (!pt) return;
-    dotRef.current = pt;
+    fingerRef.current = pt;
+
+    // On touch screens, float dot smoothly above fingertip so finger never covers it!
+    const targetY = isTouchRef.current
+      ? Math.max(16, Math.min(CANVAS_H - 16, pt.y - TOUCH_Y_OFFSET))
+      : pt.y;
+    dotRef.current = { x: pt.x, y: targetY };
 
     const finishCx = corridorCenterX(30, timeRef.current, cfgRef.current);
-    if (Math.hypot(pt.x - finishCx, pt.y - 30) <= 18) {
+    if (Math.hypot(dotRef.current.x - finishCx, dotRef.current.y - 30) <= 22) {
       wonRef.current = true;
       draggingRef.current = false;
+      fingerRef.current = null;
       soundEngine.playSuccessStep();
       onWin();
     }
