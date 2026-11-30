@@ -5,6 +5,7 @@ export async function GET() {
   const check = await verifyAdminRequest();
   return NextResponse.json({
     isAdmin: check.isAdmin,
+    isPremium: check.isPremium,
     email: check.email,
   });
 }

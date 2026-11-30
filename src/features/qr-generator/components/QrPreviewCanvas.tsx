@@ -114,10 +114,10 @@ export const QrPreviewCanvas = forwardRef<
         style={
           style.frameStyle !== 'none'
             ? {
-                backgroundColor: style.frameColor,
-                padding: '12px',
-                borderRadius: '20px',
-              }
+              backgroundColor: style.frameColor,
+              padding: '12px',
+              borderRadius: '20px',
+            }
             : undefined
         }
       >
@@ -141,17 +141,15 @@ export const QrPreviewCanvas = forwardRef<
           {/* Artistic Image/Logo QR Canvas */}
           <canvas
             ref={imageCanvasRef}
-            className={`h-[248px] w-[248px] rounded-lg transition-opacity duration-150 ${
-              isImageQrMode && isMounted ? 'block opacity-100' : 'hidden'
-            } ${isUsingFallback ? 'opacity-65' : ''}`}
+            className={`h-[248px] w-[248px] rounded-lg transition-opacity duration-150 ${isImageQrMode && isMounted ? 'block opacity-100' : 'hidden'
+              } ${isUsingFallback ? 'opacity-65' : ''}`}
           />
 
           {/* Standard Styled QR SVG Container */}
           <div
             ref={containerRef}
-            className={`items-center justify-center transition-opacity duration-150 ${
-              !isImageQrMode && isMounted ? 'flex opacity-100' : 'hidden'
-            } ${isUsingFallback ? 'opacity-65' : ''}`}
+            className={`items-center justify-center transition-opacity duration-150 ${!isImageQrMode && isMounted ? 'flex opacity-100' : 'hidden'
+              } ${isUsingFallback ? 'opacity-65' : ''}`}
           />
         </div>
 

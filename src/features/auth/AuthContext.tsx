@@ -17,6 +17,7 @@ import { AuthModal, type AuthMode } from './components/AuthModal';
 interface AuthContextValue {
   user: PublicUser | null;
   isAdmin: boolean;
+  isPremium: boolean;
   loading: boolean;
   isSupabaseReady: boolean;
   openAuthModal: (mode?: AuthMode) => void;
@@ -54,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { isConfigured: isSupabaseReady } = getSupabaseConfig();
   const [user, setUser] = useState<PublicUser | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<AuthMode>('login');
@@ -61,16 +63,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user) {
       setIsAdmin(false);
+      setIsPremium(false);
       return;
     }
     let cancelled = false;
     fetch('/api/admin/me', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : { isAdmin: false }))
-      .then((data: { isAdmin?: boolean }) => {
-        if (!cancelled) setIsAdmin(Boolean(data.isAdmin));
+      .then((res) => (res.ok ? res.json() : { isAdmin: false, isPremium: false }))
+      .then((data: { isAdmin?: boolean; isPremium?: boolean }) => {
+        if (!cancelled) {
+          setIsAdmin(Boolean(data.isAdmin));
+          setIsPremium(Boolean(data.isPremium || data.isAdmin));
+        }
       })
       .catch(() => {
-        if (!cancelled) setIsAdmin(false);
+        if (!cancelled) {
+          setIsAdmin(false);
+          setIsPremium(false);
+        }
       });
 
     return () => {
@@ -146,6 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         isAdmin,
+        isPremium,
         loading,
         isSupabaseReady,
         openAuthModal,

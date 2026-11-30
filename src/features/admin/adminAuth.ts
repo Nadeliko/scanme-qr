@@ -12,10 +12,28 @@ export function getAdminEmails(): string[] {
     .filter(Boolean);
 }
 
+export function getPremiumEmails(): string[] {
+  const raw = process.env.PREMIUM_EMAILS ?? '';
+  return raw
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
 export function isAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   const admins = getAdminEmails();
   return admins.includes(email.trim().toLowerCase());
+}
+
+/**
+ * Admins automatically receive full Premium privileges.
+ */
+export function isPremiumEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  if (isAdminEmail(email)) return true;
+  const normalized = email.trim().toLowerCase();
+  return getPremiumEmails().includes(normalized);
 }
 
 export function getSupabaseAdminClient(): SupabaseClient | null {
@@ -34,6 +52,7 @@ export function getSupabaseAdminClient(): SupabaseClient | null {
 export interface AuthenticatedAdminCheck {
   isAuthenticated: boolean;
   isAdmin: boolean;
+  isPremium: boolean;
   email: string | null;
   userId: string | null;
 }
@@ -49,6 +68,7 @@ export async function verifyAdminRequest(): Promise<AuthenticatedAdminCheck> {
       return {
         isAuthenticated: false,
         isAdmin: false,
+        isPremium: false,
         email: null,
         userId: null,
       };
@@ -57,6 +77,7 @@ export async function verifyAdminRequest(): Promise<AuthenticatedAdminCheck> {
     return {
       isAuthenticated: true,
       isAdmin: isAdminEmail(email),
+      isPremium: isPremiumEmail(email),
       email,
       userId: user.id,
     };
@@ -68,6 +89,7 @@ export async function verifyAdminRequest(): Promise<AuthenticatedAdminCheck> {
     return {
       isAuthenticated: false,
       isAdmin: false,
+      isPremium: false,
       email: null,
       userId: null,
     };
@@ -77,6 +99,7 @@ export async function verifyAdminRequest(): Promise<AuthenticatedAdminCheck> {
     return {
       isAuthenticated: false,
       isAdmin: false,
+      isPremium: false,
       email: null,
       userId: null,
     };
@@ -84,6 +107,7 @@ export async function verifyAdminRequest(): Promise<AuthenticatedAdminCheck> {
   return {
     isAuthenticated: true,
     isAdmin: isAdminEmail(user.email),
+    isPremium: isPremiumEmail(user.email),
     email: user.email,
     userId: user.id,
   };

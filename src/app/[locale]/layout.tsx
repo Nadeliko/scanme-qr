@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Noto_Sans_Thai } from 'next/font/google';
 import { notFound } from 'next/navigation';
+import Script from 'next/script';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { SITE_CONFIG } from '@/config/site';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -50,16 +52,62 @@ export async function generateMetadata({
     : routing.defaultLocale;
 
   const t = await getTranslations({ locale: safeLocale, namespace: 'metadata' });
+  const canonicalUrl = `${SITE_CONFIG.url}/${safeLocale}`;
 
   return {
-    title: t('title'),
+    metadataBase: new URL(SITE_CONFIG.url),
+    title: {
+      default: t('title'),
+      template: `%s | ${SITE_CONFIG.name}`,
+    },
     description: t('description'),
+    applicationName: SITE_CONFIG.name,
+    keywords:
+      safeLocale === 'th'
+        ? [
+            'สร้าง QR Code ฟรี',
+            'สร้าง QR Code ไม่มีวันหมดอายุ',
+            'สร้าง QR พร้อมเพย์',
+            'สแกน QR Code ออนไลน์',
+            'QR Code รูปภาพ',
+            'ScanMe-QR',
+          ]
+        : [
+            'free QR code generator',
+            'static QR code never expires',
+            'QR code scanner online',
+            'image QR code generator',
+            'logo QR code',
+            'ScanMe-QR',
+          ],
     alternates: {
+      canonical: canonicalUrl,
       languages: {
-        en: '/en',
-        th: '/th',
+        en: `${SITE_CONFIG.url}/en`,
+        th: `${SITE_CONFIG.url}/th`,
+        'x-default': `${SITE_CONFIG.url}/en`,
       },
     },
+    openGraph: {
+      type: 'website',
+      siteName: SITE_CONFIG.name,
+      title: t('title'),
+      description: t('description'),
+      url: canonicalUrl,
+      locale: safeLocale === 'th' ? 'th_TH' : 'en_US',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t('title'),
+      description: t('description'),
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+    verification: SITE_CONFIG.googleSiteVerification
+      ? { google: SITE_CONFIG.googleSiteVerification }
+      : undefined,
   };
 }
 
@@ -75,6 +123,22 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const messages = await getMessages();
+  const tMeta = await getTranslations({ locale, namespace: 'metadata' });
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE_CONFIG.name,
+    url: `${SITE_CONFIG.url}/${locale}`,
+    description: tMeta('description'),
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  };
 
   return (
     <html
@@ -83,6 +147,24 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col font-sans antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+
+        {/* Google AdSense Auto-Loader (activates automatically when NEXT_PUBLIC_ADSENSE_CLIENT_ID is set) */}
+        {SITE_CONFIG.adsense.clientId && (
+          <Script
+            id="google-adsense"
+            async
+            strategy="afterInteractive"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
+              SITE_CONFIG.adsense.clientId
+            )}`}
+            crossOrigin="anonymous"
+          />
+        )}
+
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
             <PageViewTracker />

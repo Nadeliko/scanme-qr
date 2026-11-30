@@ -8,7 +8,6 @@ import {
   triggerBrowserDownload,
   type ExportResult,
 } from '@/features/qr-generator/utils/exportQr';
-import { AdSlot } from './AdSlot';
 import { ContextualAffiliateCard } from './ContextualAffiliateCard';
 
 interface PostDownloadModalProps {
@@ -128,10 +127,9 @@ export function PostDownloadModal({
           )}
         </div>
 
-        {/* Monetization Zone B: 1 Ad Slot + 1 Contextual Affiliate Card */}
-        <div className="mt-5 space-y-3">
+        {/* Contextual Affiliate Recommendation (AdSense policy-safe — no AdSense inside popups) */}
+        <div className="mt-5">
           <ContextualAffiliateCard qrType={qrType} />
-          <AdSlot zone="zone-b-modal" />
         </div>
 
         {/* Footer Actions */}

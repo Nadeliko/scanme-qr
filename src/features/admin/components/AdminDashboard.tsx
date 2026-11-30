@@ -109,13 +109,13 @@ export function AdminDashboard() {
       setData((prev) =>
         prev
           ? {
-              ...prev,
-              recentQrs: prev.recentQrs.filter((q) => q.id !== id),
-              summary: {
-                ...prev.summary,
-                totalSavedQrs: Math.max(0, prev.summary.totalSavedQrs - 1),
-              },
-            }
+            ...prev,
+            recentQrs: prev.recentQrs.filter((q) => q.id !== id),
+            summary: {
+              ...prev.summary,
+              totalSavedQrs: Math.max(0, prev.summary.totalSavedQrs - 1),
+            },
+          }
           : prev
       );
     }
@@ -287,11 +287,10 @@ export function AdminDashboard() {
             role="tab"
             aria-selected={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
-              activeTab === tab.id
-                ? 'bg-white text-zinc-900 shadow-sm'
-                : 'text-zinc-600 hover:text-zinc-900'
-            }`}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${activeTab === tab.id
+              ? 'bg-white text-zinc-900 shadow-sm'
+              : 'text-zinc-600 hover:text-zinc-900'
+              }`}
           >
             <span>{tab.label}</span>
             {tab.count !== null && (
@@ -710,11 +709,10 @@ function StatusTile({
     <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-zinc-50/80 px-4 py-3">
       <span className="text-xs font-semibold text-zinc-700">{label}</span>
       <span
-        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-          ok
-            ? 'bg-emerald-100 text-emerald-800'
-            : 'bg-zinc-200 text-zinc-600'
-        }`}
+        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${ok
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-zinc-200 text-zinc-600'
+          }`}
       >
         {value}
       </span>

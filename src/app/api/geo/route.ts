@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { computeLocalizedPremiumPrice } from '@/features/dynamic-qr/pricing';
 
 const GEO_HEADERS = [
   'cf-ipcountry',
@@ -6,6 +7,42 @@ const GEO_HEADERS = [
   'x-country-code',
   'x-appengine-country',
 ] as const;
+
+let cachedUsdRates: Record<string, number> | null = null;
+let cachedRatesExpiresAt = 0;
+
+async function getUsdExchangeRates(): Promise<Record<string, number> | null> {
+  const now = Date.now();
+  if (cachedUsdRates && now < cachedRatesExpiresAt) {
+    return cachedUsdRates;
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 1500);
+    const res = await fetch('https://open.er-api.com/v6/latest/USD', {
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+    clearTimeout(timeoutId);
+
+    if (res.ok) {
+      const data = (await res.json()) as {
+        result?: string;
+        rates?: Record<string, number>;
+      };
+      if (data.result === 'success' && data.rates) {
+        cachedUsdRates = data.rates;
+        cachedRatesExpiresAt = now + 12 * 60 * 60 * 1000; // 12 hours
+        return cachedUsdRates;
+      }
+    }
+  } catch {
+    // Fall back silently to built-in FX rates table
+  }
+
+  return cachedUsdRates;
+}
 
 function readCountryFromHeaders(req: NextRequest): string | null {
   for (const header of GEO_HEADERS) {
@@ -17,25 +54,35 @@ function readCountryFromHeaders(req: NextRequest): string | null {
   return null;
 }
 
+async function buildGeoResponse(countryCode: string | null, source: string) {
+  const isThaiIp = countryCode === 'TH';
+  // Thailand uses fixed 360 THB/year (no FX lookup needed)
+  const rates =
+    !isThaiIp && countryCode && countryCode !== 'US'
+      ? await getUsdExchangeRates()
+      : null;
+
+  const pricing = computeLocalizedPremiumPrice(countryCode, rates);
+
+  return NextResponse.json({
+    countryCode,
+    isThaiIp,
+    source,
+    pricing,
+  });
+}
+
 export async function GET(req: NextRequest) {
-  // Optional env override for local QA testing (e.g. FORCE_COUNTRY_CODE=US or TH)
+  // Optional env override for local QA testing (e.g. FORCE_COUNTRY_CODE=US or TH or JP)
   const forced = process.env.FORCE_COUNTRY_CODE?.trim().toUpperCase();
   if (forced && forced.length === 2) {
-    return NextResponse.json({
-      countryCode: forced,
-      isThaiIp: forced === 'TH',
-      source: 'env',
-    });
+    return buildGeoResponse(forced, 'env');
   }
 
-  // 1. Instant edge/CDN header detection in production (Cloudflare / Vercel / etc.)
+  // 1. Instant edge/CDN header detection in production
   const headerCountry = readCountryFromHeaders(req);
   if (headerCountry) {
-    return NextResponse.json({
-      countryCode: headerCountry,
-      isThaiIp: headerCountry === 'TH',
-      source: 'header',
-    });
+    return buildGeoResponse(headerCountry, 'header');
   }
 
   // 2. Fallback IP lookup (useful for local development or self-hosted Node without CDN headers)
@@ -67,19 +114,11 @@ export async function GET(req: NextRequest) {
         country_code?: string;
       };
       const code = data.success ? data.country_code?.toUpperCase() ?? null : null;
-      return NextResponse.json({
-        countryCode: code,
-        isThaiIp: code === 'TH',
-        source: 'ip-lookup',
-      });
+      return buildGeoResponse(code, 'ip-lookup');
     }
   } catch {
-    // Fail closed (hide PromptPay) if lookup times out or offline
+    // Fail closed (default to USD $12/year & hide PromptPay) if lookup times out or offline
   }
 
-  return NextResponse.json({
-    countryCode: null,
-    isThaiIp: false,
-    source: 'unknown',
-  });
+  return buildGeoResponse(null, 'unknown');
 }

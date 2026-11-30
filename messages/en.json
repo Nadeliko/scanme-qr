@@ -21,6 +21,7 @@
     "headline": "ScanMe-QR",
     "subheadline": "QR code free forever",
     "saveToAccount": "Save to Account",
+    "saveLabelPlaceholder": "Optional name (e.g. Cafe Wi-Fi Counter)",
     "savedSuccess": "Saved to your account!",
     "tabs": {
       "url": "URL",
@@ -196,7 +197,8 @@
         "staticTitle": "Static",
         "staticBadge": "Free Forever",
         "dynamicTitle": "Dynamic",
-        "dynamicBadge": "Editable + Analytics"
+        "dynamicBadge": "Editable + Analytics",
+        "premiumBadge": "Premium"
       },
       "export": {
         "downloadPng": "Download PNG (Free)",
@@ -204,6 +206,26 @@
         "downloadPdf": "PDF (Print)",
         "exporting": "Generating..."
       }
+    },
+    "dynamicMode": {
+      "badge": "Premium Dynamic QR",
+      "manageAll": "Manage in Library",
+      "description": "Create an editable short link QR. You can update the destination URL anytime without reprinting and track scan analytics.",
+      "nameLabel": "QR Name",
+      "namePlaceholder": "e.g. Restaurant Menu, Promo Poster",
+      "urlLabel": "Destination URL",
+      "urlPlaceholder": "https://example.com/your-page",
+      "createButton": "Generate Dynamic QR",
+      "creating": "Creating...",
+      "createError": "Could not create Dynamic QR. Please check the URL.",
+      "readyTitle": "Dynamic QR Ready",
+      "createAnother": "Create Another",
+      "shortLinkLabel": "Short Redirect Link (Encoded in QR)",
+      "destinationLabel": "Destination",
+      "copy": "Copy",
+      "copied": "Copied",
+      "openDetailDashboard": "Open Analytics Dashboard",
+      "emptyPreviewHint": "Fill in the destination URL on the left and click Generate Dynamic QR"
     }
   },
   "auth": {
@@ -250,7 +272,86 @@
     "copyPayload": "Copy Data",
     "copied": "Copied",
     "delete": "Delete",
-    "createdAt": "Saved {date}"
+    "createdAt": "Saved {date}",
+    "dynamic": {
+      "createTitle": "Create Editable Dynamic QR",
+      "createSubtitle": "Your printed QR stays the same forever — change the destination URL anytime and track total scans.",
+      "namePlaceholder": "QR Name (e.g. Restaurant Menu)",
+      "urlPlaceholder": "Destination URL (https://...)",
+      "createButton": "Create Dynamic QR",
+      "createError": "Could not create Dynamic QR. Please check the URL.",
+      "updateError": "Could not update Dynamic QR. Please check the URL.",
+      "statusActive": "Active",
+      "statusPaused": "Paused",
+      "scansCount": "{count} scans",
+      "editUrl": "Edit URL",
+      "saveChanges": "Save",
+      "cancel": "Cancel",
+      "pause": "Pause",
+      "resume": "Resume",
+      "copyShortLink": "Short Link",
+      "customizeQr": "Customize",
+      "viewDetails": "View Analytics",
+      "premiumLockedTitle": "Dynamic QR is a Premium Feature",
+      "premiumLockedDesc": "Upgrade to Premium to create editable Dynamic QR codes, pause/resume links, and inspect detailed scan analytics by day, device, and browser.",
+      "upgradeButton": "Unlock Dynamic QR Premium"
+    }
+  },
+  "dynamicDetail": {
+    "backToLibrary": "Back to QR Library",
+    "refresh": "Refresh",
+    "statusActive": "Active",
+    "statusPaused": "Paused",
+    "createdLabel": "Created {date}",
+    "pause": "Pause QR",
+    "resume": "Resume QR",
+    "delete": "Delete",
+    "confirmDelete": "Delete this Dynamic QR code permanently? Existing printed codes will stop redirecting.",
+    "kpiTotalScans": "Total Scans",
+    "kpiLast7Days": "Last 7 Days",
+    "kpiLastScanned": "Last Scanned",
+    "neverScanned": "Not scanned yet",
+    "kpiShortSlug": "Short Path",
+    "shortLinkTitle": "Dynamic Short Link",
+    "shortLinkDesc": "This permanent short link is encoded in your QR image. Click Test Scan to verify the redirect and record a scan.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "testScan": "Test Open",
+    "editDestinationTitle": "Edit Destination URL",
+    "editDestinationDesc": "Update where this QR redirects immediately — no reprinting needed.",
+    "nameLabel": "QR Name",
+    "destinationLabel": "Destination URL",
+    "saveChanges": "Save Changes",
+    "savedNotice": "Saved! The redirect now points to your updated destination.",
+    "saveError": "Could not save changes. Please enter a valid http:// or https:// URL.",
+    "qrPreviewTitle": "Dynamic QR Image",
+    "qrPreviewDesc": "Download high-resolution print files or customize colors and logo in the studio.",
+    "customizeInGenerator": "Customize in Generator",
+    "chart7DaysTitle": "Scan Activity (Last 7 Days)",
+    "scansUnit": "{count} scans",
+    "deviceBreakdownTitle": "Device Breakdown",
+    "deviceBreakdownDesc": "Distribution of logged scans by device category.",
+    "device": {
+      "mobile": "Mobile",
+      "desktop": "Desktop",
+      "tablet": "Tablet"
+    },
+    "recentScansTitle": "Recent Scan History",
+    "recentScansCount": "Showing latest {count}",
+    "noScansTitle": "No scans recorded yet",
+    "noScansDesc": "Scan the QR code with your phone or click Test Open above to see live analytics appear here.",
+    "colTime": "Timestamp",
+    "colDevice": "Device",
+    "colBrowser": "Browser",
+    "colCountry": "Country",
+    "signInTitle": "Sign in to view Dynamic QR analytics",
+    "signInDesc": "Sign in with your Premium account to manage this Dynamic QR code.",
+    "signInButton": "Sign In",
+    "premiumLockedTitle": "Premium Plan Required",
+    "premiumLockedDesc": "Dynamic QR analytics and destination editing are available exclusively for Premium members.",
+    "upgradeButton": "Upgrade to Premium",
+    "notFoundTitle": "Dynamic QR not found",
+    "notFoundDesc": "This Dynamic QR code may have been deleted or belongs to another account."
   },
   "monetization": {
     "adLabel": "Sponsored",
@@ -291,15 +392,14 @@
     }
   },
   "dynamicModal": {
-    "badge": "Coming Soon",
+    "badge": "Premium Feature",
     "title": "Editable Dynamic QR Codes",
-    "subtitle": "Edit your destination URL anytime after printing, plus privacy-first scan analytics powered by global edge redirects.",
-    "priceEn": "$1 / month",
-    "priceTh": "or 10 THB / month",
+    "subtitle": "Edit your destination URL anytime after printing, plus privacy-first scan analytics.",
+    "perYear": "/ year",
     "features": {
       "edit": "Edit destination URLs anytime without reprinting",
-      "analytics": "Real-time scan counts, city & device insights",
-      "fast": "Sub-20ms Cloudflare Workers edge redirects",
+      "analytics": "Real-time scan counts, device & browser insights",
+      "fast": "Fast, reliable global redirects",
       "honest": "Cancel anytime with transparent pricing"
     },
     "emailPlaceholder": "you@example.com",
@@ -446,8 +546,78 @@
       "empty": "No saved QR records found."
     }
   },
+  "seoGuide": {
+    "howToBadge": "Quick Guide",
+    "howToTitle": "How to create a permanent QR code in 3 steps",
+    "step1Title": "1. Choose your QR type & enter details",
+    "step1Desc": "Select URL, Wi-Fi, vCard, Text, Email, WhatsApp, or PromptPay. Your QR updates live as you type.",
+    "step2Title": "2. Customize design or turn a photo into a QR",
+    "step2Desc": "Adjust colors, gradients, dot shapes, corner eyes, center logo, CTA frame, or blend your own photo/logo.",
+    "step3Title": "3. Check contrast & download print-ready files",
+    "step3Desc": "Verify scannability with the live contrast meter, then export crisp 2048px PNG, vector SVG, or A4 PDF.",
+    "faqTitle": "Frequently Asked Questions",
+    "faqs": {
+      "q1": "Do static QR codes created on ScanMe-QR ever expire?",
+      "a1": "No. Static QR codes encode your destination directly into the QR pattern itself with no middleman redirect, so they work permanently for free.",
+      "q2": "Can I use ScanMe-QR codes for commercial print or business signage?",
+      "a2": "Yes. All QR codes you generate are 100% free for personal and commercial use — menus, packaging, Wi-Fi table tents, business cards, and posters.",
+      "q3": "Which format should I download: PNG, SVG, or PDF?",
+      "a3": "Use PNG (2048×2048) for social media, websites, and standard flyers. Use SVG (vector) for graphic design tools like Figma or Illustrator, and PDF for instant A4 printing.",
+      "q4": "How does the Image / Logo QR Code feature work?",
+      "a4": "Upload any photo or logo in the Artistic section. ScanMe-QR applies adaptive halftone or color-mask dots while keeping the 3 corner finder eyes scannable.",
+      "q5": "Are my Wi-Fi passwords or URLs stored on your servers?",
+      "a5": "No. Static QR codes are generated locally on your device. We only store QR data if you explicitly sign in and click 'Save to Account'.",
+      "q6": "What is the difference between Static QR and Dynamic QR?",
+      "a6": "Static QR codes (free forever) embed your link or data directly into the QR image — they never expire, but the destination cannot be changed after printing and they do not track scans. Dynamic QR codes (Premium) use a short redirect link so you can edit the destination URL anytime without reprinting, pause/resume the QR, and view detailed scan analytics (daily counts, device, browser, and country)."
+    }
+  },
+  "legal": {
+    "backHome": "Back to ScanMe-QR",
+    "lastUpdated": "Last updated: November 2026",
+    "about": {
+      "title": "About ScanMe-QR",
+      "subtitle": "A fast, minimalist QR code generator and scanner built for everyone — free forever.",
+      "p1": "ScanMe-QR was created to give individuals, small businesses, cafes, and creators a clean, reliable way to create permanent static QR codes without hidden expiration timers or forced subscriptions.",
+      "p2": "Our studio supports URL, Wi-Fi, vCard, Text, Email, WhatsApp, and Thailand PromptPay QR codes, along with artistic image-backed QR codes, custom logos, CTA frames, real-time contrast checking, and a built-in QR code scanner.",
+      "contactTitle": "Contact & Support",
+      "contactDesc": "Have feedback, partnership inquiries, or need help? Reach us anytime at:"
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "Your privacy matters to us. This Privacy Policy explains how ScanMe-QR handles data when you use our website.",
+      "s1Title": "1. Local QR Generation & Scanning",
+      "s1Body": "All static QR codes are generated and scanned directly inside your browser. We do not collect, log, or transmit the URLs, Wi-Fi passwords, contact details, or PromptPay numbers you enter unless you choose to save them to your member account.",
+      "s2Title": "2. Member Accounts & Saved QR Codes",
+      "s2Body": "If you sign in with Google or email, we store your basic account profile (name, email, avatar) and the QR codes you explicitly save using Supabase Auth and Postgres protected by Row-Level Security. You may delete any saved QR code at any time from your dashboard.",
+      "s3Title": "3. Anonymous Usage Analytics",
+      "s3Body": "We record lightweight anonymous usage counts (such as page visits, export format counts, and QR category counts) to improve performance and reliability. These events never contain your QR payload or personal input.",
+      "s4Title": "4. Google AdSense & Third-Party Advertising Cookies",
+      "s4Body": "We may display advertisements served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Users may opt out of personalized advertising by visiting Google Ads Settings (https://adssettings.google.com).",
+      "s5Title": "5. Contact Us",
+      "s5Body": "If you have any questions about this Privacy Policy or wish to request account deletion, please contact us at:"
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "intro": "By accessing and using ScanMe-QR, you agree to the following terms.",
+      "s1Title": "1. Free Commercial & Personal Use",
+      "s1Body": "Static QR codes generated using ScanMe-QR may be used freely for both personal and commercial purposes, including digital distribution and printed materials.",
+      "s2Title": "2. User Responsibility",
+      "s2Body": "You are solely responsible for the content encoded in your QR codes. You agree not to use ScanMe-QR to distribute malicious links, phishing pages, or unlawful content. Always test-scan your QR code on a mobile device before mass printing.",
+      "s3Title": "3. Service Availability",
+      "s3Body": "ScanMe-QR is provided 'as is' without warranties of any kind. While we strive for 100% uptime and accurate encoding, we are not liable for print costs or indirect damages resulting from misconfigured QR inputs.",
+      "s4Title": "4. Changes to Terms",
+      "s4Body": "We may update these Terms of Service from time to time as new features launch. Continued use of the website constitutes acceptance of the updated terms."
+    }
+  },
   "footer": {
     "tagline": "ScanMe-QR — QR code free forever.",
-    "privacy": "Direct static QR codes that never expire."
+    "privacy": "Direct static QR codes that never expire.",
+    "links": {
+      "generator": "Generator",
+      "scanner": "Scan QR",
+      "about": "About",
+      "privacy": "Privacy Policy",
+      "terms": "Terms"
+    }
   }
 }

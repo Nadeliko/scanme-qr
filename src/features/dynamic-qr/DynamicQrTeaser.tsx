@@ -1,15 +1,34 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft, BarChart3, RefreshCw, Zap } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { DynamicUpgradeModal } from './DynamicUpgradeModal';
+import type { LocalizedPremiumPrice } from './pricing';
 
 export function DynamicQrTeaser() {
   const t = useTranslations('dynamicPage');
   const tModal = useTranslations('dynamicModal');
   const [modalOpen, setModalOpen] = useState(false);
+  const [priceLabel, setPriceLabel] = useState('$12');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/geo', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { pricing?: LocalizedPremiumPrice } | null) => {
+        if (!cancelled && data?.pricing?.formatted) {
+          setPriceLabel(data.pricing.formatted);
+        }
+      })
+      .catch(() => {
+        // Keep default $12
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
@@ -52,7 +71,7 @@ export function DynamicQrTeaser() {
             onClick={() => setModalOpen(true)}
             className="rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800"
           >
-            {tModal('joinButton')} ({tModal('priceEn')})
+            {tModal('joinButton')} ({priceLabel} {tModal('perYear')})
           </button>
           <Link
             href="/"

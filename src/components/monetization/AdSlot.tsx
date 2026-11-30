@@ -1,19 +1,70 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
+import { SITE_CONFIG } from '@/config/site';
 
 interface AdSlotProps {
   zone: 'zone-a-banner' | 'zone-b-modal' | 'zone-c-scanner';
   className?: string;
 }
 
+declare global {
+  interface Window {
+    adsbygoogle?: Array<Record<string, unknown>>;
+  }
+}
+
 /**
- * Reusable AdSense placeholder component.
- * Replace the inner placeholder markup with `<ins className="adsbygoogle" ... />`
- * once your AdSense publisher ID and slot IDs are approved.
+ * Policy-compliant Google AdSense slot component.
+ * Automatically renders a live <ins className="adsbygoogle" /> unit when
+ * NEXT_PUBLIC_ADSENSE_CLIENT_ID + matching slot ID are configured in env vars.
  */
 export function AdSlot({ zone, className = '' }: AdSlotProps) {
   const t = useTranslations('monetization');
+  const pushedRef = useRef(false);
+
+  const clientId = SITE_CONFIG.adsense.clientId;
+  const slotId =
+    zone === 'zone-a-banner'
+      ? SITE_CONFIG.adsense.slots.banner
+      : zone === 'zone-c-scanner'
+        ? SITE_CONFIG.adsense.slots.scanner
+        : '';
+
+  const isLiveAd = Boolean(clientId && slotId);
+
+  useEffect(() => {
+    if (!isLiveAd || pushedRef.current) return;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      pushedRef.current = true;
+    } catch {
+      // Ignore if AdSense script is blocked by an ad blocker
+    }
+  }, [isLiveAd]);
+
+  if (isLiveAd) {
+    return (
+      <aside
+        aria-label={t('adLabel')}
+        data-ad-zone={zone}
+        className={`overflow-hidden rounded-2xl border border-zinc-200/80 bg-white p-3 text-center ${className}`}
+      >
+        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+          {t('adLabel')}
+        </p>
+        <ins
+          className="adsbygoogle"
+          style={{ display: 'block' }}
+          data-ad-client={clientId}
+          data-ad-slot={slotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      </aside>
+    );
+  }
 
   if (zone === 'zone-a-banner') {
     return (

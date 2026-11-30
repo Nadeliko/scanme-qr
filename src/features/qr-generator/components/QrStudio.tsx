@@ -1,21 +1,28 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
+  BarChart3,
   Bookmark,
   Check,
+  Copy,
+  Crown,
   Download,
+  ExternalLink,
   FileCode2,
   FileText,
+  Plus,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { AdSlot } from '@/components/monetization/AdSlot';
 import { PostDownloadModal } from '@/components/monetization/PostDownloadModal';
-import { FEATURE_FLAGS } from '@/config/features';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { SavedQrItem } from '@/features/auth/types';
 import { DynamicUpgradeModal } from '@/features/dynamic-qr/DynamicUpgradeModal';
+import type { DynamicQrItem } from '@/features/dynamic-qr/types';
+import { Link } from '@/i18n/routing';
 import { trackEvent } from '@/lib/analytics/trackEvent';
 import {
   DEFAULT_QR_FALLBACK_URL,
@@ -45,6 +52,7 @@ import {
 } from './QrPreviewCanvas';
 import { QrTypeTabs } from './QrTypeTabs';
 import { ScannabilityMeter } from './ScannabilityMeter';
+import { SeoGuideAndFaq } from './SeoGuideAndFaq';
 import { StaticDynamicToggle } from './StaticDynamicToggle';
 
 const GEO_CACHE_KEY = 'pureqr_is_thai_ip';
@@ -52,13 +60,25 @@ const GEO_CACHE_KEY = 'pureqr_is_thai_ip';
 export function QrStudio() {
   const t = useTranslations('studio');
   const locale = useLocale();
-  const { user, openAuthModal } = useAuth();
+  const { user, isAdmin, isPremium, openAuthModal } = useAuth();
 
+  const [qrMode, setQrMode] = useState<'static' | 'dynamic'>('static');
   const [activeType, setActiveType] = useState<QrContentType>('url');
   const [isThaiIp, setIsThaiIp] = useState(false);
   const [formState, setFormState] = useState<QrFormState>(INITIAL_FORM_STATE);
   const [styleConfig, setStyleConfig] =
     useState<QrStyleConfig>(INITIAL_STYLE_CONFIG);
+
+  // Dynamic QR mode state (Premium / Admin)
+  const [dynLabel, setDynLabel] = useState('');
+  const [dynTargetUrl, setDynTargetUrl] = useState('');
+  const [dynCreating, setDynCreating] = useState(false);
+  const [dynError, setDynError] = useState<string | null>(null);
+  const [activeDynamicQr, setActiveDynamicQr] = useState<DynamicQrItem | null>(
+    null
+  );
+  const [copiedShortUrl, setCopiedShortUrl] = useState(false);
+  const [origin, setOrigin] = useState('');
 
   const [dynamicModalOpen, setDynamicModalOpen] = useState(false);
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
@@ -69,6 +89,7 @@ export function QrStudio() {
 
   const [isSaving, setIsSaving] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
+  const [saveLabel, setSaveLabel] = useState('');
   const [imageContrastReport, setImageContrastReport] =
     useState<ContrastReport | null>(null);
 
@@ -133,12 +154,32 @@ export function QrStudio() {
     };
   }, [exportResult]);
 
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  useEffect(() => {
+    if (!isPremium && qrMode === 'dynamic') {
+      setQrMode('static');
+    }
+  }, [isPremium, qrMode]);
+
   // Real-time payload generation debounced at 150ms (zero server calls)
   const rawPayload = useMemo(
     () => buildQrPayload(activeType, formState),
     [activeType, formState]
   );
-  const debouncedPayload = useDebounce(rawPayload, 150);
+  const debouncedStaticPayload = useDebounce(rawPayload, 150);
+
+  const activeDynamicShortUrl = useMemo(() => {
+    if (!activeDynamicQr) return '';
+    return `${origin || 'https://scanme-qr.vercel.app'}/r/${activeDynamicQr.slug}`;
+  }, [activeDynamicQr, origin]);
+
+  const effectivePayload =
+    qrMode === 'dynamic' && isPremium
+      ? activeDynamicShortUrl
+      : debouncedStaticPayload;
 
   // Real-time WCAG contrast & scannability assessment
   const contrastReport = useMemo(() => {
@@ -162,26 +203,83 @@ export function QrStudio() {
     []
   );
 
+  const handleSelectDynamicMode = () => {
+    if (!isPremium) {
+      setDynamicModalOpen(true);
+      return;
+    }
+    setQrMode('dynamic');
+  };
+
+  const handleCreateDynamicQr = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!isPremium) {
+      setDynamicModalOpen(true);
+      return;
+    }
+    setDynError(null);
+    setDynCreating(true);
+    try {
+      const res = await fetch('/api/dynamic-qrs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          label: dynLabel.trim(),
+          targetUrl: dynTargetUrl.trim(),
+        }),
+      });
+      const data = (await res.json()) as {
+        item?: DynamicQrItem;
+        error?: string;
+      };
+      if (!res.ok || !data.item) {
+        setDynError(data.error ?? t('dynamicMode.createError'));
+        return;
+      }
+      setActiveDynamicQr(data.item);
+    } catch {
+      setDynError(t('dynamicMode.createError'));
+    } finally {
+      setDynCreating(false);
+    }
+  };
+
+  const handleCopyShortUrl = async () => {
+    if (!activeDynamicShortUrl) return;
+    try {
+      await navigator.clipboard.writeText(activeDynamicShortUrl);
+      setCopiedShortUrl(true);
+      window.setTimeout(() => setCopiedShortUrl(false), 2000);
+    } catch {
+      // ignore clipboard failures
+    }
+  };
+
   const handleSaveToAccount = async () => {
     if (!user) {
       openAuthModal('register');
       return;
     }
 
-    const payloadToSave = debouncedPayload.trim() || DEFAULT_QR_FALLBACK_URL;
+    const payloadToSave = effectivePayload.trim() || DEFAULT_QR_FALLBACK_URL;
+    const finalLabel =
+      saveLabel.trim() ||
+      `${activeType.toUpperCase()} — ${payloadToSave.slice(0, 36)}`;
+
     setIsSaving(true);
     try {
       const res = await fetch('/api/qr-history', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          label: `${activeType.toUpperCase()} — ${payloadToSave.slice(0, 36)}`,
+          label: finalLabel,
           type: activeType,
           payload: payloadToSave,
           style: styleConfig,
         }),
       });
       if (res.ok) {
+        setSaveLabel('');
         setSavedFeedback(true);
         window.setTimeout(() => setSavedFeedback(false), 2500);
       }
@@ -199,16 +297,21 @@ export function QrStudio() {
     setIsExporting(true);
 
     try {
+      const exportType = qrMode === 'dynamic' ? 'url' : activeType;
+      const exportName =
+        qrMode === 'dynamic' && activeDynamicQr
+          ? `scanme-dynamic-${activeDynamicQr.slug}`
+          : `scanme-qr-${activeType}`;
       const result = await generateExportFile(
-        debouncedPayload,
+        effectivePayload,
         styleConfig,
         format,
-        `scanme-qr-${activeType}`
+        exportName
       );
       setExportResult(result);
       trackEvent({
         eventType: 'qr_download',
-        qrType: activeType,
+        qrType: exportType,
         format,
         isImageQr: Boolean(styleConfig.imageQrDataUrl),
         isMember: Boolean(user),
@@ -238,21 +341,186 @@ export function QrStudio() {
           - Mobile: Input -> Preview & Download -> Customization Accordions (zero long scrolling!)
           - Desktop (lg): 60% Left (Input + Accordions) / 40% Right Sticky Preview */}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-8">
-        {/* 1. QR Type Tabs + Dynamic Input Card */}
+        {/* 1. Static vs Dynamic Selector + Input Card */}
         <section className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6 lg:col-span-7 lg:col-start-1 lg:row-start-1">
-          <QrTypeTabs
-            activeType={activeType}
-            onSelectType={setActiveType}
-            showPromptPay={isThaiIp}
-          />
-
-          <div className="mt-4 border-t border-zinc-100 pt-4 sm:mt-5 sm:pt-5">
-            <QrInputForm
-              activeType={activeType}
-              formState={formState}
-              onChange={handleFormChange}
+          {/* Always-visible Static vs Dynamic (Premium) Toggle */}
+          <div className="mb-4 sm:mb-5">
+            <StaticDynamicToggle
+              mode={qrMode}
+              isPremium={isPremium}
+              onSelectStatic={() => setQrMode('static')}
+              onSelectDynamic={handleSelectDynamicMode}
             />
           </div>
+
+          {qrMode === 'static' ? (
+            <>
+              <QrTypeTabs
+                activeType={activeType}
+                onSelectType={setActiveType}
+                showPromptPay={isThaiIp}
+              />
+
+              <div className="mt-4 border-t border-zinc-100 pt-4 sm:mt-5 sm:pt-5">
+                <QrInputForm
+                  activeType={activeType}
+                  formState={formState}
+                  onChange={handleFormChange}
+                />
+              </div>
+            </>
+          ) : (
+            <div className="border-t border-zinc-100 pt-4 sm:pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                    <Crown className="h-3 w-3" />
+                    {t('dynamicMode.badge')}
+                  </span>
+                  {isAdmin && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      Admin
+                    </span>
+                  )}
+                </div>
+                <Link
+                  href="/dashboard"
+                  className="text-xs font-semibold text-zinc-600 underline-offset-2 hover:text-zinc-900 hover:underline"
+                >
+                  {t('dynamicMode.manageAll')}
+                </Link>
+              </div>
+
+              <p className="mt-2 text-xs text-zinc-600 sm:text-sm">
+                {t('dynamicMode.description')}
+              </p>
+
+              {activeDynamicQr ? (
+                <div className="mt-4 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                        <Sparkles className="h-3 w-3" />
+                        {t('dynamicMode.readyTitle')}
+                      </span>
+                      <h3 className="mt-0.5 truncate text-base font-bold text-zinc-900">
+                        {activeDynamicQr.label}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveDynamicQr(null);
+                        setDynLabel('');
+                        setDynTargetUrl('');
+                      }}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      {t('dynamicMode.createAnother')}
+                    </button>
+                  </div>
+
+                  <div className="rounded-xl border border-emerald-200/80 bg-white px-3 py-2.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                      {t('dynamicMode.shortLinkLabel')}
+                    </p>
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <span className="truncate font-mono text-xs font-semibold text-emerald-700">
+                        {activeDynamicShortUrl}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={handleCopyShortUrl}
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50"
+                        >
+                          {copiedShortUrl ? (
+                            <Check className="h-3 w-3 text-emerald-600" />
+                          ) : (
+                            <Copy className="h-3 w-3" />
+                          )}
+                          {copiedShortUrl
+                            ? t('dynamicMode.copied')
+                            : t('dynamicMode.copy')}
+                        </button>
+                        <a
+                          href={activeDynamicShortUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-lg border border-zinc-200 p-1 text-zinc-600 hover:bg-zinc-50"
+                          title="Open"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-zinc-600">
+                    <span className="font-semibold text-zinc-800">
+                      {t('dynamicMode.destinationLabel')}:
+                    </span>{' '}
+                    <span className="break-all">{activeDynamicQr.targetUrl}</span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Link
+                      href={`/dashboard/dynamic/${activeDynamicQr.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                    >
+                      <BarChart3 className="h-3.5 w-3.5" />
+                      {t('dynamicMode.openDetailDashboard')}
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleCreateDynamicQr} className="mt-4 space-y-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-zinc-700">
+                      {t('dynamicMode.nameLabel')}
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={dynLabel}
+                      onChange={(e) => setDynLabel(e.target.value)}
+                      placeholder={t('dynamicMode.namePlaceholder')}
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-zinc-700">
+                      {t('dynamicMode.urlLabel')}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={dynTargetUrl}
+                      onChange={(e) => setDynTargetUrl(e.target.value)}
+                      placeholder={t('dynamicMode.urlPlaceholder')}
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                    />
+                  </div>
+                  {dynError && (
+                    <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                      {dynError}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={dynCreating}
+                    className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-zinc-800 disabled:opacity-60"
+                  >
+                    <Sparkles className="h-4 w-4 text-amber-400" />
+                    {dynCreating
+                      ? t('dynamicMode.creating')
+                      : t('dynamicMode.createButton')}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
         </section>
 
         {/* 2. Live Preview & Export (appears right under Input on mobile; sticky right column on desktop) */}
@@ -263,19 +531,30 @@ export function QrStudio() {
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                 {t('preview.liveLabel')}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-semibold text-zinc-600">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                {t('preview.clientSideBadge')}
-              </span>
+              {qrMode === 'dynamic' && isPremium ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                  <Crown className="h-3.5 w-3.5 text-amber-500" />
+                  Dynamic QR
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-semibold text-zinc-600">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  {t('preview.clientSideBadge')}
+                </span>
+              )}
             </div>
 
             {/* Live QR Preview Canvas */}
             <div className="flex justify-center rounded-2xl bg-zinc-50/90 px-3 py-5 sm:px-4 sm:py-6">
               <QrPreviewCanvas
                 ref={previewRef}
-                payload={debouncedPayload}
+                payload={effectivePayload}
                 style={styleConfig}
-                emptyHint={t('preview.emptyHint')}
+                emptyHint={
+                  qrMode === 'dynamic'
+                    ? t('dynamicMode.emptyPreviewHint')
+                    : t('preview.emptyHint')
+                }
                 onImageContrastReport={setImageContrastReport}
               />
             </div>
@@ -291,20 +570,13 @@ export function QrStudio() {
               />
             </div>
 
-            {/* Static vs Dynamic Toggle (hidden while SHOW_DYNAMIC_QR is false) */}
-            {FEATURE_FLAGS.SHOW_DYNAMIC_QR && (
-              <div className="mt-4">
-                <StaticDynamicToggle
-                  onClickDynamic={() => setDynamicModalOpen(true)}
-                />
-              </div>
-            )}
-
             {/* Export & Member Save Actions */}
             <div className="mt-4 space-y-2.5 sm:mt-5">
               <button
                 type="button"
-                disabled={isExporting}
+                disabled={
+                  isExporting || (qrMode === 'dynamic' && !activeDynamicQr)
+                }
                 onClick={() => handleExport('png')}
                 className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
@@ -319,7 +591,9 @@ export function QrStudio() {
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  disabled={isExporting}
+                  disabled={
+                    isExporting || (qrMode === 'dynamic' && !activeDynamicQr)
+                  }
                   onClick={() => handleExport('svg')}
                   className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-60"
                 >
@@ -328,7 +602,9 @@ export function QrStudio() {
                 </button>
                 <button
                   type="button"
-                  disabled={isExporting}
+                  disabled={
+                    isExporting || (qrMode === 'dynamic' && !activeDynamicQr)
+                  }
                   onClick={() => handleExport('pdf')}
                   className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-60"
                 >
@@ -337,28 +613,52 @@ export function QrStudio() {
                 </button>
               </div>
 
-              <button
-                type="button"
-                disabled={isSaving}
-                onClick={handleSaveToAccount}
-                className={`flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
-                  savedFeedback
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
-                }`}
-              >
-                {savedFeedback ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    <span>{t('savedSuccess')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Bookmark className="h-3.5 w-3.5" />
-                    <span>{t('saveToAccount')}</span>
-                  </>
-                )}
-              </button>
+              {qrMode === 'static' ? (
+                <div className="space-y-2 border-t border-zinc-100 pt-2.5">
+                  {user && (
+                    <input
+                      type="text"
+                      maxLength={60}
+                      value={saveLabel}
+                      onChange={(e) => setSaveLabel(e.target.value)}
+                      placeholder={t('saveLabelPlaceholder')}
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={handleSaveToAccount}
+                    className={`flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                      savedFeedback
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
+                    }`}
+                  >
+                    {savedFeedback ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        <span>{t('savedSuccess')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Bookmark className="h-3.5 w-3.5" />
+                        <span>{t('saveToAccount')}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              ) : activeDynamicQr ? (
+                <div className="border-t border-zinc-100 pt-2.5">
+                  <Link
+                    href={`/dashboard/dynamic/${activeDynamicQr.id}`}
+                    className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5" />
+                    <span>{t('dynamicMode.openDetailDashboard')}</span>
+                  </Link>
+                </div>
+              ) : null}
             </div>
           </div>
         </aside>
@@ -378,13 +678,14 @@ export function QrStudio() {
         <AdSlot zone="zone-a-banner" />
       </div>
 
-      {/* Phase 2 Dynamic QR Upgrade Modal (kept ready behind feature flag) */}
-      {FEATURE_FLAGS.SHOW_DYNAMIC_QR && (
-        <DynamicUpgradeModal
-          isOpen={dynamicModalOpen}
-          onClose={() => setDynamicModalOpen(false)}
-        />
-      )}
+      {/* Helpful How-To Guide & FAQ (boosts Google SEO & AdSense content quality) */}
+      <SeoGuideAndFaq />
+
+      {/* Dynamic QR Premium Upgrade Modal (opens when Free/Guest user clicks Dynamic) */}
+      <DynamicUpgradeModal
+        isOpen={dynamicModalOpen}
+        onClose={() => setDynamicModalOpen(false)}
+      />
 
       {/* Monetization Zone B: Post-Download Modal */}
       <PostDownloadModal

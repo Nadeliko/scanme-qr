@@ -1,13 +1,25 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, CheckCircle2, Sparkles, X } from 'lucide-react';
+import type { LocalizedPremiumPrice } from './pricing';
 
 interface DynamicUpgradeModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+const PRICING_CACHE_KEY = 'scanme_geo_pricing_v1';
+
+const DEFAULT_USD_PRICE: LocalizedPremiumPrice = {
+  countryCode: null,
+  currency: 'USD',
+  amount: 12,
+  formatted: '$12',
+  isFixedThb: false,
+  baseUsd: 12,
+};
 
 export function DynamicUpgradeModal({
   isOpen,
@@ -16,13 +28,54 @@ export function DynamicUpgradeModal({
   const t = useTranslations('dynamicModal');
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [pricing, setPricing] = useState<LocalizedPremiumPrice>(DEFAULT_USD_PRICE);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let cancelled = false;
+
+    try {
+      const cached = window.sessionStorage.getItem(PRICING_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached) as LocalizedPremiumPrice;
+        if (parsed && typeof parsed.formatted === 'string') {
+          setPricing(parsed);
+          return;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    fetch('/api/geo', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { pricing?: LocalizedPremiumPrice } | null) => {
+        if (cancelled || !data?.pricing) return;
+        setPricing(data.pricing);
+        try {
+          window.sessionStorage.setItem(
+            PRICING_CACHE_KEY,
+            JSON.stringify(data.pricing)
+          );
+        } catch {
+          // ignore storage errors
+        }
+      })
+      .catch(() => {
+        // Keep default USD $12/year
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!email.trim()) return;
-    // Phase 2 hook: POST to Supabase waitlist endpoint
     setSubmitted(true);
   };
 
@@ -32,6 +85,9 @@ export function DynamicUpgradeModal({
     t('features.fast'),
     t('features.honest'),
   ];
+
+  const showUsdReference =
+    !pricing.isFixedThb && pricing.currency !== 'USD';
 
   return (
     <div
@@ -69,18 +125,26 @@ export function DynamicUpgradeModal({
           {t('subtitle')}
         </p>
 
-        <div className="mt-4 flex items-baseline gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3">
+        <div className="mt-4 flex flex-wrap items-baseline gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3">
           <span className="text-2xl font-extrabold tracking-tight text-zinc-900">
-            {t('priceEn')}
+            {pricing.formatted}
           </span>
-          <span className="text-xs font-medium text-zinc-500">
-            {t('priceTh')}
+          <span className="text-sm font-semibold text-zinc-600">
+            {t('perYear')}
           </span>
+          {showUsdReference && (
+            <span className="ml-auto text-xs font-medium text-zinc-400">
+              (~${pricing.baseUsd} USD)
+            </span>
+          )}
         </div>
 
         <ul className="mt-4 space-y-2.5">
           {features.map((item) => (
-            <li key={item} className="flex items-start gap-2.5 text-sm text-zinc-700">
+            <li
+              key={item}
+              className="flex items-start gap-2.5 text-sm text-zinc-700"
+            >
               <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                 <Check className="h-3 w-3" />
               </span>

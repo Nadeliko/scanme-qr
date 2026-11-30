@@ -125,9 +125,8 @@ export function CustomizationAccordions({
             </span>
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-zinc-400 transition-transform ${
-              openSection === 'imageQr' ? 'rotate-180' : ''
-            }`}
+            className={`h-4 w-4 text-zinc-400 transition-transform ${openSection === 'imageQr' ? 'rotate-180' : ''
+              }`}
           />
         </button>
 
@@ -180,11 +179,10 @@ export function CustomizationAccordions({
                         key={m}
                         type="button"
                         onClick={() => onChange({ ...style, imageQrMode: m })}
-                        className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                          style.imageQrMode === m
-                            ? 'border-zinc-900 bg-zinc-900 text-white'
-                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
-                        }`}
+                        className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${style.imageQrMode === m
+                          ? 'border-zinc-900 bg-zinc-900 text-white'
+                          : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                          }`}
                       >
                         {t(`imageQr.${m}`)}
                       </button>
@@ -235,9 +233,8 @@ export function CustomizationAccordions({
             {t('colors.title')}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-zinc-400 transition-transform ${
-              openSection === 'colors' ? 'rotate-180' : ''
-            }`}
+            className={`h-4 w-4 text-zinc-400 transition-transform ${openSection === 'colors' ? 'rotate-180' : ''
+              }`}
           />
         </button>
 
@@ -251,22 +248,20 @@ export function CustomizationAccordions({
                 <button
                   type="button"
                   onClick={() => onChange({ ...style, colorMode: 'solid' })}
-                  className={`rounded-md px-3 py-1 transition ${
-                    style.colorMode === 'solid'
-                      ? 'bg-white text-zinc-900 shadow-sm'
-                      : 'text-zinc-500'
-                  }`}
+                  className={`rounded-md px-3 py-1 transition ${style.colorMode === 'solid'
+                    ? 'bg-white text-zinc-900 shadow-sm'
+                    : 'text-zinc-500'
+                    }`}
                 >
                   {t('colors.solid')}
                 </button>
                 <button
                   type="button"
                   onClick={() => onChange({ ...style, colorMode: 'gradient' })}
-                  className={`rounded-md px-3 py-1 transition ${
-                    style.colorMode === 'gradient'
-                      ? 'bg-white text-zinc-900 shadow-sm'
-                      : 'text-zinc-500'
-                  }`}
+                  className={`rounded-md px-3 py-1 transition ${style.colorMode === 'gradient'
+                    ? 'bg-white text-zinc-900 shadow-sm'
+                    : 'text-zinc-500'
+                    }`}
                 >
                   {t('colors.gradient')}
                 </button>
@@ -356,9 +351,8 @@ export function CustomizationAccordions({
             {t('shapes.title')}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-zinc-400 transition-transform ${
-              openSection === 'shapes' ? 'rotate-180' : ''
-            }`}
+            className={`h-4 w-4 text-zinc-400 transition-transform ${openSection === 'shapes' ? 'rotate-180' : ''
+              }`}
           />
         </button>
 
@@ -374,11 +368,10 @@ export function CustomizationAccordions({
                     key={dot}
                     type="button"
                     onClick={() => onChange({ ...style, dotType: dot })}
-                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                      style.dotType === dot
-                        ? 'border-zinc-900 bg-zinc-900 text-white'
-                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
-                    }`}
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${style.dotType === dot
+                      ? 'border-zinc-900 bg-zinc-900 text-white'
+                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                      }`}
                   >
                     {t(`shapes.styles.${dot}`)}
                   </button>
@@ -399,11 +392,10 @@ export function CustomizationAccordions({
                       onClick={() =>
                         onChange({ ...style, cornerSquareType: cs })
                       }
-                      className={`rounded-xl border px-2 py-2 text-xs font-semibold transition ${
-                        style.cornerSquareType === cs
-                          ? 'border-zinc-900 bg-zinc-900 text-white'
-                          : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
-                      }`}
+                      className={`rounded-xl border px-2 py-2 text-xs font-semibold transition ${style.cornerSquareType === cs
+                        ? 'border-zinc-900 bg-zinc-900 text-white'
+                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                        }`}
                     >
                       {t(`shapes.styles.${cs}`)}
                     </button>
@@ -421,11 +413,10 @@ export function CustomizationAccordions({
                       key={cd}
                       type="button"
                       onClick={() => onChange({ ...style, cornerDotType: cd })}
-                      className={`rounded-xl border px-2 py-2 text-xs font-semibold transition ${
-                        style.cornerDotType === cd
-                          ? 'border-zinc-900 bg-zinc-900 text-white'
-                          : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
-                      }`}
+                      className={`rounded-xl border px-2 py-2 text-xs font-semibold transition ${style.cornerDotType === cd
+                        ? 'border-zinc-900 bg-zinc-900 text-white'
+                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                        }`}
                     >
                       {t(`shapes.styles.${cd}`)}
                     </button>
@@ -450,9 +441,8 @@ export function CustomizationAccordions({
             {t('logo.title')}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-zinc-400 transition-transform ${
-              openSection === 'logo' ? 'rotate-180' : ''
-            }`}
+            className={`h-4 w-4 text-zinc-400 transition-transform ${openSection === 'logo' ? 'rotate-180' : ''
+              }`}
           />
         </button>
 
@@ -582,11 +572,10 @@ export function CustomizationAccordions({
                       key={preset}
                       type="button"
                       onClick={() => handlePresetLogo(preset)}
-                      className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border p-2.5 text-[11px] font-semibold transition ${
-                        selected
-                          ? 'border-zinc-900 bg-zinc-900 text-white'
-                          : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
-                      }`}
+                      className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border p-2.5 text-[11px] font-semibold transition ${selected
+                        ? 'border-zinc-900 bg-zinc-900 text-white'
+                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                        }`}
                     >
                       {preset === 'none' ? (
                         <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-dashed border-current text-[10px] opacity-70">
@@ -625,9 +614,8 @@ export function CustomizationAccordions({
             {t('frame.title')}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-zinc-400 transition-transform ${
-              openSection === 'frame' ? 'rotate-180' : ''
-            }`}
+            className={`h-4 w-4 text-zinc-400 transition-transform ${openSection === 'frame' ? 'rotate-180' : ''
+              }`}
           />
         </button>
 
@@ -639,11 +627,10 @@ export function CustomizationAccordions({
                   key={fs}
                   type="button"
                   onClick={() => onChange({ ...style, frameStyle: fs })}
-                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                    style.frameStyle === fs
-                      ? 'border-zinc-900 bg-zinc-900 text-white'
-                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
-                  }`}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${style.frameStyle === fs
+                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                    : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                    }`}
                 >
                   {t(`frame.${fs}`)}
                 </button>
