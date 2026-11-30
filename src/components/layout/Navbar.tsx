@@ -23,7 +23,9 @@ export function Navbar() {
 
   const handleLocaleSwitch = (nextLocale: AppLocale) => {
     if (nextLocale === locale) return;
-    router.replace(pathname, { locale: nextLocale });
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    router.replace(`${pathname}${search}${hash}`, { locale: nextLocale });
   };
 
   const isGenerator = pathname === '/';
