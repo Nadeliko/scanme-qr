@@ -1,3 +1,4 @@
+import { buildPrankPlayUrl } from '@/features/prank-lock/codec';
 import { buildPromptPayPayload } from '@/features/promptpay/promptpay';
 import type {
   EmailPayloadInput,
@@ -109,7 +110,12 @@ export function buildWhatsAppPayload(input: WhatsAppPayloadInput): string {
   return `https://wa.me/${digits}`;
 }
 
-export function buildQrPayload(type: QrContentType, state: QrFormState): string {
+export function buildQrPayload(
+  type: QrContentType,
+  state: QrFormState,
+  origin = 'https://scanme-qr.vercel.app',
+  locale = 'en'
+): string {
   switch (type) {
     case 'url':
       return buildUrlPayload(state.url);
@@ -125,5 +131,16 @@ export function buildQrPayload(type: QrContentType, state: QrFormState): string 
       return buildWhatsAppPayload(state.whatsapp);
     case 'promptpay':
       return buildPromptPayPayload(state.promptpay.target, state.promptpay.amount).payload;
+    case 'prank':
+      return buildPrankPlayUrl(
+        {
+          target: state.prank.target,
+          type: state.prank.type,
+          gameId: state.prank.gameId,
+          title: state.prank.title,
+        },
+        origin,
+        locale
+      );
   }
 }

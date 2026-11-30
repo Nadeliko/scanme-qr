@@ -1,3 +1,4 @@
+import { decodePrankPayload } from '@/features/prank-lock/codec';
 import { INITIAL_FORM_STATE } from '../constants';
 import type { QrContentType, QrFormState, WifiEncryption } from '../types';
 
@@ -159,6 +160,25 @@ export function hydrateFormFromSavedQr(
         target: parsePromptPayTarget(payload),
         amount: parsePromptPayAmount(payload),
       };
+      return base;
+    }
+
+    case 'prank': {
+      try {
+        const parsedUrl = new URL(payload);
+        const encoded = parsedUrl.searchParams.get('d') ?? '';
+        const decoded = decodePrankPayload(encoded);
+        if (decoded) {
+          base.prank = {
+            target: decoded.target,
+            type: decoded.type,
+            gameId: decoded.gameId,
+            title: decoded.title ?? '',
+          };
+        }
+      } catch {
+        // Ignore malformed prank URL
+      }
       return base;
     }
   }

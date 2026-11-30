@@ -39,6 +39,12 @@ export const INITIAL_FORM_STATE: QrFormState = {
     target: '',
     amount: '',
   },
+  prank: {
+    target: '',
+    type: 'url',
+    gameId: 'blind-timer',
+    title: '',
+  },
 };
 
 export const INITIAL_STYLE_CONFIG: QrStyleConfig = {

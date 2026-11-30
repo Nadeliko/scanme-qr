@@ -3,6 +3,7 @@ import type {
   CornerSquareType,
   CornerDotType,
 } from 'qr-code-styling';
+import type { PrankLockInput } from '@/features/prank-lock/types';
 
 export type QrContentType =
   | 'url'
@@ -11,7 +12,8 @@ export type QrContentType =
   | 'text'
   | 'email'
   | 'whatsapp'
-  | 'promptpay';
+  | 'promptpay'
+  | 'prank';
 
 export type WifiEncryption = 'WPA' | 'WEP' | 'nopass';
 
@@ -64,6 +66,7 @@ export interface QrFormState {
   email: EmailPayloadInput;
   whatsapp: WhatsAppPayloadInput;
   promptpay: PromptPayPayloadInput;
+  prank: PrankLockInput;
 }
 
 export type ColorMode = 'solid' | 'gradient';

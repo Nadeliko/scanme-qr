@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { PrankLockForm } from '@/features/prank-lock/components/PrankLockForm';
 import { PromptPayForm } from '@/features/promptpay/PromptPayForm';
 import type { QrContentType, QrFormState, WifiEncryption } from '../types';
 
@@ -440,6 +441,14 @@ export function QrInputForm({
         <PromptPayForm
           value={formState.promptpay}
           onChange={(next) => onChange('promptpay', next)}
+        />
+      );
+
+    case 'prank':
+      return (
+        <PrankLockForm
+          value={formState.prank}
+          onChange={(next) => onChange('prank', next)}
         />
       );
   }

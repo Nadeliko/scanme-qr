@@ -9,6 +9,7 @@ import {
   Mail,
   MessageCircle,
   Landmark,
+  Gamepad2,
   type LucideIcon,
 } from 'lucide-react';
 import type { QrContentType } from '../types';
@@ -19,7 +20,10 @@ interface QrTypeTabsProps {
   showPromptPay: boolean;
 }
 
-const CORE_TABS: Array<{ id: Exclude<QrContentType, 'promptpay'>; icon: LucideIcon }> = [
+const CORE_TABS: Array<{
+  id: Exclude<QrContentType, 'promptpay' | 'prank'>;
+  icon: LucideIcon;
+}> = [
   { id: 'url', icon: Globe },
   { id: 'wifi', icon: Wifi },
   { id: 'vcard', icon: Contact },
@@ -78,6 +82,21 @@ export function QrTypeTabs({
           <span>{t('tabs.promptpay')}</span>
         </button>
       )}
+
+      <button
+        type="button"
+        role="tab"
+        aria-selected={activeType === 'prank'}
+        onClick={() => onSelectType('prank')}
+        className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+          activeType === 'prank'
+            ? 'bg-zinc-900 text-white shadow-sm ring-2 ring-zinc-900/15'
+            : 'border border-zinc-300 bg-zinc-50 text-zinc-800 hover:border-zinc-900 hover:text-zinc-900'
+        }`}
+      >
+        <Gamepad2 className="h-3.5 w-3.5" />
+        <span>{t('tabs.prank')}</span>
+      </button>
     </div>
   );
 }

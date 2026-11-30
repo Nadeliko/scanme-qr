@@ -160,6 +160,11 @@ export function QrStudio() {
 
   useEffect(() => {
     setOrigin(window.location.origin);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'prank') {
+      setQrMode('static');
+      setActiveType('prank');
+    }
   }, []);
 
   useEffect(() => {
@@ -170,8 +175,14 @@ export function QrStudio() {
 
   // Real-time payload generation debounced at 150ms (zero server calls)
   const rawPayload = useMemo(
-    () => buildQrPayload(activeType, formState),
-    [activeType, formState]
+    () =>
+      buildQrPayload(
+        activeType,
+        formState,
+        origin || 'https://scanme-qr.vercel.app',
+        locale
+      ),
+    [activeType, formState, origin, locale]
   );
   const debouncedStaticPayload = useDebounce(rawPayload, 150);
 

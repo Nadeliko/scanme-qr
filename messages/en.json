@@ -30,12 +30,13 @@
       "text": "Text",
       "email": "Email",
       "whatsapp": "WhatsApp",
-      "promptpay": "PromptPay"
+      "promptpay": "PromptPay",
+      "prank": "Prank Lock"
     },
     "forms": {
       "url": {
         "label": "Website URL",
-        "placeholder": "https://example.com",
+        "placeholder": "https://scanme-qr.vercel.app",
         "hint": "Direct link encoded straight into the QR code — works permanently."
       },
       "wifi": {
@@ -702,6 +703,153 @@
       "about": "About",
       "privacy": "Privacy Policy",
       "terms": "Terms"
+    }
+  },
+  "prank": {
+    "lockedBadge": "Prank QR Locked",
+    "unlockedBadge": "Unlocked!",
+    "stageBadge": "Stage {current} / {total}",
+    "creatorHintLabel": "Message from Sender",
+    "mute": "Mute sound",
+    "unmute": "Unmute sound",
+    "failsInline": "{count} fails",
+    "invalidTitle": "Invalid Prank QR Link",
+    "invalidDesc": "This QR payload looks incomplete or corrupted. Create a fresh Prank Lock QR below!",
+    "createOwnCta": "Create a Prank QR",
+    "victoryTitle": "You Survived the Troll!",
+    "victorySubtitle": "Your reward is unlocked. Screenshot your score to flex on your friend!",
+    "statTime": "Total Time",
+    "statFails": "Total Fails",
+    "openLinkButton": "Open Unlocked Link",
+    "secretMessageLabel": "Unlocked Secret Message",
+    "copy": "Copy",
+    "copied": "Copied",
+    "viralCta": "Got trolled? Create your own Prank QR!",
+    "taunts": {
+      "tier1": "Nice try. Almost had it!",
+      "tier2": "Hands shaking already? Keep trying...",
+      "tier3": "Still stuck here?! Your friend is laughing right now."
+    },
+    "creator": {
+      "badge": "Prank Lock Mode",
+      "typeUrl": "URL Link",
+      "typeText": "Secret Text",
+      "urlLabel": "Target Link (Locked Behind Game)",
+      "urlPlaceholder": "https://example.com/surprise",
+      "textLabel": "Secret Message (Revealed After Winning)",
+      "textPlaceholder": "e.g. Pay me back 500 THB! Or a secret confession...",
+      "selectGameLabel": "Choose Troll Minigame",
+      "titleLabel": "Custom Hint / Taunt Title (Optional)",
+      "titlePlaceholder": "e.g. Beat this to see my secret",
+      "readyHint": "Zero database — encoded right in the QR!",
+      "testButton": "Try Playing Now",
+      "demoTarget": "Congrats! You beat the demo mode! Now paste your real link or secret message."
+    },
+    "gameNames": {
+      "blind-timer": "Blind 5.00s",
+      "hold-unlock": "Hold to Unlock",
+      "slippery-slider": "Slippery Unlock",
+      "dodging-boss": "The Dodging Boss",
+      "troll-captcha": "Troll Captcha",
+      "shaky-maze": "Shaky Finger Maze",
+      "random": "Random Game",
+      "gauntlet": "3-Stage Gauntlet",
+      "all-games": "All 6 Games Marathon"
+    },
+    "gameShortDesc": {
+      "blind-timer": "Timer vanishes randomly before 4.5s + fake Ding!",
+      "hold-unlock": "Hold 10s while the button drifts & shrinks",
+      "slippery-slider": "Oiled slider that flips at 95%",
+      "dodging-boss": "Dodging button + misspelled decoys",
+      "troll-captcha": "3-step nightmare verification",
+      "shaky-maze": "Narrowing path with wobbling walls",
+      "random": "Surprise them with 1 random game",
+      "gauntlet": "3 random games back-to-back!",
+      "all-games": "Play all 6 minigames in a row — ultimate troll mode!"
+    },
+    "games": {
+      "blindTimer": {
+        "instruction": "Start the timer and stop it between 4.90s and 5.10s.",
+        "blindHint": "COUNT IN YOUR HEAD...",
+        "startButton": "START TIMER",
+        "stopButton": "STOP AT 5.00s!",
+        "targetRange": "Target window: 4.90s – 5.10s (watch out for audio bait!)",
+        "stoppedAt": "Stopped at {time}s"
+      },
+      "holdUnlock": {
+        "instruction": "Press & hold without letting go.",
+        "instructionDynamic": "Hold for {sec}s without letting go.",
+        "holdLabel": "HOLD",
+        "phaseHint": "Follow the button smoothly — don't trust pop-ups or fake 100%!",
+        "moveWarning": "Get ready — button is about to move!",
+        "fakePopupText": "Low Battery! Ad starts in 2s...",
+        "fakePopupClose": "Dismiss",
+        "fake100Flash": "100% UNLOCKED!",
+        "sikeRollback": "SIKE!! Rolled back to 70% — hold 3 more seconds!",
+        "fellForFake100": "HAHA! You fell for the fake 100% and let go!!",
+        "stall99Taunt": "99%... Don't let go yet!!",
+        "slippingTaunt": "Slipping?! Don't let go!",
+        "driftedOff": "Your finger drifted off the button!",
+        "releasedEarly": "Let go at {time}s — back to 0.0s!"
+      },
+      "slipperySlider": {
+        "instruction": "Slide on GREEN light, FREEZE completely on RED light!",
+        "flippedInstruction": "WAIT! Track flipped — slide BACK to the left!",
+        "flippedRightInstruction": "Flipped AGAIN! Slide right & hold at the end!",
+        "slideLabel": "SLIDE TO UNLOCK",
+        "slideBackLabel": "SLIDE BACK LEFT!",
+        "goalHere": "HOLD GOAL",
+        "lightGreen": "GREEN LIGHT — SLIDE!",
+        "lightYellow": "YELLOW — SLOW DOWN!",
+        "lightRed": "RED LIGHT — FREEZE!",
+        "redLightFail": "Moved during RED LIGHT! Back to 0%.",
+        "flippedTaunt": "Oops, wrong way! Slide back to the left!",
+        "flippedAgainTaunt": "Psyche! One more flip — slide right & hold!"
+      },
+      "dodgingBoss": {
+        "instruction": "Tap the REAL Unlock button 5 times.",
+        "tapHint": "Catch the button before it teleports!",
+        "magneticHint": "It repels your cursor/finger! Corner it against the wall!",
+        "blackoutHint": "Watch out for Blackout Flashes — check the spelling!",
+        "morphHint": "Labels morph every 1.2s! Tap the moment it spells Unlock!",
+        "tinyHint": "Almost there! Catch the tiny moving target!",
+        "bonus6of5": "5/5 DONE! ...Just kidding! Bonus Hit (6/5)!",
+        "bonus6of5Hint": "Catch the final +1 bonus orb to actually win!",
+        "decoyHit": "Trap! You tapped \"{label}\" — progress reset!"
+      },
+      "trollCaptcha": {
+        "notRobot": "I'm not a robot",
+        "checkboxHint": "Quick human verification required to unlock.",
+        "stepLabel": "Step {step} of {total}",
+        "speedPrompt": "Tap this button 15 times in 3 seconds!",
+        "speedPromptDynamic": "Tap this button {count} times in 3 seconds!",
+        "tapFast": "TAP FAST!",
+        "speedTimeout": "Too slow! 3 seconds expired.",
+        "gridPrompt": "Select all tiles that are NOT white",
+        "gridClue": "Look closely around the box...",
+        "hiddenSkip": "Skip",
+        "verifyButton": "Verify",
+        "gridTrapFail": "All 9 tiles are pure white! Find the hidden Skip link...",
+        "verifying": "Verifying...",
+        "countdownPrompt": "Wait 5 seconds to finish verification...",
+        "pleaseWait": "Counting down...",
+        "reversingHint": "Wait... it's going UP?! Tap the number to catch & stop it!",
+        "waitTooEarly": "Hold on, wait until it starts acting weird!",
+        "jigsawPrompt": "Slide the QR block cleanly into the dashed slot!",
+        "jigsawMiss": "Not aligned! Try adjusting carefully.",
+        "dontPressPrompt": "Do NOT press the black button for {sec}s!",
+        "dontPressTrapButton": "PRESS TO SKIP INSTANTLY!",
+        "dontPressFail": "I told you NOT to press it!! Timer reset."
+      },
+      "shakyMaze": {
+        "instruction": "Drag the black dot to GOAL without hitting walls or red gates.",
+        "dragStart": "Hold dot to start",
+        "dragging": "Steady hands...",
+        "wobbleHint": "Wait for the red gates to open — never lift your finger!",
+        "hitWall": "Touched the wall! New maze generated.",
+        "hitGate": "Crushed by the red gate! New maze generated.",
+        "liftedFinger": "You lifted your finger! Back to Start."
+      }
     }
   }
 }
