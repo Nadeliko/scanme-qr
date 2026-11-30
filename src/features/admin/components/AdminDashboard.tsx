@@ -812,7 +812,14 @@ export function AdminDashboard() {
                       'dodging-boss',
                       'troll-captcha',
                       'shaky-maze',
+                      'fake-loading',
+                      'color-liar',
+                      'reverse-math',
+                      'bomb-defuse',
+                      'invisible-target',
+                      'simon-troll',
                       'random',
+                      'custom',
                       'gauntlet',
                       'all-games',
                     ] as const
@@ -873,10 +880,14 @@ export function AdminDashboard() {
                     {data.prankStats.recentEvents.map((ev) => {
                       const badgeStyle =
                         ev.eventType === 'prank_win'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : ev.eventType === 'prank_fail'
-                            ? 'bg-rose-50 text-rose-700'
-                            : 'bg-zinc-100 text-zinc-800';
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : ev.eventType === 'prank_stage_win'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : ev.eventType === 'prank_fail'
+                              ? 'bg-rose-50 text-rose-700'
+                              : ev.eventType === 'prank_stage_start'
+                                ? 'bg-sky-50 text-sky-700'
+                                : 'bg-zinc-100 text-zinc-800';
                       return (
                         <tr key={ev.id} className="text-zinc-700">
                           <td className="py-2.5 pr-4 font-mono text-[11px] text-zinc-500">

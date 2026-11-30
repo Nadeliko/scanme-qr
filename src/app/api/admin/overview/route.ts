@@ -48,18 +48,34 @@ const ALL_PRANK_GAME_IDS = [
   'dodging-boss',
   'troll-captcha',
   'shaky-maze',
+  'fake-loading',
+  'color-liar',
+  'reverse-math',
+  'bomb-defuse',
+  'invisible-target',
+  'simon-troll',
   'random',
+  'custom',
   'gauntlet',
   'all-games',
 ] as const;
 
+type ClassifiedPrankKind =
+  | 'prank_start'
+  | 'prank_fail'
+  | 'prank_win'
+  | 'prank_stage_start'
+  | 'prank_stage_win';
+
 function classifyPrankEvent(
   e: AnalyticsEventRecord
-): 'prank_start' | 'prank_fail' | 'prank_win' | null {
+): ClassifiedPrankKind | null {
   if (
     e.event_type === 'prank_start' ||
     e.event_type === 'prank_fail' ||
-    e.event_type === 'prank_win'
+    e.event_type === 'prank_win' ||
+    e.event_type === 'prank_stage_start' ||
+    e.event_type === 'prank_stage_win'
   ) {
     return e.event_type;
   }
@@ -67,8 +83,8 @@ function classifyPrankEvent(
     if (e.path === '/play/start') return 'prank_start';
     if (e.path === '/play/fail') return 'prank_fail';
     if (e.path === '/play/win') return 'prank_win';
-    // Also count historical /th/play or /en/play visits recorded before prank tracking
-    if (e.path === '/play' || e.path.endsWith('/play')) return 'prank_start';
+    if (e.path === '/play/stage-start') return 'prank_stage_start';
+    if (e.path === '/play/stage-win') return 'prank_stage_win';
   }
   return null;
 }
@@ -80,7 +96,7 @@ function buildPrankStats(
   const prankDownloads = downloads.filter((d) => d.qr_type === 'prank').length;
   const prankEvents: Array<{
     ev: AnalyticsEventRecord;
-    kind: 'prank_start' | 'prank_fail' | 'prank_win';
+    kind: ClassifiedPrankKind;
   }> = [];
 
   for (const ev of events) {
@@ -128,14 +144,20 @@ function buildPrankStats(
       else if (kind === 'prank_win') dayBucket.wins += 1;
     }
 
-    const gId = ev.qr_type ?? 'blind-timer';
-    if (!gameMap.has(gId)) {
-      gameMap.set(gId, { gameId: gId, plays: 0, wins: 0, fails: 0 });
+    const gId = ev.qr_type;
+    if (gId) {
+      if (!gameMap.has(gId)) {
+        gameMap.set(gId, { gameId: gId, plays: 0, wins: 0, fails: 0 });
+      }
+      const gStat = gameMap.get(gId)!;
+      if (kind === 'prank_start' || kind === 'prank_stage_start') {
+        gStat.plays += 1;
+      } else if (kind === 'prank_win' || kind === 'prank_stage_win') {
+        gStat.wins += 1;
+      } else if (kind === 'prank_fail') {
+        gStat.fails += 1;
+      }
     }
-    const gStat = gameMap.get(gId)!;
-    if (kind === 'prank_start') gStat.plays += 1;
-    else if (kind === 'prank_win') gStat.wins += 1;
-    else if (kind === 'prank_fail') gStat.fails += 1;
   }
 
   const gameBreakdown = Array.from(gameMap.values()).sort(
@@ -147,7 +169,7 @@ function buildPrankStats(
     .map(({ ev, kind }) => ({
       id: ev.id,
       eventType: kind,
-      gameId: ev.qr_type ?? 'blind-timer',
+      gameId: ev.qr_type ?? 'unknown',
       detail: ev.format ?? null,
       country: ev.country ?? null,
       locale: ev.locale ?? null,
@@ -442,7 +464,9 @@ export async function GET() {
       e.event_type === 'page_view' &&
       e.path !== '/play/start' &&
       e.path !== '/play/fail' &&
-      e.path !== '/play/win'
+      e.path !== '/play/win' &&
+      e.path !== '/play/stage-start' &&
+      e.path !== '/play/stage-win'
   );
   const downloads = analyticsEvents.filter((e) => e.event_type === 'qr_download');
   const scans = analyticsEvents.filter((e) => e.event_type === 'qr_scan');

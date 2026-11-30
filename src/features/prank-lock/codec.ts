@@ -1,5 +1,7 @@
 import {
   CONCRETE_PRANK_GAMES,
+  type ConcretePrankGameId,
+  type PrankDifficultyFilter,
   type PrankGameId,
   type PrankPayload,
   type PrankTargetType,
@@ -14,14 +16,23 @@ interface CompactPrankWire {
   g: PrankGameId;
   /** optional custom hint / title */
   h?: string;
+  /** optional random game count */
+  n?: number;
+  /** optional difficulty filter */
+  df?: PrankDifficultyFilter;
+  /** optional explicit game list for custom mode */
+  ls?: ConcretePrankGameId[];
 }
 
+const VALID_CONCRETE = new Set<string>(CONCRETE_PRANK_GAMES);
 const VALID_GAMES = new Set<string>([
   ...CONCRETE_PRANK_GAMES,
   'random',
   'gauntlet',
   'all-games',
+  'custom',
 ]);
+const VALID_DIFFS = new Set<string>(['all', 'easy', 'medium', 'hard']);
 
 function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -77,6 +88,23 @@ export function encodePrankPayload(payload: PrankPayload): string {
     wire.h = trimmedTitle;
   }
 
+  if (payload.gameId === 'random') {
+    if (typeof payload.count === 'number' && payload.count >= 1) {
+      wire.n = Math.min(CONCRETE_PRANK_GAMES.length, Math.max(1, Math.round(payload.count)));
+    }
+    if (payload.difficulty && payload.difficulty !== 'all') {
+      wire.df = payload.difficulty;
+    }
+  }
+
+  if (
+    payload.gameId === 'custom' &&
+    Array.isArray(payload.customGames) &&
+    payload.customGames.length > 0
+  ) {
+    wire.ls = payload.customGames.filter((id) => VALID_CONCRETE.has(id));
+  }
+
   const json = JSON.stringify(wire);
   const bytes = new TextEncoder().encode(json);
   return bytesToBase64Url(bytes);
@@ -96,11 +124,28 @@ export function decodePrankPayload(encoded: string): PrankPayload | null {
         ? (parsed.g as PrankGameId)
         : 'blind-timer';
 
+    const count =
+      typeof parsed.n === 'number' && Number.isFinite(parsed.n)
+        ? Math.min(CONCRETE_PRANK_GAMES.length, Math.max(1, Math.round(parsed.n)))
+        : undefined;
+
+    const difficulty: PrankDifficultyFilter | undefined =
+      typeof parsed.df === 'string' && VALID_DIFFS.has(parsed.df)
+        ? (parsed.df as PrankDifficultyFilter)
+        : undefined;
+
+    const customGames = Array.isArray(parsed.ls)
+      ? (parsed.ls.filter((id) => typeof id === 'string' && VALID_CONCRETE.has(id)) as ConcretePrankGameId[])
+      : undefined;
+
     return {
       target: parsed.t.trim(),
       type,
       gameId,
       title: typeof parsed.h === 'string' ? parsed.h.trim() : undefined,
+      count,
+      difficulty,
+      customGames,
     };
   } catch {
     return null;

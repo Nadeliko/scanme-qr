@@ -19,31 +19,50 @@ import { Link } from '@/i18n/routing';
 import { trackEvent } from '@/lib/analytics/trackEvent';
 import { decodePrankPayload } from '../codec';
 import { BlindTimerGame } from '../games/BlindTimerGame';
+import { BombDefuseGame } from '../games/BombDefuseGame';
+import { ColorLiarGame } from '../games/ColorLiarGame';
 import { DodgingBossGame } from '../games/DodgingBossGame';
+import { FakeLoadingGame } from '../games/FakeLoadingGame';
 import { HoldToUnlockGame } from '../games/HoldToUnlockGame';
+import { InvisibleTargetGame } from '../games/InvisibleTargetGame';
+import { ReverseMathGame } from '../games/ReverseMathGame';
 import { ShakyMazeGame } from '../games/ShakyMazeGame';
+import { SimonTrollGame } from '../games/SimonTrollGame';
 import { SlipperySliderGame } from '../games/SlipperySliderGame';
 import { TrollCaptchaGame } from '../games/TrollCaptchaGame';
 import { soundEngine } from '../soundEngine';
 import {
   CONCRETE_PRANK_GAMES,
+  PRANK_GAME_CATALOG,
   type ConcretePrankGameId,
-  type PrankGameId,
+  type PrankPayload,
 } from '../types';
 
-function pickGameQueue(gameId: PrankGameId): ConcretePrankGameId[] {
-  if (gameId === 'random') {
-    const idx = Math.floor(Math.random() * CONCRETE_PRANK_GAMES.length);
-    return [CONCRETE_PRANK_GAMES[idx]];
+function pickGameQueue(payload: PrankPayload): ConcretePrankGameId[] {
+  if (payload.gameId === 'custom' && payload.customGames?.length) {
+    return [...payload.customGames];
   }
-  if (gameId === 'gauntlet') {
+  if (payload.gameId === 'random') {
+    const diff = payload.difficulty ?? 'all';
+    const pool =
+      diff === 'all'
+        ? [...CONCRETE_PRANK_GAMES]
+        : PRANK_GAME_CATALOG.filter((g) => g.difficulty === diff).map((g) => g.id);
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    const count = Math.min(shuffled.length, Math.max(1, payload.count ?? 1));
+    return shuffled.slice(0, count);
+  }
+  if (payload.gameId === 'gauntlet') {
     const shuffled = [...CONCRETE_PRANK_GAMES].sort(() => Math.random() - 0.5);
     return shuffled.slice(0, 3);
   }
-  if (gameId === 'all-games') {
+  if (payload.gameId === 'all-games') {
     return [...CONCRETE_PRANK_GAMES];
   }
-  return [gameId];
+  if (payload.gameId === 'custom') {
+    return ['blind-timer'];
+  }
+  return [payload.gameId];
 }
 
 export function PrankPlayerView() {
@@ -52,11 +71,12 @@ export function PrankPlayerView() {
   const searchParams = useSearchParams();
   const encoded = searchParams.get('d') ?? '';
   const startTrackedRef = useRef<string | null>(null);
+  const stageTrackedRef = useRef<string | null>(null);
 
   const payload = useMemo(() => decodePrankPayload(encoded), [encoded]);
 
   const [queue, setQueue] = useState<ConcretePrankGameId[]>(() =>
-    payload ? pickGameQueue(payload.gameId) : []
+    payload ? pickGameQueue(payload) : []
   );
   const [stageIndex, setStageIndex] = useState(0);
   const [failCount, setFailCount] = useState(0);
@@ -71,7 +91,7 @@ export function PrankPlayerView() {
   // Re-initialize queue if encoded payload changes + track prank_start once per payload
   useEffect(() => {
     if (!payload) return;
-    setQueue(pickGameQueue(payload.gameId));
+    setQueue(pickGameQueue(payload));
     setStageIndex(0);
     setFailCount(0);
     setFailReason(null);
@@ -88,6 +108,25 @@ export function PrankPlayerView() {
       });
     }
   }, [payload, encoded, locale]);
+
+  // Track individual stage starts when in multi-stage (all-games / gauntlet) or random mode
+  useEffect(() => {
+    if (!payload || unlocked) return;
+    const activeStageGame = queue[stageIndex];
+    if (!activeStageGame || activeStageGame === payload.gameId) return;
+
+    const stageKey = `${encoded}:${stageIndex}:${activeStageGame}`;
+    if (stageTrackedRef.current === stageKey) return;
+    stageTrackedRef.current = stageKey;
+
+    trackEvent({
+      eventType: 'prank_stage_start',
+      qrType: activeStageGame,
+      format: `${stageIndex + 1}/${queue.length}`,
+      locale,
+      path: '/play',
+    });
+  }, [payload, unlocked, queue, stageIndex, encoded, locale]);
 
   // Global session timer while playing
   useEffect(() => {
@@ -122,6 +161,17 @@ export function PrankPlayerView() {
 
   const handleStageWin = useCallback(() => {
     setFailReason(null);
+    const clearedGame = queue[stageIndex];
+    if (clearedGame && payload && clearedGame !== payload.gameId) {
+      trackEvent({
+        eventType: 'prank_stage_win',
+        qrType: clearedGame,
+        format: `${stageIndex + 1}/${queue.length}`,
+        locale,
+        path: '/play',
+      });
+    }
+
     if (stageIndex + 1 < queue.length) {
       setStageIndex((prev) => prev + 1);
       return;
@@ -137,7 +187,7 @@ export function PrankPlayerView() {
       locale,
       path: '/play',
     });
-  }, [stageIndex, queue.length, startTime, payload, locale]);
+  }, [stageIndex, queue, startTime, payload, locale]);
 
   const getEscalatingTaunt = (fails: number): string => {
     if (fails <= 0) return '';
@@ -226,6 +276,54 @@ export function PrankPlayerView() {
       case 'shaky-maze':
         return (
           <ShakyMazeGame
+            key={key}
+            onWin={handleStageWin}
+            onFail={handleStageFail}
+          />
+        );
+      case 'fake-loading':
+        return (
+          <FakeLoadingGame
+            key={key}
+            onWin={handleStageWin}
+            onFail={handleStageFail}
+          />
+        );
+      case 'color-liar':
+        return (
+          <ColorLiarGame
+            key={key}
+            onWin={handleStageWin}
+            onFail={handleStageFail}
+          />
+        );
+      case 'reverse-math':
+        return (
+          <ReverseMathGame
+            key={key}
+            onWin={handleStageWin}
+            onFail={handleStageFail}
+          />
+        );
+      case 'bomb-defuse':
+        return (
+          <BombDefuseGame
+            key={key}
+            onWin={handleStageWin}
+            onFail={handleStageFail}
+          />
+        );
+      case 'invisible-target':
+        return (
+          <InvisibleTargetGame
+            key={key}
+            onWin={handleStageWin}
+            onFail={handleStageFail}
+          />
+        );
+      case 'simon-troll':
+        return (
+          <SimonTrollGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}

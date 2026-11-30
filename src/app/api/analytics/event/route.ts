@@ -12,6 +12,8 @@ const ALLOWED_EVENTS = new Set<AnalyticsEventType>([
   'prank_start',
   'prank_fail',
   'prank_win',
+  'prank_stage_start',
+  'prank_stage_win',
 ]);
 
 const GEO_HEADERS = [
@@ -49,9 +51,11 @@ export async function POST(req: NextRequest) {
     const isPrankEvent =
       eventType === 'prank_start' ||
       eventType === 'prank_fail' ||
-      eventType === 'prank_win';
+      eventType === 'prank_win' ||
+      eventType === 'prank_stage_start' ||
+      eventType === 'prank_stage_win';
 
-    // Map prank_* events to path '/play/start' | '/play/fail' | '/play/win' with event_type='page_view'
+    // Map prank_* events to /play/* paths with event_type='page_view'
     // so they pass the existing Supabase CHECK constraint without requiring any SQL migration.
     const supabaseEventType: AnalyticsEventType = isPrankEvent
       ? 'page_view'
@@ -63,9 +67,13 @@ export async function POST(req: NextRequest) {
           ? '/play/fail'
           : eventType === 'prank_win'
             ? '/play/win'
-            : typeof body.path === 'string'
-              ? body.path.slice(0, 120)
-              : null;
+            : eventType === 'prank_stage_start'
+              ? '/play/stage-start'
+              : eventType === 'prank_stage_win'
+                ? '/play/stage-win'
+                : typeof body.path === 'string'
+                  ? body.path.slice(0, 120)
+                  : null;
 
     const row = {
       event_type: supabaseEventType,

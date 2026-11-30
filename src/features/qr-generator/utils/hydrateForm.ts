@@ -174,6 +174,9 @@ export function hydrateFormFromSavedQr(
             type: decoded.type,
             gameId: decoded.gameId,
             title: decoded.title ?? '',
+            randomCount: decoded.count ?? 3,
+            randomDifficulty: decoded.difficulty ?? 'all',
+            customGames: decoded.customGames ?? [],
           };
         }
       } catch {

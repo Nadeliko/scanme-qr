@@ -7,7 +7,9 @@ export interface TrackEventPayload {
     | 'qr_scan'
     | 'prank_start'
     | 'prank_fail'
-    | 'prank_win';
+    | 'prank_win'
+    | 'prank_stage_start'
+    | 'prank_stage_win';
   qrType?: string | null;
   format?: string | null;
   isImageQr?: boolean;

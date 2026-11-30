@@ -138,6 +138,9 @@ export function buildQrPayload(
           type: state.prank.type,
           gameId: state.prank.gameId,
           title: state.prank.title,
+          count: state.prank.randomCount,
+          difficulty: state.prank.randomDifficulty,
+          customGames: state.prank.customGames,
         },
         origin,
         locale

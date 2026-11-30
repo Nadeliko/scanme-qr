@@ -44,6 +44,9 @@ export const INITIAL_FORM_STATE: QrFormState = {
     type: 'url',
     gameId: 'blind-timer',
     title: '',
+    randomCount: 3,
+    randomDifficulty: 'all',
+    customGames: [],
   },
 };
 

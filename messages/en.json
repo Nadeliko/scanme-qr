@@ -31,7 +31,7 @@
       "email": "Email",
       "whatsapp": "WhatsApp",
       "promptpay": "PromptPay",
-      "prank": "Prank Lock"
+      "prank": "Prank Game QR"
     },
     "forms": {
       "url": {
@@ -634,7 +634,9 @@
       "eventLabels": {
         "prank_start": "Started",
         "prank_fail": "Failed",
-        "prank_win": "Unlocked!"
+        "prank_win": "Unlocked!",
+        "prank_stage_start": "Stage Start",
+        "prank_stage_win": "Stage Clear"
       }
     },
     "members": {
@@ -771,7 +773,26 @@
       "titlePlaceholder": "e.g. Beat this to see my secret",
       "readyHint": "Zero database — encoded right in the QR!",
       "testButton": "Try Playing Now",
-      "demoTarget": "Congrats! You beat the demo mode! Now paste your real link or secret message."
+      "demoTarget": "Congrats! You beat the demo mode! Now paste your real link or secret message.",
+      "showMoreGames": "More Games (+{count})",
+      "hideMoreGames": "Hide Extra Games",
+      "multiModeButton": "Random / Custom Multi-Game",
+      "multiModeDesc": "Pick game count & difficulty, or hand-pick your own combo",
+      "modeRandom": "Randomize",
+      "modePickOwn": "Pick Games",
+      "difficultyLabel": "Difficulty Level",
+      "countLabel": "Number of Games",
+      "allCount": "All ({count})",
+      "randomSummary": "{count} random",
+      "selectedCount": "{count} picked",
+      "pickOwnHint": "Tap games in the order you want your friend to play:",
+      "pickAtLeastOne": "Pick at least 1 game to continue."
+    },
+    "difficulty": {
+      "all": "All Levels",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
     },
     "gameNames": {
       "blind-timer": "Blind 5.00s",
@@ -780,20 +801,34 @@
       "dodging-boss": "The Dodging Boss",
       "troll-captcha": "Troll Captcha",
       "shaky-maze": "Shaky Finger Maze",
-      "random": "Random Game",
+      "fake-loading": "Fake Loading 99%",
+      "color-liar": "Color Liar",
+      "reverse-math": "Troll Speed Math",
+      "bomb-defuse": "Troll Bomb Defuse",
+      "invisible-target": "Invisible Radar",
+      "simon-troll": "Swapping Simon",
+      "random": "Random Mode",
+      "custom": "Custom Combo",
       "gauntlet": "3-Stage Gauntlet",
-      "all-games": "All 6 Games Marathon"
+      "all-games": "All Games Marathon"
     },
     "gameShortDesc": {
       "blind-timer": "Timer vanishes randomly before 4.5s + fake Ding!",
-      "hold-unlock": "Hold 10s while the button drifts & shrinks",
-      "slippery-slider": "Oiled slider that flips at 95%",
-      "dodging-boss": "Dodging button + misspelled decoys",
-      "troll-captcha": "3-step nightmare verification",
-      "shaky-maze": "Narrowing path with wobbling walls",
-      "random": "Surprise them with 1 random game",
+      "hold-unlock": "Fake 100% rollback + pop-up bait",
+      "slippery-slider": "Red Light / Green Light + flips direction",
+      "dodging-boss": "Magnetic dodge + blackout + 6/5 fake-out",
+      "troll-captcha": "3 random nightmare verification steps",
+      "shaky-maze": "Narrowing maze + moving red gates",
+      "fake-loading": "Dodging 99% bar + fake ERROR 99.9% trap!",
+      "color-liar": "Stroop trap: ink color vs word meaning",
+      "reverse-math": "4s math where answers shuffle mid-round",
+      "bomb-defuse": "5 mind-bending wire riddles in a row!",
+      "invisible-target": "Hot/Cold radar hunt + teleports once",
+      "simon-troll": "5 growing rounds (2→6) — pads swap every 1s!",
+      "random": "Randomize count & difficulty",
+      "custom": "Hand-pick your own game combo",
       "gauntlet": "3 random games back-to-back!",
-      "all-games": "Play all 6 minigames in a row — ultimate troll mode!"
+      "all-games": "Play all games in a row!"
     },
     "games": {
       "blindTimer": {
@@ -877,6 +912,60 @@
         "hitWall": "Touched the wall! New maze generated.",
         "hitGate": "Crushed by the red gate! New maze generated.",
         "liftedFinger": "You lifted your finger! Back to Start."
+      },
+      "fakeLoading": {
+        "instruction": "Wait for your link to finish loading...",
+        "errorInstruction": "ERROR 0x99: Transfer frozen at final byte.",
+        "loadingText": "Connecting to unlock server...",
+        "stuckStatus": "Packet stalled at 99% — waiting for response...",
+        "bottleneckStatus": "CRITICAL: 99.9% buffer locked. Manual override required.",
+        "decoyReloadButton": "Reload (0%)",
+        "decoyBoostButton": "Speed Boost (+50%)",
+        "decoyRecommendedRetry": "Retry (Recommended)",
+        "decoyForceSkip": "Force Skip",
+        "reloadTrapFail": "Trap! Reloading wiped your progress to 0%!",
+        "boostTrapFail": "Trolled! That button reset everything to 0%!"
+      },
+      "colorLiar": {
+        "instruction": "Read the rule carefully each round!",
+        "pickInkPrompt": "Tap the INK COLOR (ignore the word!)",
+        "pickWordPrompt": "Tap the WORD MEANING (ignore the color!)",
+        "wrongPick": "Your brain got tricked! Score reset to 0."
+      },
+      "reverseMath": {
+        "shuffleWarn": "Watch out — answer buttons shuffle halfway!",
+        "timeout": "Time's up! Back to question 1.",
+        "wrongAnswer": "Wrong answer! Back to question 1."
+      },
+      "bombDefuse": {
+        "instruction": "Defuse the bomb before time runs out!",
+        "roundCounter": "Bomb {current} / {total}",
+        "boomTimeout": "BOOM! You ran out of time! Back to Bomb 1.",
+        "wrongWire": "BOOM! Wrong wire — back to Bomb 1!"
+      },
+      "invisibleTarget": {
+        "instruction": "Find the invisible Unlock button!",
+        "round2Instruction": "It escaped! Find it ONE more time!",
+        "tapsLeft": "{count} taps left",
+        "tapAnywhere": "Tap anywhere to scan radar",
+        "radarHint": "Follow the Hot / Cold radar pulses to locate the hidden button.",
+        "escapedOnce": "Got it... SIKE! It teleported once — find it again!",
+        "outOfTaps": "Out of radar taps! Target relocated.",
+        "temp": {
+          "cold": "COLD",
+          "warm": "WARM",
+          "hot": "HOT!",
+          "fire": "BURNING!"
+        }
+      },
+      "simonTroll": {
+        "roundCounter": "Round {current} / {total}",
+        "watching": "Watch the sequence...",
+        "swapping": "WAIT — pads are swapping!!",
+        "yourTurn": "Your turn! Repeat the letters!",
+        "swapHint": "Remember the LETTERS (A/B/C/D) — 2 pads swap before your turn!",
+        "swapEverySecHint": "Remember the LETTERS (A/B/C/D) — pads swap positions EVERY 1 SECOND!",
+        "wrongOrder": "Wrong pad! Back to Round 1."
       }
     }
   }

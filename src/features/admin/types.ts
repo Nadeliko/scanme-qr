@@ -57,7 +57,12 @@ export interface AdminPrankDailyStat {
 
 export interface AdminPrankEventRow {
   id: string;
-  eventType: 'prank_start' | 'prank_fail' | 'prank_win';
+  eventType:
+    | 'prank_start'
+    | 'prank_fail'
+    | 'prank_win'
+    | 'prank_stage_start'
+    | 'prank_stage_win';
   gameId: string;
   detail: string | null;
   country: string | null;
