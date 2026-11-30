@@ -66,7 +66,7 @@ export function CustomizationAccordions({
   onApplyTemplate,
 }: CustomizationAccordionsProps) {
   const t = useTranslations('studio.customize');
-  const [openSection, setOpenSection] = useState<SectionKey | null>('templates');
+  const [openSection, setOpenSection] = useState<SectionKey | null>('colors');
   const [logoCat, setLogoCat] = useState<'all' | LogoCategoryId>('all');
   const [popupTab, setPopupTab] = useState<PopupTabKey | null>(null);
 
@@ -157,153 +157,6 @@ export function CustomizationAccordions({
           {t('reset')}
         </button>
       </div>
-
-      {/* 0. Ready-to-Use Templates Gallery (32 presets) */}
-      {onApplyTemplate && (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-          <button
-            type="button"
-            onClick={() => toggleSection('templates')}
-            aria-expanded={openSection === 'templates'}
-            className="flex w-full items-center justify-between px-4 py-3.5 text-left transition hover:bg-zinc-50"
-          >
-            <span className="flex items-center gap-2.5 text-sm font-semibold text-zinc-800">
-              <LayoutTemplate className="h-4 w-4 text-amber-600" />
-              <span>{t('templates.title')}</span>
-              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                {QR_TEMPLATES.length}
-              </span>
-            </span>
-            <ChevronDown
-              className={`h-4 w-4 text-zinc-400 transition-transform ${
-                openSection === 'templates' ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-
-          {openSection === 'templates' && (
-            <div className="space-y-4 border-t border-zinc-100 px-4 py-4">
-              <TemplateGallery
-                activeTemplateId={activeTemplateId}
-                onApplyTemplate={onApplyTemplate}
-              />
-
-              {/* Quick Customize Bar right inside Templates panel */}
-              {(activeTemplateId || style.frameStyle !== 'none') && (
-                <div className="space-y-3 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-zinc-900">
-                      {t('templates.quickEditTitle')}
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setPopupTab('frame')}
-                        className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900"
-                      >
-                        {t('templates.jumpFrame')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPopupTab('logo')}
-                        className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900"
-                      >
-                        {t('templates.jumpLogo')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPopupTab('colors')}
-                        className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900"
-                      >
-                        {t('templates.jumpColors')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPopupTab('shapes')}
-                        className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900"
-                      >
-                        {t('templates.jumpShapes')}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-600">
-                        {t('frame.label')}
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={32}
-                        value={style.frameText}
-                        onChange={(e) =>
-                          onChange({ ...style, frameText: e.target.value })
-                        }
-                        placeholder={t('frame.labelPlaceholder')}
-                        className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-600">
-                        {t('frame.subtitle')}
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={48}
-                        value={style.frameSubtitle ?? ''}
-                        onChange={(e) =>
-                          onChange({ ...style, frameSubtitle: e.target.value })
-                        }
-                        placeholder={t('frame.subtitlePlaceholder')}
-                        className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    <ColorPickerField
-                      label={t('frame.frameColor')}
-                      value={style.frameColor}
-                      onChange={(color) =>
-                        onChange({ ...style, frameColor: color })
-                      }
-                    />
-                    <ColorPickerField
-                      label={t('frame.textColor')}
-                      value={style.frameTextColor}
-                      onChange={(color) =>
-                        onChange({ ...style, frameTextColor: color })
-                      }
-                    />
-                    <ColorPickerField
-                      label={t('frame.accentColor')}
-                      value={style.frameAccentColor || '#ffffff'}
-                      onChange={(color) =>
-                        onChange({ ...style, frameAccentColor: color })
-                      }
-                    />
-                    <ColorPickerField
-                      label={t('colors.foreground')}
-                      value={
-                        style.colorMode === 'gradient'
-                          ? style.gradientStart
-                          : style.foregroundColor
-                      }
-                      onChange={(color) =>
-                        onChange({
-                          ...style,
-                          colorMode: 'solid',
-                          foregroundColor: color,
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
 
       {/* 1. Image / Logo as QR Code (Artistic Halftone / Mask) */}
       <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
@@ -1001,6 +854,154 @@ export function CustomizationAccordions({
           </div>
         )}
       </div>
+
+      {/* 5. Ready-to-Use Templates Gallery (32 presets, positioned at bottom) */}
+      {onApplyTemplate && (
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          <button
+            type="button"
+            onClick={() => toggleSection('templates')}
+            aria-expanded={openSection === 'templates'}
+            className="flex w-full items-center justify-between px-4 py-3.5 text-left transition hover:bg-zinc-50"
+          >
+            <span className="flex items-center gap-2.5 text-sm font-semibold text-zinc-800">
+              <LayoutTemplate className="h-4 w-4 text-amber-600" />
+              <span>{t('templates.title')}</span>
+              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                {QR_TEMPLATES.length}
+              </span>
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 text-zinc-400 transition-transform ${
+                openSection === 'templates' ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {openSection === 'templates' && (
+            <div className="space-y-4 border-t border-zinc-100 px-4 py-4">
+              <TemplateGallery
+                activeTemplateId={activeTemplateId}
+                onApplyTemplate={onApplyTemplate}
+                onClearTemplate={onReset}
+              />
+
+              {/* Quick Customize Bar right inside Templates panel */}
+              {(activeTemplateId || style.frameStyle !== 'none') && (
+                <div className="space-y-3 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-zinc-900">
+                      {t('templates.quickEditTitle')}
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setPopupTab('frame')}
+                        className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900"
+                      >
+                        {t('templates.jumpFrame')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPopupTab('logo')}
+                        className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900"
+                      >
+                        {t('templates.jumpLogo')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPopupTab('colors')}
+                        className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900"
+                      >
+                        {t('templates.jumpColors')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPopupTab('shapes')}
+                        className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900"
+                      >
+                        {t('templates.jumpShapes')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-zinc-600">
+                        {t('frame.label')}
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={32}
+                        value={style.frameText}
+                        onChange={(e) =>
+                          onChange({ ...style, frameText: e.target.value })
+                        }
+                        placeholder={t('frame.labelPlaceholder')}
+                        className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-zinc-600">
+                        {t('frame.subtitle')}
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={48}
+                        value={style.frameSubtitle ?? ''}
+                        onChange={(e) =>
+                          onChange({ ...style, frameSubtitle: e.target.value })
+                        }
+                        placeholder={t('frame.subtitlePlaceholder')}
+                        className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <ColorPickerField
+                      label={t('frame.frameColor')}
+                      value={style.frameColor}
+                      onChange={(color) =>
+                        onChange({ ...style, frameColor: color })
+                      }
+                    />
+                    <ColorPickerField
+                      label={t('frame.textColor')}
+                      value={style.frameTextColor}
+                      onChange={(color) =>
+                        onChange({ ...style, frameTextColor: color })
+                      }
+                    />
+                    <ColorPickerField
+                      label={t('frame.accentColor')}
+                      value={style.frameAccentColor || '#ffffff'}
+                      onChange={(color) =>
+                        onChange({ ...style, frameAccentColor: color })
+                      }
+                    />
+                    <ColorPickerField
+                      label={t('colors.foreground')}
+                      value={
+                        style.colorMode === 'gradient'
+                          ? style.gradientStart
+                          : style.foregroundColor
+                      }
+                      onChange={(color) =>
+                        onChange({
+                          ...style,
+                          colorMode: 'solid',
+                          foregroundColor: color,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Quick Customize Popup Modal (opens when clicking Border / Logo / Colors / Shapes from Templates) */}
       {popupTab && (

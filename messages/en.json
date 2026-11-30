@@ -128,7 +128,8 @@
       },
       "templates": {
         "title": "Ready-to-Use Templates",
-        "hint": "Click any template to apply colors, logo, and print-ready border instantly — you can customize every detail afterward.",
+        "noTemplate": "No Template",
+        "hint": "Click any template to apply colors, logo, and print-ready border instantly — click again to remove.",
         "quickEditTitle": "Customize Selected Template",
         "jumpFrame": "Border (9)",
         "jumpLogo": "Logo (52)",

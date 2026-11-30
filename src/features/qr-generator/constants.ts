@@ -6,7 +6,7 @@ export const DEFAULT_QR_FALLBACK_URL = 'https://scanme-qr.vercel.app';
 
 export const INITIAL_FORM_STATE: QrFormState = {
   url: {
-    url: 'https://scanme-qr.vercel.app',
+    url: '',
   },
   wifi: {
     ssid: '',

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Check, LayoutTemplate } from 'lucide-react';
+import { Ban, Check, LayoutTemplate } from 'lucide-react';
 import { PRESET_LOGO_DATA_URLS } from '../logos';
 import {
   buildStyleFromTemplate,
@@ -19,6 +19,7 @@ interface TemplateGalleryProps {
     templateId: string,
     suggestedType: QrContentType
   ) => void;
+  onClearTemplate: () => void;
 }
 
 const CATEGORIES: TemplateCategoryId[] = [
@@ -34,6 +35,7 @@ const CATEGORIES: TemplateCategoryId[] = [
 export function TemplateGallery({
   activeTemplateId,
   onApplyTemplate,
+  onClearTemplate,
 }: TemplateGalleryProps) {
   const t = useTranslations('studio.customize.templates');
   const locale = useLocale();
@@ -46,6 +48,11 @@ export function TemplateGallery({
       : QR_TEMPLATES.filter((item) => item.category === category);
 
   const handleSelect = (tpl: QrTemplateDefinition) => {
+    // Clicking the currently selected template again exits / clears the template
+    if (activeTemplateId === tpl.id) {
+      onClearTemplate();
+      return;
+    }
     const nextStyle = buildStyleFromTemplate(tpl, locale);
     onApplyTemplate(nextStyle, tpl.id, tpl.suggestedType);
   };
@@ -86,6 +93,29 @@ export function TemplateGallery({
 
       {/* Scrollable template grid */}
       <div className="grid max-h-[340px] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3">
+        {/* "No Template" option shown on EVERY category tab & selected by default */}
+        <button
+          type="button"
+          onClick={onClearTemplate}
+          className={`group relative flex flex-col items-center justify-center rounded-2xl border p-2.5 text-center transition ${
+            activeTemplateId === null
+              ? 'border-zinc-900 bg-zinc-50 ring-2 ring-zinc-900/15'
+              : 'border-zinc-200 bg-white hover:border-zinc-400 hover:bg-zinc-50/50'
+          }`}
+        >
+          {activeTemplateId === null && (
+            <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900 text-white">
+              <Check className="h-2.5 w-2.5" />
+            </span>
+          )}
+          <div className="flex h-[76px] w-20 flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50 text-zinc-400">
+            <Ban className="h-5 w-5" />
+          </div>
+          <span className="mt-2 line-clamp-1 text-[11px] font-bold text-zinc-800">
+            {t('noTemplate')}
+          </span>
+        </button>
+
         {filtered.map((tpl) => {
           const selected = activeTemplateId === tpl.id;
           const frameColor = tpl.style.frameColor ?? '#09090b';
