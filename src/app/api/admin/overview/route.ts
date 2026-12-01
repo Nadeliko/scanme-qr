@@ -8,6 +8,7 @@ import {
 } from '@/features/admin/adminAuth';
 import type {
   AdminDailyStat,
+  AdminDynamicQrRow,
   AdminFormatStat,
   AdminOverviewPayload,
   AdminPrankDailyStat,
@@ -22,6 +23,7 @@ import {
   listAllLocalSavedQrs,
   listAllLocalUsers,
 } from '@/features/auth/userStore';
+import { listAllLocalDynamicQrs } from '@/features/dynamic-qr/localDynamicStore';
 import type { QrContentType } from '@/features/qr-generator/types';
 import {
   readLocalAnalyticsEvents,
@@ -66,6 +68,71 @@ type ClassifiedPrankKind =
   | 'prank_win'
   | 'prank_stage_start'
   | 'prank_stage_win';
+
+const PRANK_INTERNAL_PATHS = new Set([
+  '/play/start',
+  '/play/fail',
+  '/play/win',
+  '/play/stage-start',
+  '/play/stage-win',
+]);
+
+/** Convert any ISO timestamp or Date into a YYYY-MM-DD key in Asia/Bangkok (UTC+7). */
+function toBkkDateKey(input: string | Date): string {
+  const ms = typeof input === 'string' ? Date.parse(input) : input.getTime();
+  if (Number.isNaN(ms)) return '';
+  const bkk = new Date(ms + 7 * 60 * 60 * 1000);
+  return bkk.toISOString().slice(0, 10);
+}
+
+/** Build last 7 calendar days anchored in Asia/Bangkok (UTC+7). */
+function getLast7BkkDays(): Array<{ iso: string; label: string }> {
+  const nowBkkMs = Date.now() + 7 * 60 * 60 * 1000;
+  const out: Array<{ iso: string; label: string }> = [];
+  for (let i = 6; i >= 0; i -= 1) {
+    const d = new Date(nowBkkMs - i * 24 * 60 * 60 * 1000);
+    const iso = d.toISOString().slice(0, 10);
+    const day = Number(iso.slice(8, 10));
+    const month = Number(iso.slice(5, 7));
+    out.push({ iso, label: `${day}/${month}` });
+  }
+  return out;
+}
+
+/**
+ * Supabase PostgREST caps a single .select() at 1,000 rows by default.
+ * Paginate with .range() up to 10,000 rows so previous days are NEVER truncated
+ * even when prank minigames generate high event volume today!
+ */
+async function fetchPaginatedAnalyticsEvents(
+  adminClient: NonNullable<ReturnType<typeof getSupabaseAdminClient>>
+): Promise<{ events: AnalyticsEventRecord[]; ok: boolean }> {
+  const PAGE_SIZE = 1000;
+  const MAX_PAGES = 10;
+  const all: AnalyticsEventRecord[] = [];
+
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const from = page * PAGE_SIZE;
+    const to = from + PAGE_SIZE - 1;
+    const { data, error } = await adminClient
+      .from('analytics_events')
+      .select(
+        'id, event_type, qr_type, format, is_image_qr, is_member, locale, country, path, created_at'
+      )
+      .order('created_at', { ascending: false })
+      .range(from, to);
+
+    if (error || !Array.isArray(data)) {
+      if (page === 0) return { events: [], ok: false };
+      break;
+    }
+
+    all.push(...(data as AnalyticsEventRecord[]));
+    if (data.length < PAGE_SIZE) break;
+  }
+
+  return { events: all, ok: true };
+}
 
 function classifyPrankEvent(
   e: AnalyticsEventRecord
@@ -112,17 +179,13 @@ function buildPrankStats(
   const avgFailsPerPlay =
     totalPlays > 0 ? Math.round((totalFails / totalPlays) * 10) / 10 : 0;
 
-  // 7-day Plays vs Wins
-  const today = new Date();
+  // 7-day Plays vs Wins (Asia/Bangkok calendar days)
   const dailyPrank: AdminPrankDailyStat[] = [];
   const dayMap = new Map<string, AdminPrankDailyStat>();
-  for (let i = 6; i >= 0; i -= 1) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const iso = d.toISOString().slice(0, 10);
+  for (const { iso, label } of getLast7BkkDays()) {
     const bucket: AdminPrankDailyStat = {
       date: iso,
-      label: `${d.getDate()}/${d.getMonth() + 1}`,
+      label,
       plays: 0,
       wins: 0,
     };
@@ -137,7 +200,7 @@ function buildPrankStats(
   }
 
   for (const { ev, kind } of prankEvents) {
-    const dayKey = ev.created_at.slice(0, 10);
+    const dayKey = toBkkDateKey(ev.created_at);
     const dayBucket = dayMap.get(dayKey);
     if (dayBucket) {
       if (kind === 'prank_start') dayBucket.plays += 1;
@@ -198,18 +261,27 @@ interface RawSavedQrRow {
   created_at: string;
 }
 
+interface RawDynamicQrRow {
+  id: string;
+  user_id: string;
+  slug: string;
+  label: string;
+  target_url: string;
+  is_active: boolean;
+  scan_count: number;
+  last_scanned_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 function buildLast7Days(events: AnalyticsEventRecord[]): AdminDailyStat[] {
-  const today = new Date();
   const days: AdminDailyStat[] = [];
   const map = new Map<string, AdminDailyStat>();
 
-  for (let i = 6; i >= 0; i -= 1) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const iso = d.toISOString().slice(0, 10);
+  for (const { iso, label } of getLast7BkkDays()) {
     const stat: AdminDailyStat = {
       date: iso,
-      label: `${d.getDate()}/${d.getMonth() + 1}`,
+      label,
       views: 0,
       downloads: 0,
       scans: 0,
@@ -219,12 +291,19 @@ function buildLast7Days(events: AnalyticsEventRecord[]): AdminDailyStat[] {
   }
 
   for (const ev of events) {
-    const key = ev.created_at.slice(0, 10);
+    const key = toBkkDateKey(ev.created_at);
     const bucket = map.get(key);
     if (!bucket) continue;
-    if (ev.event_type === 'page_view') bucket.views += 1;
-    else if (ev.event_type === 'qr_download') bucket.downloads += 1;
-    else if (ev.event_type === 'qr_scan') bucket.scans += 1;
+    if (
+      ev.event_type === 'page_view' &&
+      (!ev.path || !PRANK_INTERNAL_PATHS.has(ev.path))
+    ) {
+      bucket.views += 1;
+    } else if (ev.event_type === 'qr_download') {
+      bucket.downloads += 1;
+    } else if (ev.event_type === 'qr_scan') {
+      bucket.scans += 1;
+    }
   }
 
   return days;
@@ -305,11 +384,13 @@ export async function GET() {
 
   let users: AdminUserRow[] = [];
   let recentQrs: AdminQrRow[] = [];
+  let dynamicQrs: AdminDynamicQrRow[] = [];
   let analyticsEvents: AnalyticsEventRecord[] = [];
   let analyticsStorage: 'supabase' | 'local' = 'local';
+  let dynamicStorage: 'supabase' | 'local' = 'local';
 
   if (supabaseConnected && adminClient) {
-    const [usersRes, qrsRes, eventsRes] = await Promise.all([
+    const [usersRes, qrsRes, dynRes, eventsPaginated] = await Promise.all([
       adminClient.auth.admin.listUsers({ page: 1, perPage: 200 }),
       adminClient
         .from('saved_qrs')
@@ -317,19 +398,20 @@ export async function GET() {
         .order('created_at', { ascending: false })
         .limit(200),
       adminClient
-        .from('analytics_events')
+        .from('dynamic_qrs')
         .select(
-          'id, event_type, qr_type, format, is_image_qr, is_member, locale, country, path, created_at'
+          'id, user_id, slug, label, target_url, is_active, scan_count, last_scanned_at, created_at, updated_at'
         )
         .order('created_at', { ascending: false })
-        .limit(2000),
+        .limit(200),
+      fetchPaginatedAnalyticsEvents(adminClient),
     ]);
 
     const sbUsers = usersRes.data?.users ?? [];
     const sbQrs = (qrsRes.data ?? []) as RawSavedQrRow[];
 
-    if (!eventsRes.error && Array.isArray(eventsRes.data)) {
-      analyticsEvents = eventsRes.data as AnalyticsEventRecord[];
+    if (eventsPaginated.ok) {
+      analyticsEvents = eventsPaginated.events;
       analyticsStorage = 'supabase';
     } else {
       analyticsEvents = readLocalAnalyticsEvents();
@@ -378,6 +460,29 @@ export async function GET() {
       payload: qr.payload,
       createdAt: qr.created_at,
     }));
+
+    if (!dynRes.error && Array.isArray(dynRes.data)) {
+      dynamicStorage = 'supabase';
+      dynamicQrs = (dynRes.data as RawDynamicQrRow[]).map((d) => ({
+        id: d.id,
+        userId: d.user_id,
+        ownerEmail: emailById.get(d.user_id) ?? 'Unknown',
+        slug: d.slug,
+        label: d.label,
+        targetUrl: d.target_url,
+        isActive: d.is_active,
+        scanCount: d.scan_count,
+        lastScannedAt: d.last_scanned_at,
+        createdAt: d.created_at,
+        updatedAt: d.updated_at,
+      }));
+    } else {
+      dynamicStorage = 'local';
+      dynamicQrs = listAllLocalDynamicQrs().map((d) => ({
+        ...d,
+        ownerEmail: emailById.get(d.userId) ?? 'Unknown',
+      }));
+    }
   } else if (supabaseConnected) {
     analyticsEvents = readLocalAnalyticsEvents();
     const supabase = await getSupabaseServerClient();
@@ -385,11 +490,21 @@ export async function GET() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      const { data: qrsData } = await supabase
-        .from('saved_qrs')
-        .select('id, user_id, label, type, payload, created_at')
-        .order('created_at', { ascending: false })
-        .limit(200);
+      const [{ data: qrsData }, { data: dynData, error: dynErr }] =
+        await Promise.all([
+          supabase
+            .from('saved_qrs')
+            .select('id, user_id, label, type, payload, created_at')
+            .order('created_at', { ascending: false })
+            .limit(200),
+          supabase
+            .from('dynamic_qrs')
+            .select(
+              'id, user_id, slug, label, target_url, is_active, scan_count, last_scanned_at, created_at, updated_at'
+            )
+            .order('created_at', { ascending: false })
+            .limit(200),
+        ]);
 
       const sbQrs = (qrsData ?? []) as RawSavedQrRow[];
       const email = user?.email ?? authCheck.email ?? '';
@@ -425,6 +540,28 @@ export async function GET() {
         payload: qr.payload,
         createdAt: qr.created_at,
       }));
+
+      if (!dynErr && Array.isArray(dynData)) {
+        dynamicStorage = 'supabase';
+        dynamicQrs = (dynData as RawDynamicQrRow[]).map((d) => ({
+          id: d.id,
+          userId: d.user_id,
+          ownerEmail: email,
+          slug: d.slug,
+          label: d.label,
+          targetUrl: d.target_url,
+          isActive: d.is_active,
+          scanCount: d.scan_count,
+          lastScannedAt: d.last_scanned_at,
+          createdAt: d.created_at,
+          updatedAt: d.updated_at,
+        }));
+      } else {
+        dynamicQrs = listAllLocalDynamicQrs().map((d) => ({
+          ...d,
+          ownerEmail: email || 'Unknown',
+        }));
+      }
     }
   } else {
     analyticsEvents = readLocalAnalyticsEvents();
@@ -457,22 +594,24 @@ export async function GET() {
       payload: qr.payload,
       createdAt: qr.createdAt,
     }));
+
+    dynamicQrs = listAllLocalDynamicQrs().map((d) => ({
+      ...d,
+      ownerEmail: emailById.get(d.userId) ?? 'Unknown',
+    }));
   }
 
   const pageViews = analyticsEvents.filter(
     (e) =>
       e.event_type === 'page_view' &&
-      e.path !== '/play/start' &&
-      e.path !== '/play/fail' &&
-      e.path !== '/play/win' &&
-      e.path !== '/play/stage-start' &&
-      e.path !== '/play/stage-win'
+      (!e.path || !PRANK_INTERNAL_PATHS.has(e.path))
   );
   const downloads = analyticsEvents.filter((e) => e.event_type === 'qr_download');
   const scans = analyticsEvents.filter((e) => e.event_type === 'qr_scan');
   const guestDownloads = downloads.filter((d) => !d.is_member).length;
   const memberDownloads = downloads.filter((d) => d.is_member).length;
   const imageQrDownloads = downloads.filter((d) => d.is_image_qr).length;
+  const totalDynamicScans = dynamicQrs.reduce((acc, d) => acc + d.scanCount, 0);
 
   const dailyActivity = buildLast7Days(analyticsEvents);
   const { typeBreakdown, topType } = buildTypeBreakdown(downloads, recentQrs);
@@ -483,6 +622,8 @@ export async function GET() {
     summary: {
       totalUsers: users.length,
       totalSavedQrs: recentQrs.length,
+      totalDynamicQrs: dynamicQrs.length,
+      totalDynamicScans,
       totalPageViews: pageViews.length,
       totalDownloads: downloads.length,
       guestDownloads,
@@ -497,10 +638,12 @@ export async function GET() {
     prankStats,
     users,
     recentQrs,
+    dynamicQrs,
     system: {
       supabaseConnected,
       serviceRoleConfigured: Boolean(adminClient),
       analyticsStorage,
+      dynamicStorage,
       adminCount: getAdminEmails().length,
       dynamicQrEnabled: FEATURE_FLAGS.SHOW_DYNAMIC_QR,
       qrChainEnabled: FEATURE_FLAGS.SHOW_QR_CHAIN_GAME,

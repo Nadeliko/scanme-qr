@@ -40,6 +40,7 @@ export function PromptPayForm({ value, onChange }: PromptPayFormProps) {
             className="block text-sm font-semibold text-zinc-800"
           >
             {t('target')}
+            <span className="ml-0.5 text-orange-600" aria-hidden="true">*</span>
           </label>
           {detectedLabel && (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">

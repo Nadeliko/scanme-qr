@@ -1,22 +1,29 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   BarChart3,
   Bookmark,
   Check,
+  ChevronDown,
   Copy,
   Crown,
   Download,
   ExternalLink,
-  Eye,
   FileCode2,
+  FileImage,
   FileText,
   Plus,
   ShieldCheck,
   Sparkles,
-  X,
 } from 'lucide-react';
 import { AdSlot } from '@/components/monetization/AdSlot';
 import { PostDownloadModal } from '@/components/monetization/PostDownloadModal';
@@ -46,7 +53,10 @@ import {
   RESTORE_QR_STORAGE_KEY,
 } from '../utils/hydrateForm';
 import { buildQrPayload } from '../utils/payloadBuilder';
-import { CustomizationAccordions } from './CustomizationAccordions';
+import {
+  CustomizationDock,
+  type CustomizeTabKey,
+} from './CustomizationDock';
 import { QrInputForm } from './QrInputForm';
 import {
   QrPreviewCanvas,
@@ -71,6 +81,8 @@ export function QrStudio() {
   const [styleConfig, setStyleConfig] =
     useState<QrStyleConfig>(INITIAL_STYLE_CONFIG);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
+  const [activeCustomizeTab, setActiveCustomizeTab] =
+    useState<CustomizeTabKey | null>(null);
 
   // Dynamic QR mode state (Premium / Admin)
   const [dynLabel, setDynLabel] = useState('');
@@ -85,7 +97,7 @@ export function QrStudio() {
 
   const [dynamicModalOpen, setDynamicModalOpen] = useState(false);
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
-  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+  const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
   const [activeExportFormat, setActiveExportFormat] =
     useState<ExportFormat>('png');
   const [exportResult, setExportResult] = useState<ExportResult | null>(null);
@@ -98,6 +110,29 @@ export function QrStudio() {
     useState<ContrastReport | null>(null);
 
   const previewRef = useRef<QrPreviewCanvasHandle | null>(null);
+  const downloadMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Close Download dropdown when clicking outside or pressing Escape
+  useEffect(() => {
+    if (!downloadMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        downloadMenuRef.current &&
+        !downloadMenuRef.current.contains(e.target as Node)
+      ) {
+        setDownloadMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDownloadMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [downloadMenuOpen]);
 
   // Restore saved QR item if the user clicked "Open in Generator" from Dashboard
   useEffect(() => {
@@ -305,7 +340,7 @@ export function QrStudio() {
 
   const handleExport = async (format: ExportFormat) => {
     if (isExporting) return;
-
+    setDownloadMenuOpen(false);
     setActiveExportFormat(format);
     setExportResult(null);
     setDownloadModalOpen(true);
@@ -315,8 +350,8 @@ export function QrStudio() {
       const exportType = qrMode === 'dynamic' ? 'url' : activeType;
       const exportName =
         qrMode === 'dynamic' && activeDynamicQr
-          ? `scanme-dynamic-${activeDynamicQr.slug}`
-          : `scanme-qr-${activeType}`;
+          ? `qreating-dynamic-${activeDynamicQr.slug}`
+          : `qreating-qr-${activeType}`;
       const result = await generateExportFile(
         effectivePayload,
         styleConfig,
@@ -340,26 +375,46 @@ export function QrStudio() {
     }
   };
 
+  const handleResetStyle = () => {
+    setStyleConfig(INITIAL_STYLE_CONFIG);
+    setActiveTemplateId(null);
+  };
+
+  const handleApplyTemplate = (
+    nextStyle: QrStyleConfig,
+    templateId: string,
+    suggestedType: QrContentType
+  ) => {
+    setStyleConfig(nextStyle);
+    setActiveTemplateId(templateId);
+    if (qrMode === 'static') {
+      if (suggestedType === 'promptpay' && !isThaiIp) return;
+      setActiveType(suggestedType);
+    }
+  };
+
+  const exportDisabled =
+    isExporting || (qrMode === 'dynamic' && !activeDynamicQr);
+
   return (
-    <div className="mx-auto max-w-7xl px-3.5 pb-24 pt-5 sm:px-6 sm:pt-8 lg:py-10">
-      {/* Hero Header */}
-      <div className="mb-5 max-w-3xl sm:mb-8">
-        <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl">
-          {t('headline')}
+    <div className="mx-auto max-w-[1440px] px-3 py-2.5 sm:px-6 sm:py-6 lg:py-10">
+      {/* Minimal Hero Header (Desktop only so Mobile fits Mode + Input + QR + Customize + Ad in 1 screen!) */}
+      <div className="mb-6 hidden max-w-3xl lg:mb-8 lg:block">
+        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl">
+          <span className="text-orange-500">QR</span>eating
         </h1>
-        <p className="mt-1.5 text-sm font-medium text-zinc-600 sm:mt-2.5 sm:text-lg">
+        <p className="mt-2 text-base font-medium text-zinc-600 sm:text-lg">
           {t('subheadline')}
         </p>
       </div>
 
-      {/* Responsive Split Studio:
-          - Mobile: Input -> Preview & Download -> Customization Accordions (zero long scrolling!)
-          - Desktop (lg): 60% Left (Input + Accordions) / 40% Right Sticky Preview */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-8">
+      {/* Responsive Studio Layout:
+          - Desktop (lg+): Left Input Form | Sticky Live QR Preview | Canva Right Icon Rail (+ slide-out panel)
+          - Mobile (<lg): Compact 1-Screen Studio (Mode+Input -> QR+Download+Customize Bar -> Small AdSense Slot) */}
+      <div className="flex flex-col gap-2.5 sm:gap-4 lg:flex-row lg:items-start lg:gap-7">
         {/* 1. Static vs Dynamic Selector + Input Card */}
-        <section className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6 lg:col-span-7 lg:col-start-1 lg:row-start-1">
-          {/* Always-visible Static vs Dynamic (Premium) Toggle */}
-          <div className="mb-4 sm:mb-5">
+        <section className="min-w-0 flex-1 rounded-2xl border border-orange-100/90 bg-white p-3 shadow-studio sm:rounded-3xl sm:p-5 lg:p-7">
+          <div className="mb-2.5 sm:mb-4 lg:mb-5">
             <StaticDynamicToggle
               mode={qrMode}
               isPremium={isPremium}
@@ -376,7 +431,7 @@ export function QrStudio() {
                 showPromptPay={isThaiIp}
               />
 
-              <div className="mt-4 border-t border-zinc-100 pt-4 sm:mt-5 sm:pt-5">
+              <div className="mt-2.5 border-t border-orange-100/70 pt-2.5 sm:mt-4 sm:pt-4 lg:mt-5 lg:pt-5">
                 <QrInputForm
                   activeType={activeType}
                   formState={formState}
@@ -385,22 +440,22 @@ export function QrStudio() {
               </div>
             </>
           ) : (
-            <div className="border-t border-zinc-100 pt-4 sm:pt-5">
+            <div className="border-t border-orange-100/70 pt-4 sm:pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-bold text-orange-800">
                     <Crown className="h-3 w-3" />
                     {t('dynamicMode.badge')}
                   </span>
                   {isAdmin && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-2.5 py-0.5 text-[11px] font-bold text-white">
                       Admin
                     </span>
                   )}
                 </div>
                 <Link
                   href="/dashboard"
-                  className="text-xs font-semibold text-zinc-600 underline-offset-2 hover:text-zinc-900 hover:underline"
+                  className="text-xs font-semibold text-orange-600 underline-offset-2 hover:text-orange-700 hover:underline"
                 >
                   {t('dynamicMode.manageAll')}
                 </Link>
@@ -411,10 +466,10 @@ export function QrStudio() {
               </p>
 
               {activeDynamicQr ? (
-                <div className="mt-4 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+                <div className="mt-4 space-y-3 rounded-2xl border border-orange-200 bg-orange-50/50 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-orange-600">
                         <Sparkles className="h-3 w-3" />
                         {t('dynamicMode.readyTitle')}
                       </span>
@@ -429,29 +484,29 @@ export function QrStudio() {
                         setDynLabel('');
                         setDynTargetUrl('');
                       }}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-orange-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-orange-50"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       {t('dynamicMode.createAnother')}
                     </button>
                   </div>
 
-                  <div className="rounded-xl border border-emerald-200/80 bg-white px-3 py-2.5">
+                  <div className="rounded-xl border border-orange-200/80 bg-white px-3 py-2.5">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                       {t('dynamicMode.shortLinkLabel')}
                     </p>
                     <div className="mt-1 flex items-center justify-between gap-2">
-                      <span className="truncate font-mono text-xs font-semibold text-emerald-700">
+                      <span className="truncate font-mono text-xs font-semibold text-orange-700">
                         {activeDynamicShortUrl}
                       </span>
                       <div className="flex shrink-0 items-center gap-1">
                         <button
                           type="button"
                           onClick={handleCopyShortUrl}
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-orange-50"
                         >
                           {copiedShortUrl ? (
-                            <Check className="h-3 w-3 text-emerald-600" />
+                            <Check className="h-3 w-3 text-orange-600" />
                           ) : (
                             <Copy className="h-3 w-3" />
                           )}
@@ -463,7 +518,7 @@ export function QrStudio() {
                           href={activeDynamicShortUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-lg border border-zinc-200 p-1 text-zinc-600 hover:bg-zinc-50"
+                          className="rounded-lg border border-zinc-200 p-1 text-zinc-600 hover:bg-orange-50"
                           title="Open"
                         >
                           <ExternalLink className="h-3 w-3" />
@@ -476,13 +531,15 @@ export function QrStudio() {
                     <span className="font-semibold text-zinc-800">
                       {t('dynamicMode.destinationLabel')}:
                     </span>{' '}
-                    <span className="break-all">{activeDynamicQr.targetUrl}</span>
+                    <span className="break-all">
+                      {activeDynamicQr.targetUrl}
+                    </span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <Link
                       href={`/dashboard/dynamic/${activeDynamicQr.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-orange-600"
                     >
                       <BarChart3 className="h-3.5 w-3.5" />
                       {t('dynamicMode.openDetailDashboard')}
@@ -490,7 +547,10 @@ export function QrStudio() {
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleCreateDynamicQr} className="mt-4 space-y-3">
+                <form
+                  onSubmit={handleCreateDynamicQr}
+                  className="mt-4 space-y-3"
+                >
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-zinc-700">
                       {t('dynamicMode.nameLabel')}
@@ -501,12 +561,13 @@ export function QrStudio() {
                       value={dynLabel}
                       onChange={(e) => setDynLabel(e.target.value)}
                       placeholder={t('dynamicMode.namePlaceholder')}
-                      className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/15"
                     />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-zinc-700">
                       {t('dynamicMode.urlLabel')}
+                      <span className="ml-0.5 text-orange-600" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="text"
@@ -514,7 +575,7 @@ export function QrStudio() {
                       value={dynTargetUrl}
                       onChange={(e) => setDynTargetUrl(e.target.value)}
                       placeholder={t('dynamicMode.urlPlaceholder')}
-                      className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/15"
                     />
                   </div>
                   {dynError && (
@@ -525,9 +586,9 @@ export function QrStudio() {
                   <button
                     type="submit"
                     disabled={dynCreating}
-                    className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-zinc-800 disabled:opacity-60"
+                    className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600 disabled:opacity-60"
                   >
-                    <Sparkles className="h-4 w-4 text-amber-400" />
+                    <Sparkles className="h-4 w-4 text-orange-100" />
                     {dynCreating
                       ? t('dynamicMode.creating')
                       : t('dynamicMode.createButton')}
@@ -538,179 +599,267 @@ export function QrStudio() {
           )}
         </section>
 
-        {/* 2. Live Preview & Export (sticky & pinned in viewport on desktop) */}
-        <aside className="min-w-0 lg:sticky lg:top-20 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto no-scrollbar">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-studio sm:rounded-3xl sm:p-6">
-            {/* Preview Header */}
-            <div className="mb-4 flex items-center justify-between sm:mb-5">
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                {t('preview.liveLabel')}
-              </span>
-              {qrMode === 'dynamic' && isPremium ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
-                  <Crown className="h-3.5 w-3.5 text-amber-500" />
-                  Dynamic QR
+        {/* 2. Right Cluster (Desktop Sticky): Live QR Preview Card + Canva Right Customization Dock */}
+        <div className="flex w-full flex-col lg:sticky lg:top-20 lg:w-auto lg:shrink-0 lg:flex-row lg:items-start lg:gap-3.5">
+          {/* Live QR Preview + Single Download Dropdown */}
+          <aside className="w-full lg:w-[355px] lg:shrink-0 xl:w-[390px]">
+            <div className="rounded-2xl border border-orange-100/90 bg-white p-3 shadow-studio sm:rounded-3xl sm:p-5 lg:p-6">
+              {/* Preview Header (Desktop only to save vertical space on mobile) */}
+              <div className="mb-4 hidden items-center justify-between lg:flex">
+                <span className="text-sm font-bold uppercase tracking-wider text-zinc-600">
+                  {t('preview.liveLabel')}
                 </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-semibold text-zinc-600">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                  {t('preview.clientSideBadge')}
-                </span>
-              )}
-            </div>
-
-            {/* Live QR Preview Canvas */}
-            <div className="flex justify-center rounded-2xl bg-zinc-50/90 px-3 py-5 sm:px-4 sm:py-6">
-              <QrPreviewCanvas
-                ref={previewRef}
-                payload={effectivePayload}
-                style={styleConfig}
-                emptyHint={
-                  qrMode === 'dynamic'
-                    ? t('dynamicMode.emptyPreviewHint')
-                    : t('preview.emptyHint')
-                }
-                onImageContrastReport={setImageContrastReport}
-              />
-            </div>
-
-            {/* Live Scannability & Contrast Meter (uses real rendered pixels when Image QR is active) */}
-            <div className="mt-4 sm:mt-5">
-              <ScannabilityMeter
-                report={
-                  styleConfig.imageQrDataUrl && imageContrastReport
-                    ? imageContrastReport
-                    : contrastReport
-                }
-              />
-            </div>
-
-            {/* Export & Member Save Actions */}
-            <div className="mt-4 space-y-2.5 sm:mt-5">
-              <button
-                type="button"
-                disabled={
-                  isExporting || (qrMode === 'dynamic' && !activeDynamicQr)
-                }
-                onClick={() => handleExport('png')}
-                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <Download className="h-4 w-4" />
-                <span>
-                  {isExporting
-                    ? t('preview.export.exporting')
-                    : t('preview.export.downloadPng')}
-                </span>
-              </button>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  disabled={
-                    isExporting || (qrMode === 'dynamic' && !activeDynamicQr)
-                  }
-                  onClick={() => handleExport('svg')}
-                  className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-60"
-                >
-                  <FileCode2 className="h-3.5 w-3.5" />
-                  {t('preview.export.downloadSvg')}
-                </button>
-                <button
-                  type="button"
-                  disabled={
-                    isExporting || (qrMode === 'dynamic' && !activeDynamicQr)
-                  }
-                  onClick={() => handleExport('pdf')}
-                  className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-60"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  {t('preview.export.downloadPdf')}
-                </button>
+                {qrMode === 'dynamic' && isPremium ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">
+                    <Crown className="h-3.5 w-3.5 text-orange-500" />
+                    Dynamic QR
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50/80 px-3 py-1 text-xs font-semibold text-orange-700">
+                    <ShieldCheck className="h-4 w-4 text-orange-500" />
+                    {t('preview.clientSideBadge')}
+                  </span>
+                )}
               </div>
 
-              {qrMode === 'static' ? (
-                <div className="space-y-2 border-t border-zinc-100 pt-2.5">
-                  {user && (
-                    <input
-                      type="text"
-                      maxLength={60}
-                      value={saveLabel}
-                      onChange={(e) => setSaveLabel(e.target.value)}
-                      placeholder={t('saveLabelPlaceholder')}
-                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
-                    />
-                  )}
-                  <button
-                    type="button"
-                    disabled={isSaving}
-                    onClick={handleSaveToAccount}
-                    className={`flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
-                      savedFeedback
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
-                    }`}
-                  >
-                    {savedFeedback ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" />
-                        <span>{t('savedSuccess')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Bookmark className="h-3.5 w-3.5" />
-                        <span>{t('saveToAccount')}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              ) : activeDynamicQr ? (
-                <div className="border-t border-zinc-100 pt-2.5">
-                  <Link
-                    href={`/dashboard/dynamic/${activeDynamicQr.id}`}
-                    className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5" />
-                    <span>{t('dynamicMode.openDetailDashboard')}</span>
-                  </Link>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </aside>
+              {/* Live QR Preview Canvas */}
+              <div className="flex justify-center rounded-2xl bg-orange-50/40 px-3 py-2.5 sm:px-5 sm:py-5 lg:py-6">
+                <QrPreviewCanvas
+                  ref={previewRef}
+                  payload={effectivePayload}
+                  style={styleConfig}
+                  emptyHint={
+                    qrMode === 'dynamic'
+                      ? t('dynamicMode.emptyPreviewHint')
+                      : t('preview.emptyHint')
+                  }
+                  emptyHintMobile={
+                    qrMode === 'dynamic'
+                      ? t('dynamicMode.emptyPreviewHintMobile')
+                      : t('preview.emptyHintMobile')
+                  }
+                  onImageContrastReport={setImageContrastReport}
+                />
+              </div>
 
-        {/* 3. Collapsible Customization Accordions */}
-        <section className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-2">
-          <CustomizationAccordions
+              {/* Mobile Customization 1-Row Icon Bar — directly below QR Code */}
+              <CustomizationDock
+                variant="mobile"
+                activeTab={activeCustomizeTab}
+                onSelectTab={setActiveCustomizeTab}
+                style={styleConfig}
+                onChange={setStyleConfig}
+                onReset={handleResetStyle}
+                activeTemplateId={activeTemplateId}
+                onApplyTemplate={handleApplyTemplate}
+              />
+
+              {/* Live Scannability & Contrast Meter (Desktop visible; compact on mobile) */}
+              <div className="mt-4 hidden lg:block">
+                <ScannabilityMeter
+                  report={
+                    styleConfig.imageQrDataUrl && imageContrastReport
+                      ? imageContrastReport
+                      : contrastReport
+                  }
+                />
+              </div>
+
+              {/* Single Unified Download Button + Dropdown Menu */}
+              <div className="mt-2.5 space-y-2.5 lg:mt-5 lg:space-y-3">
+                <div className="flex items-center gap-2 lg:block">
+                  <div className="relative flex-1" ref={downloadMenuRef}>
+                    <button
+                      type="button"
+                      disabled={exportDisabled}
+                      aria-expanded={downloadMenuOpen}
+                      aria-haspopup="menu"
+                      onClick={() => setDownloadMenuOpen((prev) => !prev)}
+                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-orange-500/25 transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 lg:min-h-[52px] lg:rounded-2xl lg:px-5 lg:py-3.5 lg:text-base"
+                    >
+                      <Download className="h-4 w-4 lg:h-5 lg:w-5" />
+                      <span>
+                        {isExporting
+                          ? t('preview.export.exporting')
+                          : t('preview.export.downloadButton')}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform lg:h-5 lg:w-5 ${
+                          downloadMenuOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {downloadMenuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute inset-x-0 bottom-full z-30 mb-2 overflow-hidden rounded-2xl border border-orange-100 bg-white p-2 shadow-xl shadow-orange-950/10 lg:bottom-auto lg:top-full lg:mb-0 lg:mt-2"
+                      >
+                        <p className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+                          {t('preview.export.chooseFormat')}
+                        </p>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => handleExport('png')}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-orange-50"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                            <FileImage className="h-5 w-5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-bold text-zinc-900">
+                              {t('preview.export.pngTitle')}
+                            </span>
+                            <span className="block truncate text-xs text-zinc-500">
+                              {t('preview.export.pngDesc')}
+                            </span>
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => handleExport('svg')}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-orange-50"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                            <FileCode2 className="h-5 w-5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-bold text-zinc-900">
+                              {t('preview.export.svgTitle')}
+                            </span>
+                            <span className="block truncate text-xs text-zinc-500">
+                              {t('preview.export.svgDesc')}
+                            </span>
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => handleExport('pdf')}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-orange-50"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                            <FileText className="h-5 w-5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-bold text-zinc-900">
+                              {t('preview.export.pdfTitle')}
+                            </span>
+                            <span className="block truncate text-xs text-zinc-500">
+                              {t('preview.export.pdfDesc')}
+                            </span>
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Mobile Compact Bookmark Save Icon Button (sits cleanly beside Download!) */}
+                  {qrMode === 'static' && (
+                    <button
+                      type="button"
+                      disabled={isSaving}
+                      onClick={handleSaveToAccount}
+                      title={t('saveToAccount')}
+                      aria-label={t('saveToAccount')}
+                      className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border transition lg:hidden ${
+                        savedFeedback
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                          : 'border-orange-100 bg-orange-50/50 text-orange-600 hover:bg-orange-100'
+                      }`}
+                    >
+                      {savedFeedback ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        <Bookmark className="h-4 w-4" />
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {qrMode === 'static' ? (
+                  <div className="hidden space-y-2.5 border-t border-orange-100/80 pt-3 lg:block">
+                    {user && (
+                      <input
+                        type="text"
+                        maxLength={60}
+                        value={saveLabel}
+                        onChange={(e) => setSaveLabel(e.target.value)}
+                        placeholder={t('saveLabelPlaceholder')}
+                        className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      disabled={isSaving}
+                      onClick={handleSaveToAccount}
+                      className={`flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
+                        savedFeedback
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                          : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-orange-200 hover:bg-orange-50/50 hover:text-orange-700'
+                      }`}
+                    >
+                      {savedFeedback ? (
+                        <>
+                          <Check className="h-4 w-4" />
+                          <span>{t('savedSuccess')}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Bookmark className="h-4 w-4" />
+                          <span>{t('saveToAccount')}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ) : activeDynamicQr ? (
+                  <div className="border-t border-orange-100/80 pt-2.5">
+                    <Link
+                      href={`/dashboard/dynamic/${activeDynamicQr.id}`}
+                      className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2 text-xs font-semibold text-orange-800 transition hover:bg-orange-100 lg:min-h-[46px] lg:text-sm"
+                    >
+                      <BarChart3 className="h-4 w-4" />
+                      <span>{t('dynamicMode.openDetailDashboard')}</span>
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </aside>
+
+          {/* Desktop Canva-style Right Vertical Icon Rail + Slide-out Panel */}
+          <CustomizationDock
+            variant="desktop"
+            activeTab={activeCustomizeTab}
+            onSelectTab={setActiveCustomizeTab}
             style={styleConfig}
-            onChange={(next) => {
-              setStyleConfig(next);
-            }}
-            onReset={() => {
-              setStyleConfig(INITIAL_STYLE_CONFIG);
-              setActiveTemplateId(null);
-            }}
+            onChange={setStyleConfig}
+            onReset={handleResetStyle}
             activeTemplateId={activeTemplateId}
-            onApplyTemplate={(nextStyle, templateId, suggestedType) => {
-              setStyleConfig(nextStyle);
-              setActiveTemplateId(templateId);
-              if (qrMode === 'static') {
-                if (suggestedType === 'promptpay' && !isThaiIp) return;
-                setActiveType(suggestedType);
-              }
-            }}
+            onApplyTemplate={handleApplyTemplate}
           />
-        </section>
+        </div>
       </div>
 
-      {/* Monetization Zone A: Responsive Banner Below Main Studio */}
-      <div className="mt-10">
+      {/* Mobile Compact Bottom AdSense Slot (visible right at the bottom of screen 1!) */}
+      <div className="mt-2.5 lg:hidden">
+        <AdSlot zone="zone-d-play" />
+      </div>
+
+      {/* Monetization Zone A: Responsive Banner Below Main Studio (Desktop) */}
+      <div className="mt-10 hidden lg:block">
         <AdSlot zone="zone-a-banner" />
       </div>
 
       {/* Helpful How-To Guide & FAQ (boosts Google SEO & AdSense content quality) */}
       <SeoGuideAndFaq />
 
-      {/* Dynamic QR Premium Upgrade Modal (opens when Free/Guest user clicks Dynamic) */}
+      {/* Dynamic QR Premium Upgrade Modal */}
       <DynamicUpgradeModal
         isOpen={dynamicModalOpen}
         onClose={() => setDynamicModalOpen(false)}
@@ -724,123 +873,6 @@ export function QrStudio() {
         exportResult={exportResult}
         onClose={() => setDownloadModalOpen(false)}
       />
-
-      {/* Mobile Floating Bottom Bar: Instant Preview + Quick Download without scrolling */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 px-3.5 py-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setMobilePreviewOpen(true)}
-            className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-800 active:scale-[0.99]"
-          >
-            <Eye className="h-4 w-4 text-emerald-600" />
-            <span>{t('preview.mobilePreview')}</span>
-          </button>
-          <button
-            type="button"
-            disabled={isExporting || (qrMode === 'dynamic' && !activeDynamicQr)}
-            onClick={() => handleExport('png')}
-            className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-3 py-2 text-xs font-bold text-white shadow-sm disabled:opacity-50 active:scale-[0.99]"
-          >
-            <Download className="h-4 w-4" />
-            <span>
-              {isExporting
-                ? t('preview.export.exporting')
-                : t('preview.mobileDownload')}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Live Preview Bottom Sheet */}
-      {mobilePreviewOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/55 p-2 backdrop-blur-sm sm:items-center sm:p-4 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setMobilePreviewOpen(false)}
-        >
-          <div
-            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-5 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                {t('preview.liveLabel')}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobilePreviewOpen(false)}
-                aria-label="Close"
-                className="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="flex justify-center rounded-2xl bg-zinc-50 px-3 py-5">
-              <QrPreviewCanvas
-                payload={effectivePayload}
-                style={styleConfig}
-                emptyHint={
-                  qrMode === 'dynamic'
-                    ? t('dynamicMode.emptyPreviewHint')
-                    : t('preview.emptyHint')
-                }
-              />
-            </div>
-
-            <div className="mt-4">
-              <ScannabilityMeter
-                report={
-                  styleConfig.imageQrDataUrl && imageContrastReport
-                    ? imageContrastReport
-                    : contrastReport
-                }
-              />
-            </div>
-
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                disabled={isExporting || (qrMode === 'dynamic' && !activeDynamicQr)}
-                onClick={() => {
-                  setMobilePreviewOpen(false);
-                  handleExport('png');
-                }}
-                className="inline-flex items-center justify-center gap-1 rounded-xl bg-zinc-900 px-3 py-2.5 text-xs font-bold text-white disabled:opacity-50"
-              >
-                <Download className="h-3.5 w-3.5" />
-                PNG
-              </button>
-              <button
-                type="button"
-                disabled={isExporting || (qrMode === 'dynamic' && !activeDynamicQr)}
-                onClick={() => {
-                  setMobilePreviewOpen(false);
-                  handleExport('svg');
-                }}
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-800 disabled:opacity-50"
-              >
-                <FileCode2 className="h-3.5 w-3.5" />
-                SVG
-              </button>
-              <button
-                type="button"
-                disabled={isExporting || (qrMode === 'dynamic' && !activeDynamicQr)}
-                onClick={() => {
-                  setMobilePreviewOpen(false);
-                  handleExport('pdf');
-                }}
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-800 disabled:opacity-50"
-              >
-                <FileText className="h-3.5 w-3.5" />
-                PDF
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 export const SITE_CONFIG = {
-  name: 'ScanMe-QR',
+  name: 'QReating',
   url: (
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://scanme-qr.vercel.app'
   ).replace(/\/+$/, ''),
@@ -12,6 +12,7 @@ export const SITE_CONFIG = {
     slots: {
       banner: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BANNER?.trim() || '',
       scanner: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SCANNER?.trim() || '',
+      play: process.env.NEXT_PUBLIC_ADSENSE_SLOT_PLAY?.trim() || '',
     },
   },
 } as const;

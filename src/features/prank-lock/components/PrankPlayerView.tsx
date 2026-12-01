@@ -9,13 +9,15 @@ import {
   ExternalLink,
   Flame,
   Lock,
+  QrCode,
   Sparkles,
   Trophy,
   Unlock,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { Link } from '@/i18n/routing';
+import { AdSlot } from '@/components/monetization/AdSlot';
+import { Link, usePathname, useRouter, type AppLocale } from '@/i18n/routing';
 import { trackEvent } from '@/lib/analytics/trackEvent';
 import { decodePrankPayload } from '../codec';
 import { BlindTimerGame } from '../games/BlindTimerGame';
@@ -67,11 +69,20 @@ function pickGameQueue(payload: PrankPayload): ConcretePrankGameId[] {
 
 export function PrankPlayerView() {
   const t = useTranslations('prank');
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
+  const pathname = usePathname();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const encoded = searchParams.get('d') ?? '';
   const startTrackedRef = useRef<string | null>(null);
   const stageTrackedRef = useRef<string | null>(null);
+
+  const handleLocaleSwitch = (nextLocale: AppLocale) => {
+    if (nextLocale === locale) return;
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    router.replace(`${pathname}${search}${hash}`, { locale: nextLocale });
+  };
 
   const payload = useMemo(() => decodePrankPayload(encoded), [encoded]);
 
@@ -198,24 +209,29 @@ export function PrankPlayerView() {
 
   if (!payload) {
     return (
-      <section className="mx-auto max-w-md px-4 py-16 text-center">
-        <div className="rounded-3xl border border-zinc-200 bg-white p-8 shadow-studio">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-900">
-            <Lock className="h-6 w-6" />
+      <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden bg-[#fffcfa]">
+        <div className="flex flex-1 items-center justify-center px-4">
+          <div className="w-full max-w-md rounded-3xl border border-orange-100 bg-white p-8 text-center shadow-studio">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-orange-500">
+              <Lock className="h-7 w-7" />
+            </div>
+            <h1 className="mt-4 text-2xl font-extrabold text-zinc-900">
+              {t('invalidTitle')}
+            </h1>
+            <p className="mt-2 text-base text-zinc-500">{t('invalidDesc')}</p>
+            <Link
+              href="/?tab=prank"
+              className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-6 py-3.5 text-base font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600"
+            >
+              <Sparkles className="h-5 w-5" />
+              {t('createOwnCta')}
+            </Link>
           </div>
-          <h1 className="mt-4 text-xl font-extrabold text-zinc-900">
-            {t('invalidTitle')}
-          </h1>
-          <p className="mt-2 text-sm text-zinc-500">{t('invalidDesc')}</p>
-          <Link
-            href="/?tab=prank"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-zinc-800"
-          >
-            <Sparkles className="h-4 w-4" />
-            {t('createOwnCta')}
-          </Link>
         </div>
-      </section>
+        <div className="shrink-0 border-t border-orange-100/80 bg-white/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <AdSlot zone="zone-d-play" />
+        </div>
+      </div>
     );
   }
 
@@ -333,39 +349,59 @@ export function PrankPlayerView() {
   };
 
   return (
-    <section className="mx-auto max-w-md px-4 py-10 sm:py-14">
-      <div className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-studio sm:p-7">
-        {/* Top Bar: Badge + Stage + Mute Toggle */}
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-bold text-zinc-700">
-            {unlocked ? (
-              <Unlock className="h-3.5 w-3.5 text-emerald-600" />
-            ) : (
-              <Lock className="h-3.5 w-3.5 text-zinc-900" />
-            )}
-            <span>
-              {unlocked
-                ? t('unlockedBadge')
-                : queue.length > 1
-                  ? t('stageBadge', {
-                      current: stageIndex + 1,
-                      total: queue.length,
-                    })
-                  : t('lockedBadge')}
-            </span>
-          </span>
-
+    <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden bg-[#fffcfa]">
+      {/* Minimal Single-Row Top Bar (leaves maximum vertical space for the minigame) */}
+      <header className="shrink-0 border-b border-orange-100/80 bg-white/90 px-3.5 py-2.5 backdrop-blur-md sm:px-6">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
           <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm shadow-orange-500/20"
+              aria-label="QReating"
+            >
+              <QrCode className="h-4 w-4" />
+            </Link>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
+              {unlocked ? (
+                <Unlock className="h-3.5 w-3.5 text-emerald-600" />
+              ) : (
+                <Lock className="h-3.5 w-3.5 text-orange-500" />
+              )}
+              <span>
+                {unlocked
+                  ? t('unlockedBadge')
+                  : queue.length > 1
+                    ? t('stageBadge', {
+                        current: stageIndex + 1,
+                        total: queue.length,
+                      })
+                    : t('lockedBadge')}
+              </span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
             {!unlocked && (
-              <span className="font-mono text-xs font-semibold text-zinc-400 tabular-nums">
+              <span className="rounded-lg bg-zinc-100 px-2 py-1 font-mono text-xs font-bold text-zinc-600 tabular-nums">
                 {elapsedSec.toFixed(1)}s
               </span>
             )}
+
+            <button
+              type="button"
+              onClick={() =>
+                handleLocaleSwitch(locale === 'th' ? 'en' : 'th')
+              }
+              className="rounded-xl border border-orange-100 bg-orange-50/50 px-2.5 py-1.5 text-xs font-bold text-orange-700 transition hover:bg-orange-100"
+            >
+              {locale === 'th' ? 'EN' : 'ไทย'}
+            </button>
+
             <button
               type="button"
               onClick={toggleMute}
               aria-label={muted ? t('unmute') : t('mute')}
-              className="rounded-xl border border-zinc-200 p-2 text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900"
+              className="rounded-xl border border-zinc-200 bg-white p-1.5 text-zinc-600 transition hover:border-orange-200 hover:text-orange-600"
             >
               {muted ? (
                 <VolumeX className="h-4 w-4" />
@@ -375,151 +411,158 @@ export function PrankPlayerView() {
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Custom Creator Title / Hint */}
-        {payload.title && (
-          <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-center">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-              {t('creatorHintLabel')}
-            </p>
-            <p className="mt-0.5 text-sm font-extrabold text-zinc-900">
-              “{payload.title}”
-            </p>
-          </div>
-        )}
-
-        {!unlocked ? (
-          /* ACTIVE MINIGAME ARENA */
-          <div className="mt-5">
-            <h1 className="text-center text-lg font-extrabold tracking-tight text-zinc-900">
-              {currentStageName}
-            </h1>
-
-            {/* Escalating Fail Taunt Banner */}
-            {failCount > 0 && (
-              <div className="mt-3 rounded-xl border border-zinc-900/15 bg-zinc-100 px-3.5 py-2 text-center">
-                <p className="text-xs font-bold text-zinc-900">
-                  {tauntText}{' '}
-                  <span className="font-mono text-zinc-500">
-                    ({t('failsInline', { count: failCount })})
-                  </span>
-                </p>
-                {failReason && (
-                  <p className="mt-0.5 text-[11px] font-medium text-zinc-600">
-                    {failReason}
-                  </p>
-                )}
-              </div>
-            )}
-
-            <div className="mt-5">{renderMinigame(currentGameId)}</div>
-          </div>
-        ) : (
-          /* VICTORY & SHAREABLE STAT CARD */
-          <div className="mt-5 space-y-5">
-            <div className="text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-sm">
-                <Trophy className="h-7 w-7" />
-              </div>
-              <h1 className="mt-3 text-xl font-extrabold tracking-tight text-zinc-900">
-                {t('victoryTitle')}
-              </h1>
-              <p className="mt-1 text-xs text-zinc-500">
-                {t('victorySubtitle')}
+      {/* Center Single-Screen Game Stage (zero scrolling on mobile!) */}
+      <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2.5 sm:px-6 sm:py-4">
+        <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-3xl border border-orange-100 bg-white p-5 shadow-studio no-scrollbar sm:p-7">
+          {/* Custom Creator Title / Hint (compact) */}
+          {payload.title && (
+            <div className="mb-3 rounded-2xl border border-orange-100 bg-orange-50/50 px-3.5 py-2 text-center">
+              <p className="truncate text-sm font-extrabold text-zinc-900">
+                “{payload.title}”
               </p>
             </div>
+          )}
 
-            {/* Shareable Screenshot-Ready Stat Card */}
-            <div className="rounded-2xl border-2 border-zinc-900 bg-zinc-50 p-4">
-              <div className="flex items-center justify-between border-b border-zinc-200 pb-2.5">
-                <span className="text-xs font-extrabold text-zinc-900">
-                  {gameTitle}
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                  ScanMe-QR
-                </span>
-              </div>
+          {!unlocked ? (
+            /* ACTIVE MINIGAME ARENA */
+            <div>
+              <h1 className="text-center text-xl font-extrabold tracking-tight text-zinc-900 sm:text-2xl">
+                {currentStageName}
+              </h1>
 
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-white p-3 text-center shadow-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                    {t('statTime')}
+              {/* Compact Escalating Fail Taunt Banner */}
+              {failCount > 0 && (
+                <div className="mt-2.5 rounded-2xl border border-orange-200/80 bg-orange-50 px-3.5 py-2 text-center">
+                  <p className="text-xs font-bold text-orange-900 sm:text-sm">
+                    {tauntText}{' '}
+                    <span className="font-mono text-orange-600">
+                      ({t('failsInline', { count: failCount })})
+                    </span>
                   </p>
-                  <p className="mt-1 font-mono text-2xl font-extrabold text-zinc-900">
-                    {elapsedSec.toFixed(1)}s
-                  </p>
+                  {failReason && (
+                    <p className="mt-0.5 text-xs font-medium text-zinc-600">
+                      {failReason}
+                    </p>
+                  )}
                 </div>
+              )}
 
-                <div className="rounded-xl bg-white p-3 text-center shadow-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                    {t('statFails')}
-                  </p>
-                  <p className="mt-1 font-mono text-2xl font-extrabold text-zinc-900">
-                    {failCount}
-                  </p>
-                </div>
-              </div>
+              <div className="mt-4">{renderMinigame(currentGameId)}</div>
             </div>
-
-            {/* Primary Unlocked Destination */}
-            {payload.type === 'url' ? (
-              <div className="space-y-2">
-                <a
-                  href={payload.target}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-zinc-800"
-                >
-                  <span>{t('openLinkButton')}</span>
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-                <p className="truncate text-center font-mono text-[11px] text-zinc-400">
-                  {payload.target}
+          ) : (
+            /* VICTORY & SHAREABLE STAT CARD */
+            <div className="space-y-4">
+              <div className="text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-sm shadow-orange-500/25">
+                  <Trophy className="h-7 w-7" />
+                </div>
+                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-zinc-900">
+                  {t('victoryTitle')}
+                </h1>
+                <p className="mt-1 text-sm text-zinc-500">
+                  {t('victorySubtitle')}
                 </p>
               </div>
-            ) : (
-              <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                    {t('secretMessageLabel')}
+
+              {/* Shareable Screenshot-Ready Stat Card */}
+              <div className="rounded-2xl border-2 border-orange-500 bg-orange-50/40 p-4">
+                <div className="flex items-center justify-between border-b border-orange-200/70 pb-2">
+                  <span className="text-sm font-extrabold text-zinc-900">
+                    {gameTitle}
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleCopySecret}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900"
-                  >
-                    {copiedSecret ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        <span className="text-emerald-700">{t('copied')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>{t('copy')}</span>
-                      </>
-                    )}
-                  </button>
+                  <span className="text-xs font-bold tracking-wide text-orange-600">
+                    QReating
+                  </span>
                 </div>
-                <p className="mt-2 whitespace-pre-wrap break-words text-base font-bold text-zinc-900">
-                  {payload.target}
-                </p>
-              </div>
-            )}
 
-            {/* Viral UGC Loop CTA */}
-            <div className="border-t border-zinc-100 pt-4">
-              <Link
-                href="/?tab=prank"
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-zinc-900 bg-white px-4 py-3 text-center text-xs font-extrabold text-zinc-900 transition hover:bg-zinc-900 hover:text-white"
-              >
-                <Flame className="h-4 w-4 shrink-0" />
-                <span>{t('viralCta')}</span>
-              </Link>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="rounded-xl bg-white p-3 text-center shadow-sm">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                      {t('statTime')}
+                    </p>
+                    <p className="mt-0.5 font-mono text-2xl font-extrabold text-zinc-900">
+                      {elapsedSec.toFixed(1)}s
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-white p-3 text-center shadow-sm">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                      {t('statFails')}
+                    </p>
+                    <p className="mt-0.5 font-mono text-2xl font-extrabold text-zinc-900">
+                      {failCount}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Primary Unlocked Destination */}
+              {payload.type === 'url' ? (
+                <div className="space-y-1.5">
+                  <a
+                    href={payload.target}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 px-5 py-3.5 text-base font-extrabold text-white shadow-sm shadow-orange-500/25 transition hover:bg-orange-600"
+                  >
+                    <span>{t('openLinkButton')}</span>
+                    <ExternalLink className="h-5 w-5" />
+                  </a>
+                  <p className="truncate text-center font-mono text-xs text-zinc-400">
+                    {payload.target}
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-orange-100 bg-white p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                      {t('secretMessageLabel')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopySecret}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"
+                    >
+                      {copiedSecret ? (
+                        <>
+                          <Check className="h-4 w-4 text-emerald-600" />
+                          <span className="text-emerald-700">{t('copied')}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-4 w-4" />
+                          <span>{t('copy')}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-lg font-bold text-zinc-900">
+                    {payload.target}
+                  </p>
+                </div>
+              )}
+
+              {/* Viral UGC Loop CTA */}
+              <div className="border-t border-orange-100 pt-3">
+                <Link
+                  href="/?tab=prank"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-orange-500 bg-white px-4 py-3 text-center text-sm font-extrabold text-orange-600 transition hover:bg-orange-500 hover:text-white"
+                >
+                  <Flame className="h-4 w-4 shrink-0" />
+                  <span>{t('viralCta')}</span>
+                </Link>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
-    </section>
+          )}
+        </div>
+      </main>
+
+      {/* Bottom Reserved Google AdSense Slot (compact 54px, cleanly separated from game controls) */}
+      <footer className="shrink-0 border-t border-orange-100/80 bg-white/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <AdSlot zone="zone-d-play" />
+      </footer>
+    </div>
   );
 }

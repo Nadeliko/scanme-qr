@@ -6,12 +6,15 @@ import {
   Activity,
   AlertTriangle,
   BarChart3,
+  Crown,
   Database,
   Download,
+  ExternalLink,
   Eye,
   Flame,
   Gamepad2,
   Globe,
+  Link2,
   Loader2,
   RefreshCw,
   ScanLine,
@@ -28,7 +31,7 @@ import type { QrContentType } from '@/features/qr-generator/types';
 import { Link } from '@/i18n/routing';
 import type { AdminOverviewPayload } from '../types';
 
-type AdminTab = 'overview' | 'prank' | 'members' | 'qrs';
+type AdminTab = 'overview' | 'dynamic' | 'prank' | 'members' | 'qrs';
 
 export function AdminDashboard() {
   const t = useTranslations('admin');
@@ -45,6 +48,7 @@ export function AdminDashboard() {
 
   const [memberQuery, setMemberQuery] = useState('');
   const [qrQuery, setQrQuery] = useState('');
+  const [dynamicQuery, setDynamicQuery] = useState('');
   const [qrTypeFilter, setQrTypeFilter] = useState<QrContentType | 'all'>('all');
 
   const fetchOverview = useCallback(async (isRefresh = false) => {
@@ -105,6 +109,19 @@ export function AdminDashboard() {
       );
     });
   }, [data, qrQuery, qrTypeFilter]);
+
+  const filteredDynamicQrs = useMemo(() => {
+    if (!data) return [];
+    const q = dynamicQuery.trim().toLowerCase();
+    if (!q) return data.dynamicQrs;
+    return data.dynamicQrs.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.slug.toLowerCase().includes(q) ||
+        item.targetUrl.toLowerCase().includes(q) ||
+        item.ownerEmail.toLowerCase().includes(q)
+    );
+  }, [data, dynamicQuery]);
 
   const handleDeleteQr = async (id: string) => {
     const res = await fetch(`/api/admin/saved-qrs/${encodeURIComponent(id)}`, {
@@ -274,6 +291,11 @@ export function AdminDashboard() {
         {(
           [
             { id: 'overview', label: t('tabs.overview'), count: null },
+            {
+              id: 'dynamic',
+              label: t('tabs.dynamic'),
+              count: data.dynamicQrs.length,
+            },
             {
               id: 'prank',
               label: t('tabs.prank'),
@@ -565,6 +587,153 @@ export function AdminDashboard() {
             </table>
           </div>
         </section>
+      )}
+
+      {/* TAB 2: Dynamic QR Codes */}
+      {activeTab === 'dynamic' && (
+        <div className="mt-6 space-y-6">
+          {data.system.supabaseConnected &&
+            data.system.dynamicStorage === 'local' && (
+              <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+                <Database className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <div>
+                  <p className="font-bold">{t('dynamic.tableNoticeTitle')}</p>
+                  <p className="mt-0.5 text-amber-800">
+                    {t('dynamic.tableNoticeDesc')}
+                  </p>
+                </div>
+              </div>
+            )}
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <KpiCard
+              icon={Crown}
+              label={t('dynamic.kpiTotal')}
+              value={data.summary.totalDynamicQrs.toLocaleString()}
+              sublabel={t('dynamic.kpiStorageSub', {
+                storage:
+                  data.system.dynamicStorage === 'supabase'
+                    ? 'Supabase DB'
+                    : 'Local JSON',
+              })}
+              accent="bg-orange-50 text-orange-600"
+            />
+            <KpiCard
+              icon={Link2}
+              label={t('dynamic.kpiActive')}
+              value={data.dynamicQrs
+                .filter((d) => d.isActive)
+                .length.toLocaleString()}
+              sublabel={t('dynamic.kpiPausedSub', {
+                count: data.dynamicQrs.filter((d) => !d.isActive).length,
+              })}
+              accent="bg-emerald-50 text-emerald-700"
+            />
+            <KpiCard
+              icon={ScanLine}
+              label={t('dynamic.kpiScans')}
+              value={data.summary.totalDynamicScans.toLocaleString()}
+              sublabel={t('dynamic.kpiScansSub')}
+              accent="bg-sky-50 text-sky-700"
+            />
+          </div>
+
+          <section className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-studio">
+            <div className="relative max-w-md">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                type="search"
+                value={dynamicQuery}
+                onChange={(e) => setDynamicQuery(e.target.value)}
+                placeholder={t('dynamic.searchPlaceholder')}
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-10 pr-3.5 text-xs text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-zinc-100 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    <th className="py-3 pr-4">{t('dynamic.colLabel')}</th>
+                    <th className="py-3 pr-4">{t('dynamic.colShortLink')}</th>
+                    <th className="py-3 pr-4">{t('dynamic.colOwner')}</th>
+                    <th className="py-3 pr-4">{t('dynamic.colScans')}</th>
+                    <th className="py-3 pr-4">{t('dynamic.colStatus')}</th>
+                    <th className="py-3 pr-4">{t('dynamic.colCreated')}</th>
+                    <th className="py-3 text-right">{t('dynamic.colAction')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {filteredDynamicQrs.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="py-10 text-center text-zinc-400"
+                      >
+                        {t('dynamic.empty')}
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredDynamicQrs.map((item) => (
+                      <tr key={item.id} className="hover:bg-zinc-50/70">
+                        <td className="max-w-xs py-3 pr-4">
+                          <p className="truncate font-bold text-zinc-900">
+                            {item.label}
+                          </p>
+                          <p className="truncate font-mono text-[11px] text-zinc-500">
+                            {item.targetUrl}
+                          </p>
+                        </td>
+                        <td className="py-3 pr-4">
+                          <a
+                            href={`/r/${item.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1 font-mono text-[11px] font-bold text-orange-700 hover:bg-orange-100"
+                          >
+                            <span>/r/{item.slug}</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </td>
+                        <td className="py-3 pr-4 text-zinc-600">
+                          {item.ownerEmail}
+                        </td>
+                        <td className="py-3 pr-4 font-mono font-bold text-zinc-900">
+                          {item.scanCount.toLocaleString()}
+                        </td>
+                        <td className="py-3 pr-4">
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                              item.isActive
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-zinc-100 text-zinc-500'
+                            }`}
+                          >
+                            {item.isActive
+                              ? t('dynamic.active')
+                              : t('dynamic.paused')}
+                          </span>
+                        </td>
+                        <td className="py-3 pr-4 text-zinc-500">
+                          {new Date(item.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="py-3 text-right">
+                          <Link
+                            href={`/dashboard/dynamic/${item.id}`}
+                            className="inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700 transition hover:bg-orange-100"
+                          >
+                            <BarChart3 className="h-3.5 w-3.5" />
+                            <span>{t('dynamic.viewStats')}</span>
+                          </Link>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       )}
 
       {/* TAB 3: All Saved QRs Table */}

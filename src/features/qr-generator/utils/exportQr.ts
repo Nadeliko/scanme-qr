@@ -547,7 +547,7 @@ export async function generateExportFile(
   payload: string,
   style: QrStyleConfig,
   format: ExportFormat,
-  baseFilename = 'scanme-qr-code'
+  baseFilename = 'qreating-qr-code'
 ): Promise<ExportResult> {
   if (format === 'svg') {
     const svgBlob = await buildVectorSvgBlob(payload, style);

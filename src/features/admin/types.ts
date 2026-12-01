@@ -21,6 +21,20 @@ export interface AdminQrRow {
   createdAt: string;
 }
 
+export interface AdminDynamicQrRow {
+  id: string;
+  userId: string;
+  ownerEmail: string;
+  slug: string;
+  label: string;
+  targetUrl: string;
+  isActive: boolean;
+  scanCount: number;
+  lastScannedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AdminTypeStat {
   type: QrContentType;
   count: number;
@@ -86,6 +100,8 @@ export interface AdminOverviewPayload {
   summary: {
     totalUsers: number;
     totalSavedQrs: number;
+    totalDynamicQrs: number;
+    totalDynamicScans: number;
     totalPageViews: number;
     totalDownloads: number;
     guestDownloads: number;
@@ -100,10 +116,12 @@ export interface AdminOverviewPayload {
   prankStats: AdminPrankStats;
   users: AdminUserRow[];
   recentQrs: AdminQrRow[];
+  dynamicQrs: AdminDynamicQrRow[];
   system: {
     supabaseConnected: boolean;
     serviceRoleConfigured: boolean;
     analyticsStorage: 'supabase' | 'local';
+    dynamicStorage: 'supabase' | 'local';
     adminCount: number;
     dynamicQrEnabled: boolean;
     qrChainEnabled: boolean;

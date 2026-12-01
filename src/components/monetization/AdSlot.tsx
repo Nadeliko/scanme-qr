@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { SITE_CONFIG } from '@/config/site';
 
 interface AdSlotProps {
-  zone: 'zone-a-banner' | 'zone-b-modal' | 'zone-c-scanner';
+  zone: 'zone-a-banner' | 'zone-b-modal' | 'zone-c-scanner' | 'zone-d-play';
   className?: string;
 }
 
@@ -30,7 +30,9 @@ export function AdSlot({ zone, className = '' }: AdSlotProps) {
       ? SITE_CONFIG.adsense.slots.banner
       : zone === 'zone-c-scanner'
         ? SITE_CONFIG.adsense.slots.scanner
-        : '';
+        : zone === 'zone-d-play'
+          ? SITE_CONFIG.adsense.slots.play
+          : '';
 
   const isLiveAd = Boolean(clientId && slotId);
 
@@ -45,6 +47,23 @@ export function AdSlot({ zone, className = '' }: AdSlotProps) {
   }, [isLiveAd]);
 
   if (isLiveAd) {
+    if (zone === 'zone-d-play') {
+      return (
+        <aside
+          aria-label={t('adLabel')}
+          data-ad-zone={zone}
+          className={`mx-auto flex h-[54px] w-full max-w-lg items-center justify-center overflow-hidden rounded-xl border border-orange-100 bg-white px-2 text-center ${className}`}
+        >
+          <ins
+            className="adsbygoogle"
+            style={{ display: 'inline-block', width: '320px', height: '50px' }}
+            data-ad-client={clientId}
+            data-ad-slot={slotId}
+          />
+        </aside>
+      );
+    }
+
     return (
       <aside
         aria-label={t('adLabel')}
@@ -62,6 +81,23 @@ export function AdSlot({ zone, className = '' }: AdSlotProps) {
           data-ad-format="auto"
           data-full-width-responsive="true"
         />
+      </aside>
+    );
+  }
+
+  if (zone === 'zone-d-play') {
+    return (
+      <aside
+        aria-label={t('adLabel')}
+        data-ad-zone={zone}
+        className={`mx-auto flex h-[54px] w-full max-w-lg items-center justify-center gap-2 rounded-xl border border-dashed border-orange-200/90 bg-orange-50/40 px-3 text-center ${className}`}
+      >
+        <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-700">
+          {t('adLabel')}
+        </span>
+        <span className="text-xs font-medium text-zinc-400">
+          Google AdSense · 320×50
+        </span>
       </aside>
     );
   }

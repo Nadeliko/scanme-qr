@@ -29,6 +29,7 @@ import {
   SwitchCamera,
   Trash2,
   Wifi,
+  X,
 } from 'lucide-react';
 import { AdSlot } from '@/components/monetization/AdSlot';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -78,6 +79,7 @@ export function QrScannerStudio() {
   );
 
   const [result, setResult] = useState<ParsedQrResult | null>(null);
+  const [resultModalOpen, setResultModalOpen] = useState(false);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -105,6 +107,7 @@ export function QrScannerStudio() {
     (rawText: string) => {
       const parsed = parseQrResult(rawText);
       setResult(parsed);
+      setResultModalOpen(true);
       setError(null);
       trackEvent({
         eventType: 'qr_scan',
@@ -276,6 +279,7 @@ export function QrScannerStudio() {
   };
 
   const handleScanAgain = () => {
+    setResultModalOpen(false);
     setResult(null);
     setError(null);
     if (tab === 'camera') {
@@ -286,6 +290,183 @@ export function QrScannerStudio() {
   };
 
   const ResultTypeIcon = result ? TYPE_ICONS[result.type] : ScanLine;
+
+  const renderResultContent = (activeResult: ParsedQrResult) => {
+    const ActiveIcon = TYPE_ICONS[activeResult.type];
+    return (
+      <div className="space-y-4">
+        {/* Detected Type Badge */}
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
+          <ActiveIcon className="h-3.5 w-3.5" />
+          <span>{t(`types.${activeResult.type}`)}</span>
+        </div>
+
+        {/* Structured Details by QR Type */}
+        {activeResult.type === 'wifi' && activeResult.wifi && (
+          <div className="space-y-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-zinc-500">{t('fields.ssid')}</span>
+              <span className="font-bold text-zinc-900">
+                {activeResult.wifi.ssid || '—'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-zinc-500">{t('fields.password')}</span>
+              <span className="font-mono font-bold text-zinc-900">
+                {activeResult.wifi.password || '—'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-zinc-500">{t('fields.security')}</span>
+              <span className="font-semibold text-zinc-700">
+                {activeResult.wifi.security}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {activeResult.type === 'promptpay' && activeResult.promptpay && (
+          <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 text-xs">
+            <p className="font-semibold text-sky-900">{t('fields.amount')}</p>
+            <p className="mt-1 text-lg font-extrabold text-sky-950">
+              {activeResult.promptpay.amount
+                ? `${Number(activeResult.promptpay.amount).toLocaleString()} THB`
+                : t('fields.amountOpen')}
+            </p>
+          </div>
+        )}
+
+        {activeResult.type === 'vcard' && activeResult.vcard && (
+          <div className="space-y-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-xs">
+            {activeResult.vcard.name && (
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-500">{t('fields.name')}</span>
+                <span className="font-bold text-zinc-900">
+                  {activeResult.vcard.name}
+                </span>
+              </div>
+            )}
+            {activeResult.vcard.org && (
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-500">{t('fields.org')}</span>
+                <span className="font-semibold text-zinc-800">
+                  {activeResult.vcard.org}
+                </span>
+              </div>
+            )}
+            {activeResult.vcard.phone && (
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-500">{t('fields.phone')}</span>
+                <span className="font-mono font-semibold text-zinc-900">
+                  {activeResult.vcard.phone}
+                </span>
+              </div>
+            )}
+            {activeResult.vcard.email && (
+              <div className="flex justify-between gap-2">
+                <span className="text-zinc-500">{t('fields.email')}</span>
+                <span className="font-semibold text-zinc-900">
+                  {activeResult.vcard.email}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Raw Payload Box */}
+        <div>
+          <span className="block text-[11px] font-semibold text-zinc-400">
+            {t('fields.rawPayload')}
+          </span>
+          <div className="mt-1 max-h-36 overflow-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3 font-mono text-xs break-all text-zinc-800">
+            {activeResult.raw}
+          </div>
+        </div>
+
+        {/* Smart Action Buttons */}
+        <div className="flex flex-wrap gap-2">
+          {(activeResult.type === 'url' || activeResult.type === 'whatsapp') &&
+            activeResult.url && (
+              <a
+                href={activeResult.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600"
+              >
+                <ExternalLink className="h-4 w-4" />
+                <span>
+                  {activeResult.type === 'whatsapp'
+                    ? t('openWhatsApp')
+                    : t('openLink')}
+                </span>
+              </a>
+            )}
+
+          {activeResult.type === 'wifi' && activeResult.wifi?.password && (
+            <button
+              type="button"
+              onClick={() =>
+                copyText(activeResult.wifi!.password, 'wifi-pass')
+              }
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600"
+            >
+              {copiedKey === 'wifi-pass' ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  <span>{t('copied')}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" />
+                  <span>{t('copyPassword')}</span>
+                </>
+              )}
+            </button>
+          )}
+
+          {activeResult.type === 'email' && activeResult.email && (
+            <a
+              href={activeResult.raw}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600"
+            >
+              <Mail className="h-4 w-4" />
+              <span>{t('sendEmail')}</span>
+            </a>
+          )}
+
+          {activeResult.type === 'vcard' && activeResult.vcard?.phone && (
+            <a
+              href={`tel:${activeResult.vcard.phone}`}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600"
+            >
+              <Phone className="h-4 w-4" />
+              <span>{t('callPhone')}</span>
+            </a>
+          )}
+
+          <button
+            type="button"
+            onClick={() => copyText(activeResult.raw, 'raw')}
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 transition hover:border-orange-200 hover:bg-orange-50/40"
+          >
+            {copiedKey === 'raw' ? (
+              <>
+                <Check className="h-4 w-4 text-emerald-600" />
+                <span className="text-emerald-700">{t('copied')}</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                <span>{t('copy')}</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  void ResultTypeIcon;
 
   return (
     <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:py-10">
@@ -510,187 +691,7 @@ export function QrScannerStudio() {
                 </p>
               </div>
             ) : (
-              <div className="mt-4 space-y-4">
-                {/* Detected Type Badge */}
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-                  <ResultTypeIcon className="h-3.5 w-3.5" />
-                  <span>{t(`types.${result.type}`)}</span>
-                </div>
-
-                {/* Structured Details by QR Type */}
-                {result.type === 'wifi' && result.wifi && (
-                  <div className="space-y-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-zinc-500">{t('fields.ssid')}</span>
-                      <span className="font-bold text-zinc-900">
-                        {result.wifi.ssid || '—'}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-zinc-500">
-                        {t('fields.password')}
-                      </span>
-                      <span className="font-mono font-bold text-zinc-900">
-                        {result.wifi.password || '—'}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-zinc-500">
-                        {t('fields.security')}
-                      </span>
-                      <span className="font-semibold text-zinc-700">
-                        {result.wifi.security}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {result.type === 'promptpay' && result.promptpay && (
-                  <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 text-xs">
-                    <p className="font-semibold text-sky-900">
-                      {t('fields.amount')}
-                    </p>
-                    <p className="mt-1 text-lg font-extrabold text-sky-950">
-                      {result.promptpay.amount
-                        ? `${Number(result.promptpay.amount).toLocaleString()} THB`
-                        : t('fields.amountOpen')}
-                    </p>
-                  </div>
-                )}
-
-                {result.type === 'vcard' && result.vcard && (
-                  <div className="space-y-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-xs">
-                    {result.vcard.name && (
-                      <div className="flex justify-between gap-2">
-                        <span className="text-zinc-500">
-                          {t('fields.name')}
-                        </span>
-                        <span className="font-bold text-zinc-900">
-                          {result.vcard.name}
-                        </span>
-                      </div>
-                    )}
-                    {result.vcard.org && (
-                      <div className="flex justify-between gap-2">
-                        <span className="text-zinc-500">{t('fields.org')}</span>
-                        <span className="font-semibold text-zinc-800">
-                          {result.vcard.org}
-                        </span>
-                      </div>
-                    )}
-                    {result.vcard.phone && (
-                      <div className="flex justify-between gap-2">
-                        <span className="text-zinc-500">
-                          {t('fields.phone')}
-                        </span>
-                        <span className="font-mono font-semibold text-zinc-900">
-                          {result.vcard.phone}
-                        </span>
-                      </div>
-                    )}
-                    {result.vcard.email && (
-                      <div className="flex justify-between gap-2">
-                        <span className="text-zinc-500">
-                          {t('fields.email')}
-                        </span>
-                        <span className="font-semibold text-zinc-900">
-                          {result.vcard.email}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Raw Payload Box */}
-                <div>
-                  <span className="block text-[11px] font-semibold text-zinc-400">
-                    {t('fields.rawPayload')}
-                  </span>
-                  <div className="mt-1 max-h-36 overflow-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3 font-mono text-xs break-all text-zinc-800">
-                    {result.raw}
-                  </div>
-                </div>
-
-                {/* Smart Action Buttons */}
-                <div className="flex flex-wrap gap-2">
-                  {(result.type === 'url' || result.type === 'whatsapp') &&
-                    result.url && (
-                      <a
-                        href={result.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        <span>
-                          {result.type === 'whatsapp'
-                            ? t('openWhatsApp')
-                            : t('openLink')}
-                        </span>
-                      </a>
-                    )}
-
-                  {result.type === 'wifi' && result.wifi?.password && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyText(result.wifi!.password, 'wifi-pass')
-                      }
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800"
-                    >
-                      {copiedKey === 'wifi-pass' ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          <span>{t('copied')}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          <span>{t('copyPassword')}</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-
-                  {result.type === 'email' && result.email && (
-                    <a
-                      href={result.raw}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800"
-                    >
-                      <Mail className="h-3.5 w-3.5" />
-                      <span>{t('sendEmail')}</span>
-                    </a>
-                  )}
-
-                  {result.type === 'vcard' && result.vcard?.phone && (
-                    <a
-                      href={`tel:${result.vcard.phone}`}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800"
-                    >
-                      <Phone className="h-3.5 w-3.5" />
-                      <span>{t('callPhone')}</span>
-                    </a>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => copyText(result.raw, 'raw')}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50"
-                  >
-                    {copiedKey === 'raw' ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        <span className="text-emerald-700">{t('copied')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>{t('copy')}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
+              <div className="mt-4">{renderResultContent(result)}</div>
             )}
           </div>
 
@@ -721,8 +722,11 @@ export function QrScannerStudio() {
                     <li key={entry.id}>
                       <button
                         type="button"
-                        onClick={() => setResult(entry.parsed)}
-                        className="flex w-full items-center gap-2.5 rounded-xl border border-zinc-100 bg-zinc-50 px-3 py-2 text-left transition hover:border-zinc-200 hover:bg-zinc-100/70"
+                        onClick={() => {
+                          setResult(entry.parsed);
+                          setResultModalOpen(true);
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-xl border border-zinc-100 bg-zinc-50 px-3 py-2 text-left transition hover:border-orange-200 hover:bg-orange-50/40"
                       >
                         <Icon className="h-4 w-4 shrink-0 text-zinc-500" />
                         <div className="min-w-0 flex-1">
@@ -743,6 +747,59 @@ export function QrScannerStudio() {
           )}
         </aside>
       </div>
+
+      {/* Scan Result Popup Modal (opens automatically on scan; result also stays below for later review) */}
+      {resultModalOpen && result && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-3 backdrop-blur-sm sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setResultModalOpen(false)}
+        >
+          <div
+            className="flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Popup Header */}
+            <div className="flex items-center justify-between border-b border-orange-100 bg-orange-50/40 px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <ScanLine className="h-4 w-4 text-orange-500" />
+                <h2 className="text-sm font-extrabold text-zinc-900">
+                  {t('resultTitle')}
+                </h2>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleScanAgain}
+                  className="inline-flex items-center gap-1 rounded-xl border border-orange-200 bg-white px-2.5 py-1.5 text-xs font-bold text-orange-700 transition hover:bg-orange-50"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>{t('scanAgain')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResultModalOpen(false)}
+                  aria-label="Close"
+                  className="rounded-xl p-1.5 text-zinc-400 transition hover:bg-orange-100/70 hover:text-orange-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Popup Body */}
+            <div className="flex-1 overflow-y-auto p-5">
+              {renderResultContent(result)}
+            </div>
+
+            {/* Compact Ad Space inside Popup */}
+            <div className="shrink-0 border-t border-orange-100/80 bg-orange-50/25 px-4 py-2.5">
+              <AdSlot zone="zone-d-play" />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

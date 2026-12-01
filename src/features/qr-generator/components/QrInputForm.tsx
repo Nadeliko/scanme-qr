@@ -15,7 +15,7 @@ interface QrInputFormProps {
 }
 
 const INPUT_CLASS =
-  'mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10';
+  'mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/15 lg:mt-2 lg:px-4 lg:py-3 lg:text-base';
 
 export function QrInputForm({
   activeType,
@@ -33,6 +33,7 @@ export function QrInputForm({
             className="block text-sm font-semibold text-zinc-800"
           >
             {t('url.label')}
+            <span className="ml-0.5 text-orange-600" aria-hidden="true">*</span>
           </label>
           <input
             id="qr-url"
@@ -42,7 +43,9 @@ export function QrInputForm({
             placeholder={t('url.placeholder')}
             className={INPUT_CLASS}
           />
-          <p className="mt-1.5 text-xs text-zinc-500">{t('url.hint')}</p>
+          <p className="mt-1.5 hidden text-xs text-zinc-500 lg:block">
+            {t('url.hint')}
+          </p>
         </div>
       );
 
@@ -56,6 +59,7 @@ export function QrInputForm({
                 className="block text-sm font-semibold text-zinc-800"
               >
                 {t('wifi.ssid')}
+                <span className="ml-0.5 text-orange-600" aria-hidden="true">*</span>
               </label>
               <input
                 id="wifi-ssid"
@@ -145,6 +149,7 @@ export function QrInputForm({
                 className="block text-sm font-semibold text-zinc-800"
               >
                 {t('vcard.firstName')}
+                <span className="ml-0.5 text-orange-600" aria-hidden="true">*</span>
               </label>
               <input
                 id="vcard-first"
@@ -306,6 +311,7 @@ export function QrInputForm({
               className="block text-sm font-semibold text-zinc-800"
             >
               {t('text.label')}
+              <span className="ml-0.5 text-orange-600" aria-hidden="true">*</span>
             </label>
             <span className="text-xs text-zinc-400">
               {t('text.charCount', { count: formState.text.text.length })}
@@ -332,6 +338,7 @@ export function QrInputForm({
                 className="block text-sm font-semibold text-zinc-800"
               >
                 {t('email.to')}
+                <span className="ml-0.5 text-orange-600" aria-hidden="true">*</span>
               </label>
               <input
                 id="email-to"
@@ -397,6 +404,7 @@ export function QrInputForm({
               className="block text-sm font-semibold text-zinc-800"
             >
               {t('whatsapp.phone')}
+              <span className="ml-0.5 text-orange-600" aria-hidden="true">*</span>
             </label>
             <input
               id="wa-phone"

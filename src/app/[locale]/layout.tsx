@@ -70,7 +70,7 @@ export async function generateMetadata({
             'สร้าง QR พร้อมเพย์',
             'สแกน QR Code ออนไลน์',
             'QR Code รูปภาพ',
-            'ScanMe-QR',
+            'QReating',
           ]
         : [
             'free QR code generator',
@@ -78,7 +78,7 @@ export async function generateMetadata({
             'QR code scanner online',
             'image QR code generator',
             'logo QR code',
-            'ScanMe-QR',
+            'QReating',
           ],
     alternates: {
       canonical: canonicalUrl,

@@ -10,7 +10,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-center sm:px-6 md:flex-row md:text-left">
         <div className="space-y-1">
           <div className="flex items-center justify-center gap-2 text-xs font-semibold text-zinc-800 md:justify-start">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <ShieldCheck className="h-4 w-4 text-orange-500" />
             <span>{t('tagline')}</span>
           </div>
           <p className="text-xs text-zinc-500">{t('privacy')}</p>

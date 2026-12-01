@@ -1,10 +1,10 @@
 {
   "metadata": {
-    "title": "ScanMe-QR — QR Code Generator Free Forever",
+    "title": "QReating — QR Code Generator Free Forever",
     "description": "Create 100% free static QR codes that never expire, with custom logos, frames, and instant high-res downloads."
   },
   "nav": {
-    "brand": "ScanMe-QR",
+    "brand": "QReating",
     "trustBadge": "100% Free Static QR • Never Expires",
     "generator": "Generator",
     "scanner": "Scan QR",
@@ -18,7 +18,7 @@
     "logout": "Sign Out"
   },
   "studio": {
-    "headline": "ScanMe-QR",
+    "headline": "QReating",
     "subheadline": "QR code free forever",
     "saveToAccount": "Save to Account",
     "saveLabelPlaceholder": "Optional name (e.g. Cafe Wi-Fi Counter)",
@@ -250,6 +250,16 @@
         "frameColor": "Frame / Border",
         "textColor": "Badge / Bar Text",
         "accentColor": "Card Background"
+      },
+      "rail": {
+        "templates": "Templates",
+        "colors": "Colors",
+        "shapes": "Shapes",
+        "logo": "Logo",
+        "frame": "Frames",
+        "imageQr": "Art QR",
+        "reset": "Reset",
+        "close": "Close panel"
       }
     },
     "preview": {
@@ -289,8 +299,17 @@
         "downloadPng": "Download PNG (Free)",
         "downloadSvg": "SVG (Vector)",
         "downloadPdf": "PDF (Print)",
-        "exporting": "Generating..."
-      }
+        "exporting": "Generating...",
+        "downloadButton": "Download QR",
+        "chooseFormat": "Choose export format",
+        "pngTitle": "PNG",
+        "pngDesc": "High-res image for web & social",
+        "svgTitle": "SVG",
+        "svgDesc": "Scalable vector for design tools",
+        "pdfTitle": "PDF",
+        "pdfDesc": "Print-ready document for signage"
+      },
+      "emptyHintMobile": "Enter content above to generate your QR code"
     },
     "dynamicMode": {
       "badge": "Premium Dynamic QR",
@@ -310,7 +329,8 @@
       "copy": "Copy",
       "copied": "Copied",
       "openDetailDashboard": "Open Analytics Dashboard",
-      "emptyPreviewHint": "Fill in the destination URL on the left and click Generate Dynamic QR"
+      "emptyPreviewHint": "Fill in the destination URL on the left and click Generate Dynamic QR",
+      "emptyPreviewHintMobile": "Enter a URL above to generate your Dynamic QR"
     }
   },
   "auth": {
@@ -341,7 +361,7 @@
   },
   "dashboard": {
     "title": "My Saved QR Codes",
-    "subtitle": "Manage the QR codes you have saved to your ScanMe-QR account.",
+    "subtitle": "Manage the QR codes you have saved to your QReating account.",
     "memberSince": "Member since {date}",
     "createNew": "Create New QR",
     "tabStatic": "Static QR",
@@ -449,7 +469,7 @@
       "downloadAgain": "Download Again",
       "close": "Done",
       "adSlotTitle": "Sponsored Partner Slot (Zone B)",
-      "adSlotDesc": "Supports keeping ScanMe-QR 100% free forever.",
+      "adSlotDesc": "Supports keeping QReating 100% free forever.",
       "affiliate": {
         "badge": "Recommended Gear",
         "cta": "View Deal",
@@ -561,7 +581,7 @@
   },
   "admin": {
     "badge": "Admin Console",
-    "title": "ScanMe-QR System Overview",
+    "title": "QReating System Overview",
     "subtitle": "Monitor traffic, free user downloads, QR scans, members, and platform health.",
     "refresh": "Refresh",
     "analyticsTableNoticeTitle": "Using local analytics fallback",
@@ -608,7 +628,8 @@
       "overview": "Overview",
       "prank": "Prank Games",
       "members": "Members",
-      "qrs": "All Saved QRs"
+      "qrs": "All Saved QRs",
+      "dynamic": "Dynamic QRs"
     },
     "prank": {
       "kpiPlays": "Prank Plays (Started)",
@@ -659,6 +680,28 @@
       "colAction": "Action",
       "delete": "Delete",
       "empty": "No saved QR records found."
+    },
+    "dynamic": {
+      "tableNoticeTitle": "Supabase dynamic_qrs table not detected (falling back to local store)",
+      "tableNoticeDesc": "Run sections 3 & 4 of supabase/schema.sql in your Supabase SQL Editor to persist Dynamic QRs in Postgres.",
+      "kpiTotal": "Total Dynamic QRs",
+      "kpiStorageSub": "Storage: {storage}",
+      "kpiActive": "Active Links",
+      "kpiPausedSub": "{count} paused",
+      "kpiScans": "Total Dynamic Scans",
+      "kpiScansSub": "Across all campaigns",
+      "searchPlaceholder": "Search label, /r/slug, destination URL, or owner email...",
+      "colLabel": "Name & Destination",
+      "colShortLink": "Short Link",
+      "colOwner": "Owner",
+      "colScans": "Scans",
+      "colStatus": "Status",
+      "colCreated": "Created",
+      "colAction": "Action",
+      "active": "Active",
+      "paused": "Paused",
+      "viewStats": "Analytics",
+      "empty": "No Dynamic QR codes created yet."
     }
   },
   "seoGuide": {
@@ -672,14 +715,14 @@
     "step3Desc": "Verify scannability with the live contrast meter, then export crisp 2048px PNG, vector SVG, or A4 PDF.",
     "faqTitle": "Frequently Asked Questions",
     "faqs": {
-      "q1": "Do static QR codes created on ScanMe-QR ever expire?",
+      "q1": "Do static QR codes created on QReating ever expire?",
       "a1": "No. Static QR codes encode your destination directly into the QR pattern itself with no middleman redirect, so they work permanently for free.",
-      "q2": "Can I use ScanMe-QR codes for commercial print or business signage?",
+      "q2": "Can I use QReating codes for commercial print or business signage?",
       "a2": "Yes. All QR codes you generate are 100% free for personal and commercial use — menus, packaging, Wi-Fi table tents, business cards, and posters.",
       "q3": "Which format should I download: PNG, SVG, or PDF?",
       "a3": "Use PNG (2048×2048) for social media, websites, and standard flyers. Use SVG (vector) for graphic design tools like Figma or Illustrator, and PDF for instant A4 printing.",
       "q4": "How does the Image / Logo QR Code feature work?",
-      "a4": "Upload any photo or logo in the Artistic section. ScanMe-QR applies adaptive halftone or color-mask dots while keeping the 3 corner finder eyes scannable.",
+      "a4": "Upload any photo or logo in the Artistic section. QReating applies adaptive halftone or color-mask dots while keeping the 3 corner finder eyes scannable.",
       "q5": "Are my Wi-Fi passwords or URLs stored on your servers?",
       "a5": "No. Static QR codes are generated locally on your device. We only store QR data if you explicitly sign in and click 'Save to Account'.",
       "q6": "What is the difference between Static QR and Dynamic QR?",
@@ -687,19 +730,19 @@
     }
   },
   "legal": {
-    "backHome": "Back to ScanMe-QR",
+    "backHome": "Back to QReating",
     "lastUpdated": "Last updated: November 2026",
     "about": {
-      "title": "About ScanMe-QR",
+      "title": "About QReating",
       "subtitle": "A fast, minimalist QR code generator and scanner built for everyone — free forever.",
-      "p1": "ScanMe-QR was created to give individuals, small businesses, cafes, and creators a clean, reliable way to create permanent static QR codes without hidden expiration timers or forced subscriptions.",
+      "p1": "QReating was created to give individuals, small businesses, cafes, and creators a clean, reliable way to create permanent static QR codes without hidden expiration timers or forced subscriptions.",
       "p2": "Our studio supports URL, Wi-Fi, vCard, Text, Email, WhatsApp, and Thailand PromptPay QR codes, along with artistic image-backed QR codes, custom logos, CTA frames, real-time contrast checking, and a built-in QR code scanner.",
       "contactTitle": "Contact & Support",
       "contactDesc": "Have feedback, partnership inquiries, or need help? Reach us anytime at:"
     },
     "privacy": {
       "title": "Privacy Policy",
-      "intro": "Your privacy matters to us. This Privacy Policy explains how ScanMe-QR handles data when you use our website.",
+      "intro": "Your privacy matters to us. This Privacy Policy explains how QReating handles data when you use our website.",
       "s1Title": "1. Local QR Generation & Scanning",
       "s1Body": "All static QR codes are generated and scanned directly inside your browser. We do not collect, log, or transmit the URLs, Wi-Fi passwords, contact details, or PromptPay numbers you enter unless you choose to save them to your member account.",
       "s2Title": "2. Member Accounts & Saved QR Codes",
@@ -713,19 +756,19 @@
     },
     "terms": {
       "title": "Terms of Service",
-      "intro": "By accessing and using ScanMe-QR, you agree to the following terms.",
+      "intro": "By accessing and using QReating, you agree to the following terms.",
       "s1Title": "1. Free Commercial & Personal Use",
-      "s1Body": "Static QR codes generated using ScanMe-QR may be used freely for both personal and commercial purposes, including digital distribution and printed materials.",
+      "s1Body": "Static QR codes generated using QReating may be used freely for both personal and commercial purposes, including digital distribution and printed materials.",
       "s2Title": "2. User Responsibility",
-      "s2Body": "You are solely responsible for the content encoded in your QR codes. You agree not to use ScanMe-QR to distribute malicious links, phishing pages, or unlawful content. Always test-scan your QR code on a mobile device before mass printing.",
+      "s2Body": "You are solely responsible for the content encoded in your QR codes. You agree not to use QReating to distribute malicious links, phishing pages, or unlawful content. Always test-scan your QR code on a mobile device before mass printing.",
       "s3Title": "3. Service Availability",
-      "s3Body": "ScanMe-QR is provided 'as is' without warranties of any kind. While we strive for 100% uptime and accurate encoding, we are not liable for print costs or indirect damages resulting from misconfigured QR inputs.",
+      "s3Body": "QReating is provided 'as is' without warranties of any kind. While we strive for 100% uptime and accurate encoding, we are not liable for print costs or indirect damages resulting from misconfigured QR inputs.",
       "s4Title": "4. Changes to Terms",
       "s4Body": "We may update these Terms of Service from time to time as new features launch. Continued use of the website constitutes acceptance of the updated terms."
     }
   },
   "footer": {
-    "tagline": "ScanMe-QR — QR code free forever.",
+    "tagline": "QReating — QR code free forever.",
     "privacy": "Direct static QR codes that never expire.",
     "links": {
       "generator": "Generator",
@@ -764,9 +807,9 @@
       "badge": "Prank Lock Mode",
       "typeUrl": "URL Link",
       "typeText": "Secret Text",
-      "urlLabel": "Target Link (Locked Behind Game)",
+      "urlLabel": "Target Link",
       "urlPlaceholder": "https://example.com/surprise",
-      "textLabel": "Secret Message (Revealed After Winning)",
+      "textLabel": "Secret Message",
       "textPlaceholder": "e.g. Pay me back 500 THB! Or a secret confession...",
       "selectGameLabel": "Choose Troll Minigame",
       "titleLabel": "Custom Hint / Taunt Title (Optional)",
@@ -776,7 +819,7 @@
       "demoTarget": "Congrats! You beat the demo mode! Now paste your real link or secret message.",
       "showMoreGames": "More Games (+{count})",
       "hideMoreGames": "Hide Extra Games",
-      "multiModeButton": "Random / Custom Multi-Game",
+      "multiModeButton": "Multi-Game",
       "multiModeDesc": "Pick game count & difficulty, or hand-pick your own combo",
       "modeRandom": "Randomize",
       "modePickOwn": "Pick Games",
@@ -786,7 +829,12 @@
       "randomSummary": "{count} random",
       "selectedCount": "{count} picked",
       "pickOwnHint": "Tap games in the order you want your friend to play:",
-      "pickAtLeastOne": "Pick at least 1 game to continue."
+      "pickAtLeastOne": "Pick at least 1 game to continue.",
+      "multiModeModalTitle": "Multi-Game Mode Setup",
+      "moreGamesModalTitle": "More Minigames",
+      "doneButton": "Done",
+      "urlSubHint": "Unlocked after beating the game",
+      "textSubHint": "Revealed after beating the game"
     },
     "difficulty": {
       "all": "All Levels",

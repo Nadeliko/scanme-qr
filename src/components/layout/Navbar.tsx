@@ -1,8 +1,10 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Bookmark,
+  ChevronDown,
   LogIn,
   LogOut,
   QrCode,
@@ -20,6 +22,74 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAdmin, loading, openAuthModal, logout } = useAuth();
+  const [avatarError, setAvatarError] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  const lastScrollYRef = useRef(0);
+  const idleTimerRef = useRef<number | null>(null);
+  const pinnedOpenRef = useRef(false);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [user?.avatarUrl]);
+
+  // Auto-collapse Navbar when scrolled down & stopped; expand while scrolling;
+  // plus a pull-down pill button to reveal Navbar anytime.
+  useEffect(() => {
+    const clearIdleTimer = () => {
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
+    };
+
+    const handleScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastScrollYRef.current;
+      lastScrollYRef.current = y;
+
+      if (y <= 40) {
+        clearIdleTimer();
+        pinnedOpenRef.current = false;
+        setNavCollapsed(false);
+        return;
+      }
+
+      // Scrolling down releases manual pin
+      if (delta > 6) {
+        pinnedOpenRef.current = false;
+      }
+
+      // Expand while actively scrolling so navigation is always accessible
+      if (Math.abs(delta) > 4 && !pinnedOpenRef.current) {
+        setNavCollapsed(false);
+      }
+
+      // Once user stops scrolling while scrolled down, smoothly collapse Navbar
+      clearIdleTimer();
+      if (!pinnedOpenRef.current) {
+        idleTimerRef.current = window.setTimeout(() => {
+          if (window.scrollY > 56 && !pinnedOpenRef.current) {
+            setNavCollapsed(true);
+          }
+        }, 900);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      clearIdleTimer();
+    };
+  }, []);
+
+  const handleRevealNavbar = () => {
+    pinnedOpenRef.current = true;
+    if (idleTimerRef.current !== null) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+    setNavCollapsed(false);
+  };
 
   const handleLocaleSwitch = (nextLocale: AppLocale) => {
     if (nextLocale === locale) return;
@@ -36,32 +106,39 @@ export function Navbar() {
   const isAdminPage = pathname === '/admin';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
+    <>
+      <header
+        className={`sticky top-0 z-40 border-b border-orange-100/90 bg-white/92 backdrop-blur-md transition-transform duration-300 ease-out ${
+          navCollapsed ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 sm:h-[70px] sm:gap-4 sm:px-6">
         {/* Left: Brand Logo */}
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="flex items-center gap-2 font-bold tracking-tight text-zinc-900"
+            className="flex items-center gap-2.5 font-bold tracking-tight text-zinc-900"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-900 text-white">
-              <QrCode className="h-4 w-4" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm shadow-orange-500/25">
+              <QrCode className="h-5 w-5" />
             </span>
-            <span className="text-base font-extrabold">{t('brand')}</span>
+            <span className="text-lg font-extrabold tracking-tight sm:text-xl">
+              <span className="text-orange-600">QR</span>eating
+            </span>
           </Link>
         </div>
 
         {/* Center: Navigation Items (Dynamic QR & Game hidden via feature flags) */}
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-50 p-1 md:flex"
+          className="hidden items-center gap-1 rounded-2xl border border-orange-100 bg-orange-50/50 p-1.5 md:flex"
         >
           <Link
             href="/"
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
               isGenerator
-                ? 'bg-white text-zinc-900 shadow-sm'
-                : 'text-zinc-600 hover:text-zinc-900'
+                ? 'bg-white text-orange-600 shadow-sm'
+                : 'text-zinc-600 hover:text-orange-600'
             }`}
           >
             {t('generator')}
@@ -69,26 +146,26 @@ export function Navbar() {
 
           <Link
             href="/scan"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
               isScanner
-                ? 'bg-white text-zinc-900 shadow-sm'
-                : 'text-zinc-600 hover:text-zinc-900'
+                ? 'bg-white text-orange-600 shadow-sm'
+                : 'text-zinc-600 hover:text-orange-600'
             }`}
           >
-            <ScanLine className="h-3.5 w-3.5" />
+            <ScanLine className="h-4 w-4" />
             {t('scanner')}
           </Link>
 
           {user && (
             <Link
               href="/dashboard"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
                 isDashboard
-                  ? 'bg-white text-zinc-900 shadow-sm'
-                  : 'text-zinc-600 hover:text-zinc-900'
+                  ? 'bg-white text-orange-600 shadow-sm'
+                  : 'text-zinc-600 hover:text-orange-600'
               }`}
             >
-              <Bookmark className="h-3.5 w-3.5" />
+              <Bookmark className="h-4 w-4" />
               {t('dashboard')}
             </Link>
           )}
@@ -96,13 +173,13 @@ export function Navbar() {
           {isAdmin && (
             <Link
               href="/admin"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
                 isAdminPage
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-emerald-700 hover:bg-emerald-50'
+                  ? 'bg-orange-500 text-white shadow-sm'
+                  : 'text-orange-700 hover:bg-orange-100/70'
               }`}
             >
-              <ShieldCheck className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-4 w-4" />
               {t('admin')}
             </Link>
           )}
@@ -173,21 +250,23 @@ export function Navbar() {
               <div className="flex items-center gap-2">
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100"
+                  className="inline-flex items-center gap-2 rounded-xl border border-orange-100 bg-orange-50/40 px-3 py-1.5 text-sm font-semibold text-zinc-800 transition hover:bg-orange-50"
                 >
-                  {user.avatarUrl ? (
+                  {user.avatarUrl && !avatarError ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={user.avatarUrl}
                       alt={user.name}
-                      className="h-5 w-5 rounded-full object-cover"
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarError(true)}
+                      className="h-7 w-7 rounded-full object-cover ring-1 ring-orange-200"
                     />
                   ) : (
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white uppercase">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white uppercase">
                       {user.name.slice(0, 1)}
                     </span>
                   )}
-                  <span className="hidden max-w-[100px] truncate sm:inline">
+                  <span className="hidden max-w-[120px] truncate sm:inline">
                     {user.name}
                   </span>
                 </Link>
@@ -195,28 +274,28 @@ export function Navbar() {
                   type="button"
                   onClick={() => logout()}
                   title={t('logout')}
-                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
+                  <LogOut className="h-4 w-4" />
                   <span className="hidden sm:inline">{t('logout')}</span>
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => openAuthModal('login')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-semibold text-zinc-700 transition hover:border-orange-200 hover:bg-orange-50/40"
                 >
-                  <LogIn className="h-3.5 w-3.5" />
+                  <LogIn className="h-4 w-4" />
                   <span>{t('login')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal('register')}
-                  className="hidden items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-zinc-800 sm:inline-flex"
+                  className="hidden items-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600 sm:inline-flex"
                 >
-                  <UserPlus className="h-3.5 w-3.5" />
+                  <UserPlus className="h-4 w-4" />
                   <span>{t('register')}</span>
                 </button>
               </div>
@@ -225,13 +304,13 @@ export function Navbar() {
       </div>
 
       {/* Mobile Nav Row — clean segmented pills with thumb-friendly tap targets */}
-      <div className="border-t border-zinc-100 bg-zinc-50/80 px-3 py-2 md:hidden">
+      <div className="border-t border-orange-100/80 bg-orange-50/40 px-3 py-2 md:hidden">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <Link
             href="/"
             className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
               isGenerator
-                ? 'bg-zinc-900 text-white shadow-sm'
+                ? 'bg-orange-500 text-white shadow-sm'
                 : 'border border-zinc-200 bg-white text-zinc-700'
             }`}
           >
@@ -242,7 +321,7 @@ export function Navbar() {
             href="/scan"
             className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
               isScanner
-                ? 'bg-zinc-900 text-white shadow-sm'
+                ? 'bg-orange-500 text-white shadow-sm'
                 : 'border border-zinc-200 bg-white text-zinc-700'
             }`}
           >
@@ -254,7 +333,7 @@ export function Navbar() {
               href="/dashboard"
               className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
                 isDashboard
-                  ? 'bg-zinc-900 text-white shadow-sm'
+                  ? 'bg-orange-500 text-white shadow-sm'
                   : 'border border-zinc-200 bg-white text-zinc-700'
               }`}
             >
@@ -267,8 +346,8 @@ export function Navbar() {
               href="/admin"
               className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
                 isAdminPage
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                  ? 'bg-orange-600 text-white shadow-sm'
+                  : 'border border-orange-200 bg-orange-50 text-orange-700'
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -277,6 +356,21 @@ export function Navbar() {
           )}
         </div>
       </div>
-    </header>
+      </header>
+
+      {/* Pull-Down Button when Navbar is collapsed after scrolling down */}
+      {navCollapsed && (
+        <button
+          type="button"
+          onClick={handleRevealNavbar}
+          aria-label="Show navigation bar"
+          className="fixed left-1/2 top-2 z-40 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-orange-200 bg-white/95 px-3.5 py-1.5 text-xs font-bold text-orange-600 shadow-md shadow-orange-950/10 backdrop-blur-md transition hover:bg-orange-50 active:scale-95"
+        >
+          <QrCode className="h-3.5 w-3.5 text-orange-500" />
+          <span>QReating</span>
+          <ChevronDown className="h-3.5 w-3.5" />
+        </button>
+      )}
+    </>
   );
 }

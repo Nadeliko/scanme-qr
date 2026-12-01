@@ -57,6 +57,10 @@ export function normalizeTargetUrl(raw: string): string | null {
   }
 }
 
+export function listAllLocalDynamicQrs(): DynamicQrItem[] {
+  return readAll().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export function listLocalDynamicQrs(userId: string): DynamicQrItem[] {
   return readAll()
     .filter((i) => i.userId === userId)

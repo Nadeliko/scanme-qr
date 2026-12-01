@@ -74,8 +74,8 @@ export function TemplateGallery({
               onClick={() => setCategory(cat)}
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
                 active
-                  ? 'border-zinc-900 bg-zinc-900 text-white'
-                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900'
+                  ? 'border-orange-500 bg-orange-500 text-white'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-orange-200 hover:text-orange-700'
               }`}
             >
               <span>{t(`categories.${cat}`)}</span>
@@ -99,12 +99,12 @@ export function TemplateGallery({
           onClick={onClearTemplate}
           className={`group relative flex flex-col items-center justify-center rounded-2xl border p-2.5 text-center transition ${
             activeTemplateId === null
-              ? 'border-zinc-900 bg-zinc-50 ring-2 ring-zinc-900/15'
-              : 'border-zinc-200 bg-white hover:border-zinc-400 hover:bg-zinc-50/50'
+              ? 'border-orange-500 bg-orange-50/50 ring-2 ring-orange-500/20'
+              : 'border-zinc-200 bg-white hover:border-orange-300 hover:bg-orange-50/30'
           }`}
         >
           {activeTemplateId === null && (
-            <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900 text-white">
+            <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-white">
               <Check className="h-2.5 w-2.5" />
             </span>
           )}
@@ -138,12 +138,12 @@ export function TemplateGallery({
               onClick={() => handleSelect(tpl)}
               className={`group relative flex flex-col items-center rounded-2xl border p-2.5 text-center transition ${
                 selected
-                  ? 'border-zinc-900 bg-zinc-50 ring-2 ring-zinc-900/15'
-                  : 'border-zinc-200 bg-white hover:border-zinc-400 hover:bg-zinc-50/50'
+                  ? 'border-orange-500 bg-orange-50/50 ring-2 ring-orange-500/20'
+                  : 'border-zinc-200 bg-white hover:border-orange-300 hover:bg-orange-50/30'
               }`}
             >
               {selected && (
-                <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900 text-white">
+                <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-white">
                   <Check className="h-2.5 w-2.5" />
                 </span>
               )}

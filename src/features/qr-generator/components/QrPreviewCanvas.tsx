@@ -21,6 +21,7 @@ interface QrPreviewCanvasProps {
   payload: string;
   style: QrStyleConfig;
   emptyHint: string;
+  emptyHintMobile?: string;
   onImageContrastReport?: (report: ContrastReport | null) => void;
 }
 
@@ -28,7 +29,7 @@ export const QrPreviewCanvas = forwardRef<
   QrPreviewCanvasHandle,
   QrPreviewCanvasProps
 >(function QrPreviewCanvas(
-  { payload, style, emptyHint, onImageContrastReport },
+  { payload, style, emptyHint, emptyHintMobile, onImageContrastReport },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -117,7 +118,7 @@ export const QrPreviewCanvas = forwardRef<
 
   const qrBox = (
     <div
-      className="relative flex aspect-square w-[min(256px,calc(100vw-88px))] items-center justify-center overflow-hidden p-2 sm:h-[256px] sm:w-[256px]"
+      className="relative flex aspect-square h-[164px] w-[164px] items-center justify-center overflow-hidden p-1.5 sm:h-[220px] sm:w-[220px] sm:p-2 lg:h-[256px] lg:w-[256px]"
       style={{
         backgroundColor: style.backgroundColor,
         borderRadius: `${innerRadius}px`,
@@ -128,13 +129,13 @@ export const QrPreviewCanvas = forwardRef<
       }}
     >
       {!isMounted && (
-        <div className="h-[240px] w-[240px] animate-pulse rounded-xl bg-zinc-100" />
+        <div className="h-full w-full animate-pulse rounded-xl bg-zinc-100" />
       )}
 
       {/* Artistic Image/Logo QR Canvas */}
       <canvas
         ref={imageCanvasRef}
-        className={`h-[240px] w-[240px] rounded-lg transition-opacity duration-150 ${
+        className={`h-full w-full rounded-lg transition-opacity duration-150 ${
           isImageQrMode && isMounted ? 'block opacity-100' : 'hidden'
         }`}
       />
@@ -142,7 +143,7 @@ export const QrPreviewCanvas = forwardRef<
       {/* Standard Styled QR SVG Container */}
       <div
         ref={containerRef}
-        className={`items-center justify-center transition-opacity duration-150 ${
+        className={`h-full w-full items-center justify-center transition-opacity duration-150 [&_canvas]:h-full [&_canvas]:w-full [&_svg]:h-full [&_svg]:w-full ${
           !isImageQrMode && isMounted ? 'flex opacity-100' : 'hidden'
         }`}
       />
@@ -456,7 +457,16 @@ export const QrPreviewCanvas = forwardRef<
     <div className="flex w-full max-w-full flex-col items-center">
       {renderFramedQr()}
       {isUsingFallback && (
-        <p className="mt-3 text-center text-xs text-zinc-400">{emptyHint}</p>
+        <p className="mt-2 text-center text-xs text-zinc-400 lg:mt-3">
+          {emptyHintMobile ? (
+            <>
+              <span className="lg:hidden">{emptyHintMobile}</span>
+              <span className="hidden lg:inline">{emptyHint}</span>
+            </>
+          ) : (
+            emptyHint
+          )}
+        </p>
       )}
     </div>
   );

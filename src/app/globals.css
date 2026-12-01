@@ -10,7 +10,7 @@
   }
 
   body {
-    @apply bg-zinc-50 text-zinc-900 selection:bg-emerald-100 selection:text-emerald-900;
+    @apply bg-[#fffcfa] text-zinc-900 selection:bg-orange-100 selection:text-orange-900;
     overflow-x: clip;
   }
 }

@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminRequest } from '@/features/admin/adminAuth';
+import {
+  getSupabaseAdminClient,
+  verifyAdminRequest,
+} from '@/features/admin/adminAuth';
 import {
   createLocalDynamicQr,
   generateShortSlug,
@@ -50,9 +53,9 @@ export async function GET() {
     });
   }
 
-  const supabase = await getSupabaseServerClient();
-  if (supabase) {
-    const { data, error } = await supabase
+  const db = getSupabaseAdminClient() ?? (await getSupabaseServerClient());
+  if (db) {
+    const { data, error } = await db
       .from('dynamic_qrs')
       .select(
         'id, user_id, slug, label, target_url, is_active, scan_count, last_scanned_at, created_at, updated_at'
@@ -110,11 +113,11 @@ export async function POST(req: NextRequest) {
     }
 
     const label = body.label?.trim() || normalizedUrl.slice(0, 48);
-    const supabase = await getSupabaseServerClient();
+    const db = getSupabaseAdminClient() ?? (await getSupabaseServerClient());
 
-    if (supabase) {
+    if (db) {
       const slug = generateShortSlug();
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('dynamic_qrs')
         .insert({
           user_id: auth.userId,
