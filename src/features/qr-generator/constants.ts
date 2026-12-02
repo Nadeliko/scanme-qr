@@ -2,7 +2,7 @@ import type { DotType, CornerSquareType, CornerDotType } from 'qr-code-styling';
 import type { FrameStyle, QrFormState, QrStyleConfig } from './types';
 export { LOGO_CATEGORY_GROUPS, PRESET_LOGO_DATA_URLS } from './logos';
 
-export const DEFAULT_QR_FALLBACK_URL = 'https://scanme-qr.vercel.app';
+export const DEFAULT_QR_FALLBACK_URL = 'https://qreating.app';
 
 export const INITIAL_FORM_STATE: QrFormState = {
   url: {

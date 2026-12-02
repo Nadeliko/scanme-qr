@@ -30,6 +30,7 @@ import {
 interface PrankLockFormProps {
   value: PrankLockInput;
   onChange: (next: PrankLockInput) => void;
+  compact?: boolean;
 }
 
 const INPUT_CLASS =
@@ -47,7 +48,11 @@ const DIFFICULTY_BADGE_ACTIVE_CLASS: Record<PrankDifficulty, string> = {
   hard: 'bg-white/25 text-white',
 };
 
-export function PrankLockForm({ value, onChange }: PrankLockFormProps) {
+export function PrankLockForm({
+  value,
+  onChange,
+  compact = false,
+}: PrankLockFormProps) {
   const t = useTranslations('prank');
   const locale = useLocale();
   const [moreGamesModalOpen, setMoreGamesModalOpen] = useState(false);
@@ -140,7 +145,11 @@ export function PrankLockForm({ value, onChange }: PrankLockFormProps) {
         </div>
         <span
           className={`mt-0.5 line-clamp-1 text-[10px] ${
-            closeModalOnSelect ? 'block' : 'hidden sm:block'
+            closeModalOnSelect
+              ? 'block'
+              : compact
+                ? 'block'
+                : 'hidden sm:block'
           } ${active ? 'text-orange-50' : 'text-zinc-500'}`}
         >
           {t(`gameShortDesc.${meta.id}`)}
@@ -150,10 +159,16 @@ export function PrankLockForm({ value, onChange }: PrankLockFormProps) {
   };
 
   return (
-    <div className="space-y-2.5 sm:space-y-3">
-      {/* Row 1: Target Destination + Optional Hint (Side-by-side on Desktop, Compact on Mobile) */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:gap-2.5">
-        <div className="sm:col-span-7">
+    <div className="space-y-3">
+      {/* Row 1: Target Destination + Optional Hint */}
+      <div
+        className={
+          compact
+            ? 'grid grid-cols-1 gap-3'
+            : 'grid grid-cols-1 gap-2 sm:grid-cols-12 sm:gap-2.5'
+        }
+      >
+        <div className={compact ? '' : 'sm:col-span-7'}>
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="prank-target"
@@ -216,8 +231,14 @@ export function PrankLockForm({ value, onChange }: PrankLockFormProps) {
           </p>
         </div>
 
-        <div className="sm:col-span-5">
-          <div className="flex items-center sm:min-h-[28px]">
+        <div className={compact ? '' : 'sm:col-span-5'}>
+          <div
+            className={
+              compact
+                ? 'flex items-center'
+                : 'flex items-center sm:min-h-[28px]'
+            }
+          >
             <label
               htmlFor="prank-title"
               className="block truncate text-xs font-bold text-zinc-700"
@@ -249,13 +270,19 @@ export function PrankLockForm({ value, onChange }: PrankLockFormProps) {
           </span>
         </div>
 
-        {/* Core 6 Games: 2x3 mobile / 3x2 desktop */}
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2">
+        {/* Core 6 Games: 2 cols in compact/mobile, 3 cols on wide desktop */}
+        <div
+          className={
+            compact
+              ? 'grid grid-cols-2 gap-2'
+              : 'grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2'
+          }
+        >
           {CORE_PRANK_GAMES.map((meta) => renderSingleGameCard(meta, false))}
         </div>
 
         {/* Action Row: Prominent "เล่นหลายเกม" (Multi-Game) + "เกมอื่นๆ (+6)" — both open clean Popups */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className={compact ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-2 gap-2'}>
           {/* Prominent Highlighted Multi-Game Button */}
           <button
             type="button"
@@ -334,7 +361,7 @@ export function PrankLockForm({ value, onChange }: PrankLockFormProps) {
       {/* =================================================================== */}
       {moreGamesModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 p-3 backdrop-blur-sm sm:p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/45 p-3 backdrop-blur-sm sm:p-4"
           role="dialog"
           aria-modal="true"
           onClick={() => setMoreGamesModalOpen(false)}
@@ -372,7 +399,7 @@ export function PrankLockForm({ value, onChange }: PrankLockFormProps) {
       {/* =================================================================== */}
       {multiModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 p-3 backdrop-blur-sm sm:p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/45 p-3 backdrop-blur-sm sm:p-4"
           role="dialog"
           aria-modal="true"
           onClick={() => setMultiModalOpen(false)}

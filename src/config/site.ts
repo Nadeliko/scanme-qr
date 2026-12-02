@@ -1,7 +1,7 @@
 export const SITE_CONFIG = {
   name: 'QReating',
   url: (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://scanme-qr.vercel.app'
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://qreating.app'
   ).replace(/\/+$/, ''),
   contactEmail:
     process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'phattana.dev@gmail.com',

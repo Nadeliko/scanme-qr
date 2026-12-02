@@ -73,7 +73,7 @@ export function PostDownloadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/55 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/55 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="post-download-title"
@@ -135,19 +135,14 @@ export function PostDownloadModal({
         {/* Footer Actions */}
         <div className="mt-5 flex items-center justify-end gap-2">
           {isReady && exportResult && (
-            <button
-              type="button"
-              onClick={() =>
-                triggerBrowserDownload(
-                  exportResult.blobUrl,
-                  exportResult.filename
-                )
-              }
+            <a
+              href={exportResult.blobUrl}
+              download={exportResult.filename}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50"
             >
               <Download className="h-3.5 w-3.5" />
               {t('downloadAgain')}
-            </button>
+            </a>
           )}
           <button
             type="button"

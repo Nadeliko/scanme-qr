@@ -163,7 +163,7 @@ function createEvilBombRound(): BombRound {
 }
 
 const TOTAL_ROUNDS = 5;
-const TIME_LIMIT = 7.5;
+const TIME_LIMIT = 10.0;
 
 /**
  * Hardcore Bomb Defuse:

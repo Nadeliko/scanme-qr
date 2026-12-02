@@ -435,7 +435,7 @@ export function MemberDashboard() {
                           item.payload,
                           item.style,
                           'png',
-                          `scanme-qr-${item.type}`,
+                          `qreating-${item.type}`,
                           `static-png-${item.id}`
                         )
                       }
@@ -453,7 +453,7 @@ export function MemberDashboard() {
                           item.payload,
                           item.style,
                           'svg',
-                          `scanme-qr-${item.type}`,
+                          `qreating-${item.type}`,
                           `static-svg-${item.id}`
                         )
                       }
@@ -707,7 +707,7 @@ export function MemberDashboard() {
                               shortUrl,
                               INITIAL_STYLE_CONFIG,
                               'png',
-                              `scanme-qr-dynamic-${item.slug}`,
+                              `qreating-dynamic-${item.slug}`,
                               `dyn-png-${item.id}`
                             )
                           }
@@ -725,7 +725,7 @@ export function MemberDashboard() {
                               shortUrl,
                               INITIAL_STYLE_CONFIG,
                               'svg',
-                              `scanme-qr-dynamic-${item.slug}`,
+                              `qreating-dynamic-${item.slug}`,
                               `dyn-svg-${item.id}`
                             )
                           }

@@ -36,7 +36,7 @@
     "forms": {
       "url": {
         "label": "ลิงก์เว็บไซต์ (URL)",
-        "placeholder": "https://scanme-qr.vercel.app",
+        "placeholder": "https://qreating.app",
         "hint": "ฝังลิงก์ลงใน QR Code โดยตรง ใช้งานได้ถาวรไม่มีวันหมดอายุ"
       },
       "wifi": {
@@ -259,7 +259,12 @@
         "frame": "กรอบ",
         "imageQr": "ภาพศิลปะ",
         "reset": "รีเซ็ต",
-        "close": "ปิดแผงตกแต่ง"
+        "close": "ปิดแผงตกแต่ง",
+        "design": "Canvas",
+        "data": "ข้อมูล QR"
+      },
+      "data": {
+        "title": "ประเภท ลิงก์ และข้อมูล QR"
       }
     },
     "preview": {
@@ -1012,9 +1017,262 @@
         "swapping": "เดี๋ยว!! ปุ่มสลับตำแหน่งแล้ว!",
         "yourTurn": "ตาคุณแล้ว! กดตามตัวอักษรเดิม!",
         "swapHint": "จำตัวอักษร (A/B/C/D) ไว้ให้ดี เพราะปุ่มจะสลับที่ก่อนกด!",
-        "swapEverySecHint": "จำตัวอักษร (A/B/C/D) ไว้ให้ดี — ปุ่มจะสลับตำแหน่งทุก 1 วินาที!",
-        "wrongOrder": "กดผิดตัว! กลับไปเริ่มรอบ 1 ใหม่"
+        "swapEverySecHint": "จำลำดับตัวอักษร A / B / C / D ให้แม่น",
+        "wrongOrder": "กดผิดตัว! กลับไปเริ่มรอบ 1 ใหม่",
+        "readyStatus": "เตรียมพร้อม...",
+        "readyTitle": "จำ {count} ตัวอักษร",
+        "readyDesc": "ดูลำดับไฟที่กะพริบให้ดี",
+        "startButton": "พร้อมแล้ว เริ่มเลย"
       }
+    }
+  },
+  "workspace": {
+    "title": "QReating Workspace",
+    "workspaceBadge": "Canvas",
+    "back": "กลับ",
+    "qrDataButton": "ข้อมูล QR",
+    "qrDataModalTitle": "แก้ไขประเภท ลิงก์ และข้อมูล QR",
+    "qrDataDone": "เสร็จสิ้น",
+    "saveButton": "บันทึก",
+    "saveModal": {
+      "title": "บันทึก QR ลงบัญชี",
+      "nameLabel": "ชื่อ QR (แก้ไขได้)",
+      "namePlaceholder": "เช่น ป้าย Wi-Fi ร้าน, พร้อมเพย์หน้าร้าน...",
+      "loginHint": "กรุณาเข้าสู่ระบบหรือสมัครสมาชิกฟรีเพื่อบันทึก QR ลงบัญชี",
+      "cancel": "ยกเลิก",
+      "saveAction": "บันทึก QR",
+      "saving": "กำลังบันทึก...",
+      "saved": "บันทึกแล้ว!"
+    },
+    "downloadModal": {
+      "title": "ไฟล์ของคุณพร้อมดาวน์โหลดแล้ว!",
+      "subtitle": "กดปุ่มด้านล่างเพื่อบันทึกลงเครื่อง (หรือกดค้างที่รูปภาพเพื่อบันทึก)",
+      "downloadNow": "บันทึกไฟล์ลงเครื่อง",
+      "close": "ปิดหน้าต่าง"
+    },
+    "canvasHint": "กด Space ค้าง+ลากเพื่อเลื่อนจอ • ลูกกลิ้งเมาส์ซูม • Ctrl+Z ย้อนกลับ",
+    "toolbar": {
+      "undo": "ย้อนกลับ (Ctrl+Z)",
+      "redo": "ทำซ้ำ (Ctrl+Shift+Z)",
+      "panTool": "เลื่อนพื้นที่กระดาน (กด Space ค้าง)",
+      "zoomOut": "ซูมออก",
+      "zoomIn": "ซูมเข้า",
+      "resetZoom": "รีเซ็ต 100%",
+      "fitScreen": "พอดีจอ",
+      "editSelected": "แก้ไข",
+      "selectBehind": "ชิ้นใต้ล่าง",
+      "layers": "เลเยอร์",
+      "layersTitle": "ลำดับชั้น (บน → ล่าง)",
+      "moreActions": "เครื่องมือเพิ่มเติม",
+      "copy": "คัดลอก",
+      "paste": "วาง"
+    },
+    "tabs": {
+      "elements": "องค์ประกอบ",
+      "templates": "เทมเพลต",
+      "properties": "ปรับแต่ง"
+    },
+    "mobileDock": {
+      "qr": "ปรับ QR",
+      "edit": "แก้ไข"
+    },
+    "export": {
+      "button": "ดาวน์โหลด",
+      "exporting": "กำลังสร้าง...",
+      "pngTransparent": "PNG พื้นใส (300 DPI)",
+      "pngTransparentDesc": "ครอปพอดีชิ้นงาน พื้นหลังโปร่งใส",
+      "pngWhite": "PNG พื้นขาว (300 DPI)",
+      "pngWhiteDesc": "ครอปพอดีชิ้นงาน พื้นหลังขาวพร้อมใช้",
+      "pdf": "PDF พร้อมพิมพ์ (300 DPI)",
+      "pdfDesc": "ขนาดพอดีชิ้นงานสำหรับงานพิมพ์"
+    },
+    "elements": {
+      "textGroup": "ข้อความสำเร็จรูป",
+      "heading": "หัวข้อใหญ่",
+      "subheading": "หัวข้อรอง",
+      "body": "ข้อความ",
+      "pillLabel": "ป้ายข้อความ",
+      "shapesGroup": "รูปทรง & การ์ด",
+      "roundedCard": "การ์ดมุมมน",
+      "borderFrame": "กรอบเส้น",
+      "circle": "วงกลม",
+      "pillBadge": "ป้ายแคปซูล",
+      "divider": "เส้นคั่น",
+      "stickersGroup": "ไอคอน & สติกเกอร์",
+      "stickers": {
+        "wifi": "Wi-Fi",
+        "coffee": "กาแฟ",
+        "utensils": "เมนูอาหาร",
+        "wallet": "ชำระเงิน",
+        "social": "โซเชียล",
+        "arrow": "ลูกศร",
+        "sparkle": "ประกาย",
+        "heart": "หัวใจ",
+        "star": "ดาว",
+        "pin": "ปักหมุด",
+        "phone": "มือถือ",
+        "gift": "ของขวัญ",
+        "crown": "มงกุฎ",
+        "scanme": "SCAN ME"
+      },
+      "uploadGroup": "อัปโหลดรูปภาพ / โลโก้",
+      "uploadButton": "เลือกรูปภาพจากเครื่อง",
+      "filters": {
+        "all": "ทั้งหมด",
+        "frames": "กรอบรูป",
+        "text": "ข้อความ",
+        "shapes": "รูปทรง",
+        "stickers": "สติกเกอร์",
+        "logos": "โลโก้แบรนด์"
+      },
+      "photoFramesGroup": "กรอบรูป (ตัดขอบอัตโนมัติ)",
+      "photoFramesHint": "กดเพิ่มกรอบแล้วอัปโหลดหรือลากรูปมาวางทับได้เลย",
+      "photoFrames": {
+        "none": "ปกติ",
+        "rounded": "มุมมน",
+        "circle": "วงกลม",
+        "arch": "ซุ้มโค้ง",
+        "hexagon": "หกเหลี่ยม",
+        "star": "ดาว",
+        "heart": "หัวใจ",
+        "diamond": "ข้าวหลามตัด",
+        "pill": "แคปซูล"
+      },
+      "promoStamp": "ลด 20%!",
+      "priceTag": "฿99.-",
+      "dashedCard": "กรอบเส้นประ",
+      "ring": "วงแหวน",
+      "triangle": "สามเหลี่ยม",
+      "star": "ดาว",
+      "dashedLine": "เส้นประ",
+      "brandLogosGroup": "โลโก้แบรนด์สำเร็จรูป",
+      "square": "สี่เหลี่ยม",
+      "diamond": "ข้าวหลามตัด",
+      "pentagon": "ห้าเหลี่ยม",
+      "hexagon": "หกเหลี่ยม",
+      "showMore": "อื่นๆ (+{count})",
+      "showLess": "ซ่อน"
+    },
+    "templates": {
+      "subtitle": "ทุกชิ้นส่วนแยกอิสระ แก้ไข ย้าย หรือลบทีละชิ้นได้ทั้งหมด",
+      "categories": {
+        "all": "ทั้งหมด",
+        "cafe": "คาเฟ่ & เมนู",
+        "payment": "รับเงิน & ทิป",
+        "social": "โซเชียล & โปรโมต",
+        "business": "ธุรกิจ & อีเวนต์"
+      },
+      "items": {
+        "qr-only": {
+          "name": "เฉพาะ QR (พื้นที่ว่าง)",
+          "desc": "เริ่มจาก QR โค้ดล้วนๆ ออกแบบเองได้อิสระ"
+        },
+        "minimal-card": {
+          "name": "การ์ดมินิมอล",
+          "desc": "การ์ดขาวขอบมน + แถบส้ม"
+        },
+        "cafe-wifi": {
+          "name": "ป้าย Wi-Fi คาเฟ่",
+          "desc": "ชื่อ Wi-Fi + รหัสผ่าน + ไอคอน"
+        },
+        "restaurant-menu": {
+          "name": "เมนูร้านอาหาร",
+          "desc": "ป้ายสแกนดูเมนู + หมายเลขโต๊ะ"
+        },
+        "coffee-craft": {
+          "name": "คาเฟ่คราฟต์",
+          "desc": "การ์ดโทนกาแฟอบอุ่น + ป้ายเมนู"
+        },
+        "hotel-wifi": {
+          "name": "Wi-Fi โรงแรม / ที่พัก",
+          "desc": "การ์ดโทนกรม-ทอง สำหรับห้องพัก"
+        },
+        "payment-standee": {
+          "name": "ป้ายตั้งโต๊ะรับเงิน",
+          "desc": "สแกนชำระเงิน + PromptPay"
+        },
+        "promptpay-gold": {
+          "name": "ป้ายพร้อมเพย์พรีเมียม",
+          "desc": "ป้ายรับเงินโทนกรม-ทอง เรียบหรู"
+        },
+        "tip-jar": {
+          "name": "ป้ายทิป / สนับสนุน",
+          "desc": "การ์ดหัวใจ + ข้อความขอบคุณ"
+        },
+        "delivery-order": {
+          "name": "สั่งอาหาร / เดลิเวอรี",
+          "desc": "ป้ายสแกนสั่งไว พร้อมแบนเนอร์ส้ม"
+        },
+        "social-promo": {
+          "name": "โปรโมตโซเชียล",
+          "desc": "หัวข้อตัวหนา + ลูกศร (ไร้กรอบ)"
+        },
+        "line-oa": {
+          "name": "เพิ่มเพื่อน LINE OA",
+          "desc": "การ์ดเขียว LINE + ป้ายแอดไลน์"
+        },
+        "ig-follow": {
+          "name": "ติดตาม Instagram",
+          "desc": "การ์ดชมพู-ส้ม + ชื่อแอคเคาท์ IG"
+        },
+        "google-review": {
+          "name": "ชวนรีวิว 5 ดาว",
+          "desc": "ดาว 5 ดวง + ชวนรีวิวร้าน"
+        },
+        "flash-sale": {
+          "name": "ป้ายลดราคา Flash Sale",
+          "desc": "แบนเนอร์ลด 20% + รับคูปอง"
+        },
+        "business-card": {
+          "name": "นามบัตรดิจิทัล",
+          "desc": "การ์ดแนวนอนโทนดำ-ส้มสุดหรู"
+        },
+        "event-pass": {
+          "name": "บัตรเข้างาน VIP",
+          "desc": "กรอบเส้นประ + ป้าย VIP PASS"
+        }
+      },
+      "tabCanvas": "เทมเพลต Canvas",
+      "tabQrStyles": "สไตล์ QR (32)"
+    },
+    "properties": {
+      "emptyTitle": "ยังไม่ได้เลือกชิ้นส่วน",
+      "emptyDesc": "คลิกที่ข้อความ รูปทรง หรือไอคอนบนกระดานเพื่อปรับแต่งสี ฟอนต์ และลำดับชั้น",
+      "qrSelectedTitle": "กำลังเลือก QR Code แบบเรียลไทม์",
+      "qrSelectedDesc": "ปรับสี รูปทรง โลโก้ และกรอบ QR ได้จากแถบปรับแต่ง QR (ซิงค์อัตโนมัติทันที)",
+      "fontFamily": "แบบอักษร (รองรับภาษาไทย)",
+      "fontSize": "ขนาดตัวอักษร",
+      "style": "รูปแบบ",
+      "fillColor": "สีพื้น / สีตัวอักษร",
+      "strokeColor": "สีเส้นขอบ",
+      "cornerRadius": "ความโค้งมน",
+      "opacity": "ความโปร่งใส",
+      "bringForward": "ไว้ด้านหน้า",
+      "sendBackward": "ไว้ด้านหลัง",
+      "duplicate": "ทำซ้ำ",
+      "delete": "ลบออก",
+      "strokeWidth": "ความหนาขอบ",
+      "noBorder": "ไม่มีขอบ",
+      "noFill": "พื้นใส",
+      "layerGroup": "ลำดับชั้น (เลเยอร์)",
+      "alignGroup": "จัดตำแหน่งด่วน",
+      "centerH": "กลางแนวนอน",
+      "centerV": "กลางแนวตั้ง",
+      "actionsGroup": "จัดการชิ้นส่วน",
+      "lock": "ล็อก",
+      "unlock": "ปลดล็อก",
+      "photoFrameTitle": "กรอบรูป",
+      "cropTitle": "ครอป & กรอบรูป",
+      "resetCrop": "รีเซ็ต",
+      "insertPhoto": "เลือกรูปใส่กรอบ",
+      "replacePhoto": "เปลี่ยนรูปภาพ",
+      "dragDropFrameHint": "หรือลากรูปที่อัปโหลดมาวางทับกรอบนี้ได้เลย",
+      "frameShape": "รูปทรงกรอบ (ตัดขอบอัตโนมัติ)",
+      "cropAspect": "สัดส่วนภาพ",
+      "aspectAuto": "อิสระ",
+      "cropZoom": "ซูมภาพในกรอบ",
+      "cropPanX": "เลื่อนตำแหน่ง ซ้าย / ขวา",
+      "cropPanY": "เลื่อนตำแหน่ง ขึ้น / ลง"
     }
   }
 }

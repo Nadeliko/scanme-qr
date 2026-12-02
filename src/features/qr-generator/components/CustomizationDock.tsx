@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ChangeEvent } from 'react';
+import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Palette,
@@ -9,6 +9,8 @@ import {
   Sparkles,
   Frame,
   LayoutTemplate,
+  Link2,
+  PenTool,
   RotateCcw,
   Upload,
   Trash2,
@@ -36,6 +38,7 @@ import type {
 import { TemplateGallery } from './TemplateGallery';
 
 export type CustomizeTabKey =
+  | 'data'
   | 'templates'
   | 'colors'
   | 'shapes'
@@ -56,6 +59,9 @@ interface CustomizationDockProps {
     templateId: string,
     suggestedType: QrContentType
   ) => void;
+  onOpenDesignWorkspace?: () => void;
+  hideTemplatesTab?: boolean;
+  qrDataPanel?: ReactNode;
 }
 
 const LIGHT_CARD_FRAMES = new Set<FrameStyle>([
@@ -86,9 +92,19 @@ export function CustomizationDock({
   onReset,
   activeTemplateId = null,
   onApplyTemplate,
+  onOpenDesignWorkspace,
+  hideTemplatesTab = false,
+  qrDataPanel,
 }: CustomizationDockProps) {
   const t = useTranslations('studio.customize');
   const [logoCat, setLogoCat] = useState<'all' | LogoCategoryId>('all');
+  const baseRailItems = hideTemplatesTab
+    ? RAIL_ITEMS.filter((item) => item.id !== 'templates')
+    : RAIL_ITEMS;
+  const visibleRailItems: Array<{ id: CustomizeTabKey; icon: LucideIcon }> =
+    qrDataPanel
+      ? [{ id: 'data', icon: Link2 }, ...baseRailItems]
+      : baseRailItems;
 
   const toggleTab = (id: CustomizeTabKey) => {
     onSelectTab(activeTab === id ? null : id);
@@ -168,6 +184,8 @@ export function CustomizationDock({
 
   const isModified = (id: CustomizeTabKey): boolean => {
     switch (id) {
+      case 'data':
+        return false;
       case 'templates':
         return activeTemplateId !== null;
       case 'colors':
@@ -193,6 +211,8 @@ export function CustomizationDock({
 
   const getPanelTitle = (tab: CustomizeTabKey): string => {
     switch (tab) {
+      case 'data':
+        return t('data.title');
       case 'templates':
         return t('templates.title');
       case 'colors':
@@ -209,6 +229,10 @@ export function CustomizationDock({
   };
 
   const renderPanelBody = (tab: CustomizeTabKey) => {
+    if (tab === 'data') {
+      return qrDataPanel ?? null;
+    }
+
     if (tab === 'templates') {
       return (
         <div className="space-y-4">
@@ -869,7 +893,7 @@ export function CustomizationDock({
       <div className="hidden items-start gap-3.5 lg:flex">
         {/* Expandable Panel (opens cleanly beside QR Preview & Icon Rail) */}
         {activeTab && (
-          <div className="flex max-h-[calc(100vh-6rem)] w-[330px] shrink-0 flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg shadow-orange-950/5 xl:w-[375px]">
+          <div className="flex max-h-[calc(100vh-6rem)] w-[360px] shrink-0 flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg shadow-orange-950/5 xl:w-[410px]">
             <div className="flex items-center justify-between border-b border-orange-100/80 bg-orange-50/30 px-5 py-4">
               <span className="text-sm font-extrabold tracking-wide text-zinc-900">
                 {getPanelTitle(activeTab)}
@@ -894,7 +918,23 @@ export function CustomizationDock({
           aria-label={t('heading')}
           className="flex w-[88px] shrink-0 flex-col items-center gap-1.5 rounded-3xl border border-orange-100 bg-white p-2.5 shadow-studio"
         >
-          {RAIL_ITEMS.map(({ id, icon: Icon }) => {
+          {onOpenDesignWorkspace && (
+            <>
+              <button
+                type="button"
+                onClick={onOpenDesignWorkspace}
+                className="flex w-full flex-col items-center justify-center gap-1 rounded-2xl bg-gradient-to-b from-orange-500 to-amber-500 px-1.5 py-3 text-xs font-extrabold text-white shadow-sm shadow-orange-500/25 transition hover:from-orange-600 hover:to-amber-600 active:scale-95"
+              >
+                <PenTool className="h-5 w-5 shrink-0" />
+                <span className="max-w-full truncate leading-tight">
+                  {t('rail.design')}
+                </span>
+              </button>
+              <div className="my-0.5 h-px w-10 bg-orange-100" />
+            </>
+          )}
+
+          {visibleRailItems.map(({ id, icon: Icon }) => {
             const active = activeTab === id;
             const dot = isModified(id);
             return (
@@ -937,13 +977,30 @@ export function CustomizationDock({
   }
 
   // =========================================================================
-  // MOBILE: Compact 1-Row Icon Bar Below QR + Canva-style Bottom Sheet Drawer
+  // MOBILE: Clean 2-Row Icon Grid Below QR (4 cols x 2 rows) + Bottom Sheet
   // =========================================================================
   return (
-    <div className="mt-2.5 lg:hidden">
-      {/* Compact 1-row 6-icon dock right underneath QR Code (fits in 1 mobile screen!) */}
-      <div className="grid grid-cols-6 gap-1">
-        {RAIL_ITEMS.map(({ id, icon: Icon }) => {
+    <div className="mt-3 lg:hidden">
+      {/* Clean 2-row 4-column grid on mobile so every button is large, clear, and easy to tap */}
+      <div
+        className={`grid gap-1.5 ${
+          hideTemplatesTab ? 'grid-cols-3' : 'grid-cols-4'
+        }`}
+      >
+        {onOpenDesignWorkspace && (
+          <button
+            type="button"
+            onClick={onOpenDesignWorkspace}
+            className="flex flex-col items-center justify-center gap-1 rounded-xl bg-gradient-to-b from-orange-500 to-amber-500 px-1.5 py-2.5 text-[11px] font-extrabold text-white shadow-sm shadow-orange-500/25 transition active:scale-95"
+          >
+            <PenTool className="h-4 w-4 shrink-0" />
+            <span className="max-w-full truncate leading-tight">
+              {t('rail.design')}
+            </span>
+          </button>
+        )}
+
+        {visibleRailItems.map(({ id, icon: Icon }) => {
           const active = activeTab === id;
           const dot = isModified(id);
           return (
@@ -952,7 +1009,7 @@ export function CustomizationDock({
               type="button"
               onClick={() => toggleTab(id)}
               aria-pressed={active}
-              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-2 text-[10px] font-bold transition ${
+              className={`relative flex flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2.5 text-[11px] font-bold transition ${
                 active
                   ? 'border-orange-500 bg-orange-500 text-white shadow-sm shadow-orange-500/20'
                   : 'border-orange-100 bg-orange-50/35 text-zinc-700 hover:border-orange-300 hover:bg-orange-50'
@@ -968,6 +1025,18 @@ export function CustomizationDock({
             </button>
           );
         })}
+
+        {/* Reset button fills the 8th slot cleanly in the 4x2 mobile grid */}
+        <button
+          type="button"
+          onClick={onReset}
+          className="flex flex-col items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-1.5 py-2.5 text-[11px] font-semibold text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800"
+        >
+          <RotateCcw className="h-4 w-4 shrink-0" />
+          <span className="max-w-full truncate leading-tight">
+            {t('rail.reset')}
+          </span>
+        </button>
       </div>
 
       {/* Canva-Mobile-style Bottom Sheet Drawer (keeps QR visible above while customizing!) */}
@@ -1012,8 +1081,12 @@ export function CustomizationDock({
               </div>
 
               {/* Quick icon switcher inside sheet */}
-              <div className="mt-2 grid grid-cols-6 gap-1">
-                {RAIL_ITEMS.map(({ id, icon: Icon }) => {
+              <div
+                className={`mt-2 grid gap-1 ${
+                  visibleRailItems.length === 5 ? 'grid-cols-5' : 'grid-cols-6'
+                }`}
+              >
+                {visibleRailItems.map(({ id, icon: Icon }) => {
                   const active = activeTab === id;
                   return (
                     <button

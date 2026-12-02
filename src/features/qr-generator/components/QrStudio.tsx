@@ -8,6 +8,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
+import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   BarChart3,
@@ -69,6 +70,14 @@ import { StaticDynamicToggle } from './StaticDynamicToggle';
 
 const GEO_CACHE_KEY = 'pureqr_is_thai_ip';
 
+const DesignWorkspaceModal = dynamic(
+  () =>
+    import('@/features/design-workspace/components/DesignWorkspaceModal').then(
+      (mod) => mod.DesignWorkspaceModal
+    ),
+  { ssr: false }
+);
+
 export function QrStudio() {
   const t = useTranslations('studio');
   const locale = useLocale();
@@ -98,6 +107,7 @@ export function QrStudio() {
   const [dynamicModalOpen, setDynamicModalOpen] = useState(false);
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [activeExportFormat, setActiveExportFormat] =
     useState<ExportFormat>('png');
   const [exportResult, setExportResult] = useState<ExportResult | null>(null);
@@ -200,6 +210,9 @@ export function QrStudio() {
       setQrMode('static');
       setActiveType('prank');
     }
+    if (params.get('canvas') === '1') {
+      setWorkspaceOpen(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -214,7 +227,7 @@ export function QrStudio() {
       buildQrPayload(
         activeType,
         formState,
-        origin || 'https://scanme-qr.vercel.app',
+        origin || 'https://qreating.app',
         locale
       ),
     [activeType, formState, origin, locale]
@@ -223,7 +236,7 @@ export function QrStudio() {
 
   const activeDynamicShortUrl = useMemo(() => {
     if (!activeDynamicQr) return '';
-    return `${origin || 'https://scanme-qr.vercel.app'}/r/${activeDynamicQr.slug}`;
+    return `${origin || 'https://qreating.app'}/r/${activeDynamicQr.slug}`;
   }, [activeDynamicQr, origin]);
 
   const effectivePayload =
@@ -305,14 +318,19 @@ export function QrStudio() {
     }
   };
 
-  const handleSaveToAccount = async () => {
+  const handleSaveToAccount = async (
+    customLabel?: string
+  ): Promise<boolean> => {
     if (!user) {
       openAuthModal('register');
-      return;
+      return false;
     }
 
     const payloadToSave = effectivePayload.trim() || DEFAULT_QR_FALLBACK_URL;
+    const trimmedCustom =
+      typeof customLabel === 'string' ? customLabel.trim() : '';
     const finalLabel =
+      trimmedCustom ||
       saveLabel.trim() ||
       `${activeType.toUpperCase()} — ${payloadToSave.slice(0, 36)}`;
 
@@ -332,7 +350,9 @@ export function QrStudio() {
         setSaveLabel('');
         setSavedFeedback(true);
         window.setTimeout(() => setSavedFeedback(false), 2500);
+        return true;
       }
+      return false;
     } finally {
       setIsSaving(false);
     }
@@ -652,6 +672,7 @@ export function QrStudio() {
                 onReset={handleResetStyle}
                 activeTemplateId={activeTemplateId}
                 onApplyTemplate={handleApplyTemplate}
+                onOpenDesignWorkspace={() => setWorkspaceOpen(true)}
               />
 
               {/* Live Scannability & Contrast Meter (Desktop visible; compact on mobile) */}
@@ -693,7 +714,7 @@ export function QrStudio() {
                     {downloadMenuOpen && (
                       <div
                         role="menu"
-                        className="absolute inset-x-0 bottom-full z-30 mb-2 overflow-hidden rounded-2xl border border-orange-100 bg-white p-2 shadow-xl shadow-orange-950/10 lg:bottom-auto lg:top-full lg:mb-0 lg:mt-2"
+                        className="absolute inset-x-0 bottom-full z-50 mb-2 overflow-hidden rounded-2xl border border-orange-100 bg-white p-2 shadow-xl shadow-orange-950/10 lg:bottom-auto lg:top-full lg:mb-0 lg:mt-2"
                       >
                         <p className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
                           {t('preview.export.chooseFormat')}
@@ -764,7 +785,7 @@ export function QrStudio() {
                     <button
                       type="button"
                       disabled={isSaving}
-                      onClick={handleSaveToAccount}
+                      onClick={() => void handleSaveToAccount()}
                       title={t('saveToAccount')}
                       aria-label={t('saveToAccount')}
                       className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border transition lg:hidden ${
@@ -797,7 +818,7 @@ export function QrStudio() {
                     <button
                       type="button"
                       disabled={isSaving}
-                      onClick={handleSaveToAccount}
+                      onClick={() => void handleSaveToAccount()}
                       className={`flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                         savedFeedback
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
@@ -842,6 +863,7 @@ export function QrStudio() {
             onReset={handleResetStyle}
             activeTemplateId={activeTemplateId}
             onApplyTemplate={handleApplyTemplate}
+            onOpenDesignWorkspace={() => setWorkspaceOpen(true)}
           />
         </div>
       </div>
@@ -873,6 +895,36 @@ export function QrStudio() {
         exportResult={exportResult}
         onClose={() => setDownloadModalOpen(false)}
       />
+
+      {/* Full-Viewport Freeform Canva-Style Design Workspace */}
+      {workspaceOpen && (
+        <DesignWorkspaceModal
+          isOpen={workspaceOpen}
+          onClose={() => {
+            setWorkspaceOpen(false);
+            if (typeof window !== 'undefined') {
+              const url = new URL(window.location.href);
+              if (url.searchParams.has('canvas')) {
+                url.searchParams.delete('canvas');
+                window.history.replaceState({}, '', url.toString());
+              }
+            }
+          }}
+          payload={effectivePayload}
+          activeType={activeType}
+          onSelectType={setActiveType}
+          formState={formState}
+          onFormChange={handleFormChange}
+          showPromptPay={isThaiIp}
+          isLoggedIn={Boolean(user)}
+          onSaveToAccount={handleSaveToAccount}
+          styleConfig={styleConfig}
+          onStyleChange={setStyleConfig}
+          onResetStyle={handleResetStyle}
+          activeTemplateId={activeTemplateId}
+          onApplyQrTemplate={handleApplyTemplate}
+        />
+      )}
     </div>
   );
 }

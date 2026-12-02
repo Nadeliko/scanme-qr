@@ -36,7 +36,7 @@
     "forms": {
       "url": {
         "label": "Website URL",
-        "placeholder": "https://scanme-qr.vercel.app",
+        "placeholder": "https://qreating.app",
         "hint": "Direct link encoded straight into the QR code — works permanently."
       },
       "wifi": {
@@ -259,7 +259,12 @@
         "frame": "Frames",
         "imageQr": "Art QR",
         "reset": "Reset",
-        "close": "Close panel"
+        "close": "Close panel",
+        "design": "Canvas",
+        "data": "QR Data"
+      },
+      "data": {
+        "title": "QR Type & Data"
       }
     },
     "preview": {
@@ -1012,9 +1017,262 @@
         "swapping": "WAIT — pads are swapping!!",
         "yourTurn": "Your turn! Repeat the letters!",
         "swapHint": "Remember the LETTERS (A/B/C/D) — 2 pads swap before your turn!",
-        "swapEverySecHint": "Remember the LETTERS (A/B/C/D) — pads swap positions EVERY 1 SECOND!",
-        "wrongOrder": "Wrong pad! Back to Round 1."
+        "swapEverySecHint": "Remember the order of A / B / C / D",
+        "wrongOrder": "Wrong pad! Back to Round 1.",
+        "readyStatus": "Get ready...",
+        "readyTitle": "Memorize {count} Letters",
+        "readyDesc": "Watch the flashing order closely",
+        "startButton": "Ready, Start!"
       }
+    }
+  },
+  "workspace": {
+    "title": "QReating Workspace",
+    "workspaceBadge": "Canvas",
+    "back": "Back",
+    "qrDataButton": "QR Data",
+    "qrDataModalTitle": "Edit QR Type & Data",
+    "qrDataDone": "Done",
+    "saveButton": "Save",
+    "saveModal": {
+      "title": "Save QR to Account",
+      "nameLabel": "QR Name / Label",
+      "namePlaceholder": "e.g. Cafe Wi-Fi, Shop PromptPay...",
+      "loginHint": "Sign in or create a free account to save this QR.",
+      "cancel": "Cancel",
+      "saveAction": "Save QR",
+      "saving": "Saving...",
+      "saved": "Saved!"
+    },
+    "downloadModal": {
+      "title": "Your Design is Ready!",
+      "subtitle": "Tap the button below to save the file to your device (or press & hold the image).",
+      "downloadNow": "Save File to Device",
+      "close": "Close"
+    },
+    "canvasHint": "Space + Drag to pan • Wheel to zoom • Ctrl+Z Undo • Arrows to nudge",
+    "toolbar": {
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Shift+Z)",
+      "panTool": "Pan Canvas (Hold Space)",
+      "zoomOut": "Zoom Out",
+      "zoomIn": "Zoom In",
+      "resetZoom": "Reset to 100%",
+      "fitScreen": "Fit",
+      "editSelected": "Edit",
+      "selectBehind": "Behind",
+      "layers": "Layers",
+      "layersTitle": "Layers (Top → Bottom)",
+      "moreActions": "More actions",
+      "copy": "Copy",
+      "paste": "Paste"
+    },
+    "tabs": {
+      "elements": "Elements",
+      "templates": "Templates",
+      "properties": "Properties"
+    },
+    "mobileDock": {
+      "qr": "QR Style",
+      "edit": "Edit"
+    },
+    "export": {
+      "button": "Export",
+      "exporting": "Exporting...",
+      "pngTransparent": "PNG Transparent (300 DPI)",
+      "pngTransparentDesc": "Auto-cropped with transparent background",
+      "pngWhite": "PNG White BG (300 DPI)",
+      "pngWhiteDesc": "Auto-cropped on crisp white background",
+      "pdf": "Print-Ready PDF (300 DPI)",
+      "pdfDesc": "Sized proportionally to your design"
+    },
+    "elements": {
+      "textGroup": "Text Presets",
+      "heading": "Heading",
+      "subheading": "Subheading",
+      "body": "Body Text",
+      "pillLabel": "Pill Label",
+      "shapesGroup": "Shapes & Cards",
+      "roundedCard": "Rounded Card",
+      "borderFrame": "Border Frame",
+      "circle": "Circle",
+      "pillBadge": "Pill Badge",
+      "divider": "Divider",
+      "stickersGroup": "Icons & Stickers",
+      "stickers": {
+        "wifi": "Wi-Fi",
+        "coffee": "Coffee",
+        "utensils": "Menu",
+        "wallet": "Pay",
+        "social": "Social",
+        "arrow": "Arrow",
+        "sparkle": "Sparkle",
+        "heart": "Heart",
+        "star": "Star",
+        "pin": "Location",
+        "phone": "Phone",
+        "gift": "Gift",
+        "crown": "VIP",
+        "scanme": "SCAN ME"
+      },
+      "uploadGroup": "Upload Brand Logo / Image",
+      "uploadButton": "Upload PNG / JPG",
+      "filters": {
+        "all": "All",
+        "frames": "Frames",
+        "text": "Text",
+        "shapes": "Shapes",
+        "stickers": "Stickers",
+        "logos": "Brand Logos"
+      },
+      "photoFramesGroup": "Photo Frames (Auto-Clip)",
+      "photoFramesHint": "Tap to add a frame, then upload or drag a photo into it",
+      "photoFrames": {
+        "none": "Original",
+        "rounded": "Rounded",
+        "circle": "Circle",
+        "arch": "Arch",
+        "hexagon": "Hexagon",
+        "star": "Star",
+        "heart": "Heart",
+        "diamond": "Diamond",
+        "pill": "Pill"
+      },
+      "promoStamp": "20% OFF!",
+      "priceTag": ".99",
+      "dashedCard": "Dashed Card",
+      "ring": "Ring",
+      "triangle": "Triangle",
+      "star": "Star",
+      "dashedLine": "Dashed Line",
+      "brandLogosGroup": "Built-in Brand Logos",
+      "square": "Square",
+      "diamond": "Diamond",
+      "pentagon": "Pentagon",
+      "hexagon": "Hexagon",
+      "showMore": "More (+{count})",
+      "showLess": "Less"
+    },
+    "templates": {
+      "subtitle": "Every element spawns unlocked — move, recolor, edit, or delete piece-by-piece.",
+      "categories": {
+        "all": "All",
+        "cafe": "Cafe & Menu",
+        "payment": "Pay & Tip",
+        "social": "Social & Promo",
+        "business": "Business & Event"
+      },
+      "items": {
+        "qr-only": {
+          "name": "QR Only (Blank)",
+          "desc": "Start with only your live QR code"
+        },
+        "minimal-card": {
+          "name": "Minimalist Card",
+          "desc": "White rounded card + accent bar"
+        },
+        "cafe-wifi": {
+          "name": "Cafe Wi-Fi",
+          "desc": "Wi-Fi badge + Network & Password"
+        },
+        "restaurant-menu": {
+          "name": "Digital Menu",
+          "desc": "Table menu standee + utensils"
+        },
+        "coffee-craft": {
+          "name": "Artisan Coffee",
+          "desc": "Warm espresso card + roast header"
+        },
+        "hotel-wifi": {
+          "name": "Hotel / Guest Wi-Fi",
+          "desc": "Minimalist navy & gold room Wi-Fi"
+        },
+        "payment-standee": {
+          "name": "Payment Standee",
+          "desc": "Scan to Pay + PromptPay label"
+        },
+        "promptpay-gold": {
+          "name": "PromptPay Gold",
+          "desc": "Navy & gold Thai payment standee"
+        },
+        "tip-jar": {
+          "name": "Tip Jar / Support",
+          "desc": "Warm card + heart icon + thanks"
+        },
+        "delivery-order": {
+          "name": "Order & Delivery",
+          "desc": "Scan to order fast + takeaway badge"
+        },
+        "social-promo": {
+          "name": "Social Promo",
+          "desc": "Bold headline + curved arrow"
+        },
+        "line-oa": {
+          "name": "Add LINE OA",
+          "desc": "LINE green card + Add Friend CTA"
+        },
+        "ig-follow": {
+          "name": "Follow Instagram",
+          "desc": "Pink-orange IG card + handle badge"
+        },
+        "google-review": {
+          "name": "5-Star Review",
+          "desc": "5 stars + review invite card"
+        },
+        "flash-sale": {
+          "name": "Flash Sale 20%",
+          "desc": "Bold orange discount banner"
+        },
+        "business-card": {
+          "name": "Business Card",
+          "desc": "Sleek dark horizontal card"
+        },
+        "event-pass": {
+          "name": "Event VIP Pass",
+          "desc": "Dashed ticket + VIP badge"
+        }
+      },
+      "tabCanvas": "Canvas Layouts",
+      "tabQrStyles": "QR Styles (32)"
+    },
+    "properties": {
+      "emptyTitle": "No element selected",
+      "emptyDesc": "Click any text, shape, or icon on the canvas to customize colors, fonts, and layers.",
+      "qrSelectedTitle": "Live QR Code Selected",
+      "qrSelectedDesc": "Use the QR customization controls to edit colors, shapes, logo, or frame — it syncs live!",
+      "fontFamily": "Font Family (Thai + EN)",
+      "fontSize": "Font Size",
+      "style": "Style",
+      "fillColor": "Fill / Text Color",
+      "strokeColor": "Stroke Color",
+      "cornerRadius": "Corner Radius",
+      "opacity": "Opacity",
+      "bringForward": "Bring Forward",
+      "sendBackward": "Send Backward",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "strokeWidth": "Border Width",
+      "noBorder": "No Border",
+      "noFill": "No Fill",
+      "layerGroup": "Layer Order",
+      "alignGroup": "Quick Align",
+      "centerH": "Center H",
+      "centerV": "Center V",
+      "actionsGroup": "Object Actions",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "photoFrameTitle": "Photo Frame",
+      "cropTitle": "Crop & Photo Frame",
+      "resetCrop": "Reset",
+      "insertPhoto": "Insert Photo into Frame",
+      "replacePhoto": "Replace Photo",
+      "dragDropFrameHint": "Or drag any uploaded photo onto this frame",
+      "frameShape": "Frame Shape (Auto-Clip)",
+      "cropAspect": "Aspect Ratio",
+      "aspectAuto": "Free",
+      "cropZoom": "Zoom in Frame",
+      "cropPanX": "Position Left / Right",
+      "cropPanY": "Position Up / Down"
     }
   }
 }

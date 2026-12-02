@@ -80,14 +80,14 @@ async function buildRawQrSvgBlob(
 }
 
 /**
- * Rasterizes the vector SVG (or Artistic Image QR) directly onto a 2048px+ canvas
+ * Rasterizes the vector SVG (or Artistic Image QR) directly onto a high-res canvas
  * with full support for all 9 print-ready frame styles, subtitles, radius & border width.
  */
 async function buildFramedHighResCanvas(
   payload: string,
-  style: QrStyleConfig
+  style: QrStyleConfig,
+  qrSize = PNG_EXPORT_SIZE
 ): Promise<HTMLCanvasElement> {
-  const qrSize = PNG_EXPORT_SIZE;
 
   let sourceDrawable: CanvasImageSource;
   if (style.imageQrDataUrl) {
@@ -616,6 +616,15 @@ export async function generateExportFile(
     blobUrl: URL.createObjectURL(pdfBlob),
     filename: `${baseFilename}.pdf`,
   };
+}
+
+export async function renderQrToDataUrl(
+  payload: string,
+  style: QrStyleConfig,
+  size = 1024
+): Promise<string> {
+  const canvas = await buildFramedHighResCanvas(payload, style, size);
+  return canvas.toDataURL('image/png');
 }
 
 export function triggerBrowserDownload(blobUrl: string, filename: string): void {

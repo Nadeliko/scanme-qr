@@ -262,6 +262,64 @@ function srgbChannelToLinear(channel255: number): number {
     : Math.pow((srgb + 0.055) / 1.055, 2.4);
 }
 
+async function drawCenterLogo(
+  ctx: CanvasRenderingContext2D,
+  canvasSize: number,
+  gridSize: number,
+  style: QrStyleConfig,
+  bgColor: string
+): Promise<void> {
+  if (!style.logoDataUrl) return;
+  try {
+    const logoImg = await loadImage(style.logoDataUrl);
+    // Keep within ECC-H safe bounds so Artistic Image QR stays scannable
+    const logoFraction = Math.min(0.36, Math.max(0.16, style.logoSize || 0.28));
+    const maxBox = gridSize * logoFraction;
+    const pad = Math.round(((style.logoMargin ?? 6) * canvasSize) / 240);
+
+    const imgW = logoImg.naturalWidth || logoImg.width || 1;
+    const imgH = logoImg.naturalHeight || logoImg.height || 1;
+    const ratio = imgW / imgH;
+
+    let drawW = maxBox;
+    let drawH = maxBox;
+    if (ratio > 1) {
+      drawH = maxBox / ratio;
+    } else if (ratio < 1) {
+      drawW = maxBox * ratio;
+    }
+
+    const boxW = drawW + pad * 2;
+    const boxH = drawH + pad * 2;
+    const boxX = (canvasSize - boxW) / 2;
+    const boxY = (canvasSize - boxH) / 2;
+    const radius = Math.min(boxW, boxH) * 0.22;
+
+    ctx.save();
+    if (style.logoHideDots) {
+      ctx.fillStyle = bgColor || '#ffffff';
+      drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, radius);
+      ctx.fill();
+    }
+
+    const imgX = (canvasSize - drawW) / 2;
+    const imgY = (canvasSize - drawH) / 2;
+    drawRoundedRectPath(
+      ctx,
+      imgX,
+      imgY,
+      drawW,
+      drawH,
+      Math.max(4, radius - pad * 0.4)
+    );
+    ctx.clip();
+    ctx.drawImage(logoImg, imgX, imgY, drawW, drawH);
+    ctx.restore();
+  } catch {
+    // Ignore failed logo load and keep QR intact
+  }
+}
+
 function measureRenderedModuleContrast(
   ctx: CanvasRenderingContext2D,
   size: number,
@@ -476,6 +534,8 @@ export async function renderImageQrToCanvas(
       cornerDotType
     );
 
+    await drawCenterLogo(ctx, size, gridSize, style, '#ffffff');
+
     return measureRenderedModuleContrast(ctx, size, qr, gridOffset, cellSize);
   }
 
@@ -543,6 +603,8 @@ export async function renderImageQrToCanvas(
     cornerSquareType,
     cornerDotType
   );
+
+  await drawCenterLogo(ctx, size, gridSize, style, bgColor);
 
   return measureRenderedModuleContrast(ctx, size, qr, gridOffset, cellSize);
 }

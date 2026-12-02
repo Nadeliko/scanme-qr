@@ -321,7 +321,7 @@ export function DynamicQrDetailView({ id }: DynamicQrDetailViewProps) {
   }
 
   const { item, stats, recentScans } = payload;
-  const shortUrl = `${origin || 'https://scanme-qr.vercel.app'}/r/${item.slug}`;
+  const shortUrl = `${origin || 'https://qreating.app'}/r/${item.slug}`;
   const maxDaily = Math.max(1, ...stats.dailyScans.map((d) => d.count));
 
   return (

@@ -113,7 +113,7 @@ export function buildWhatsAppPayload(input: WhatsAppPayloadInput): string {
 export function buildQrPayload(
   type: QrContentType,
   state: QrFormState,
-  origin = 'https://scanme-qr.vercel.app',
+  origin = 'https://qreating.app',
   locale = 'en'
 ): string {
   switch (type) {

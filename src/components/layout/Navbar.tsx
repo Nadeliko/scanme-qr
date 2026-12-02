@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
+import { QReatingLogo } from '@/components/brand/QReatingLogo';
 import { FEATURE_FLAGS } from '@/config/features';
 import { useAuth } from '@/features/auth/AuthContext';
 import { Link, usePathname, useRouter, type AppLocale } from '@/i18n/routing';
@@ -119,11 +120,9 @@ export function Navbar() {
             href="/"
             className="flex items-center gap-2.5 font-bold tracking-tight text-zinc-900"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm shadow-orange-500/25">
-              <QrCode className="h-5 w-5" />
-            </span>
+            <QReatingLogo className="h-9 w-9 shrink-0" />
             <span className="text-lg font-extrabold tracking-tight sm:text-xl">
-              <span className="text-orange-600">QR</span>eating
+              <span className="text-[#FE3501]">QR</span>eating
             </span>
           </Link>
         </div>

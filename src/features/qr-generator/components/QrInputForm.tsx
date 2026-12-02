@@ -12,6 +12,7 @@ interface QrInputFormProps {
     type: K,
     nextValue: QrFormState[K]
   ) => void;
+  compact?: boolean;
 }
 
 const INPUT_CLASS =
@@ -21,6 +22,7 @@ export function QrInputForm({
   activeType,
   formState,
   onChange,
+  compact = false,
 }: QrInputFormProps) {
   const t = useTranslations('studio.forms');
 
@@ -457,6 +459,7 @@ export function QrInputForm({
         <PrankLockForm
           value={formState.prank}
           onChange={(next) => onChange('prank', next)}
+          compact={compact}
         />
       );
   }

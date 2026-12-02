@@ -15,7 +15,7 @@ function getGoogleOAuthConfig() {
 }
 
 /**
- * Initiates direct Google OAuth on our own domain (e.g. scanme-qr.vercel.app)
+ * Initiates direct Google OAuth on our own domain (e.g. qreating.app)
  * so Google displays our domain instead of *.supabase.co, while still signing into Supabase Auth
  * via `signInWithIdToken` in /api/auth/google/callback.
  */
