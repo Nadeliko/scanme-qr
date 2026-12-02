@@ -631,6 +631,7 @@
     },
     "tabs": {
       "overview": "Overview",
+      "support": "Support",
       "prank": "Prank Games",
       "members": "Members",
       "qrs": "All Saved QRs",
@@ -778,6 +779,7 @@
     "links": {
       "generator": "Generator",
       "scanner": "Scan QR",
+      "support": "Support",
       "about": "About",
       "privacy": "Privacy Policy",
       "terms": "Terms"
@@ -1283,6 +1285,106 @@
       "cropZoom": "Zoom in Frame",
       "cropPanX": "Position Left / Right",
       "cropPanY": "Position Up / Down"
+    }
+  },
+  "support": {
+    "badge": "QReating Help Center",
+    "title": "How can we help?",
+    "subtitle": "Report a bug, ask about QR creation or Canvas design, or reach our team directly.",
+    "categories": {
+      "bug": {
+        "label": "Bug / Site Issue",
+        "desc": "Something isn't working properly"
+      },
+      "qr_scan": {
+        "label": "QR / Scanning",
+        "desc": "QR generation or camera scan issue"
+      },
+      "canvas": {
+        "label": "Canvas / Export",
+        "desc": "Design editor, fonts, or PNG/PDF"
+      },
+      "account": {
+        "label": "Account / Login",
+        "desc": "Google sign-in or saved QRs"
+      },
+      "business": {
+        "label": "Business / Feedback",
+        "desc": "Partnerships, ads, or ideas"
+      }
+    },
+    "status": {
+      "open": "Open",
+      "in_progress": "In Progress",
+      "resolved": "Resolved"
+    },
+    "form": {
+      "step1": "1. Choose a topic",
+      "step2": "2. Tell us what happened",
+      "nameLabel": "Your Name (Optional)",
+      "namePlaceholder": "e.g. Alex",
+      "emailLabel": "Reply Email",
+      "emailPlaceholder": "you@example.com",
+      "subjectLabel": "Subject",
+      "subjectPlaceholder": "Short summary of your issue...",
+      "messageLabel": "Details",
+      "messagePlaceholder": "Describe what happened, your device/browser, or steps to reproduce...",
+      "pageUrlLabel": "Page URL (Optional)",
+      "pageUrlPlaceholder": "e.g. https://qreating.app/en",
+      "attachmentsLabel": "Screenshots (Optional)",
+      "addImages": "Add Images",
+      "submit": "Send Support Request",
+      "submitting": "Sending...",
+      "errorGeneric": "Could not send your request. Please try again or email us directly."
+    },
+    "success": {
+      "title": "We received your request!",
+      "desc": "Our team will review it and get back to you via email as soon as possible.",
+      "ticketCodeLabel": "Your Ticket ID",
+      "newTicket": "Submit another request"
+    },
+    "directEmail": {
+      "title": "Direct Contact Email",
+      "responseTime": "Official QReating Support",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "quickFaq": {
+      "title": "Quick Answers",
+      "q1": {
+        "q": "My QR code won't scan — what should I check?",
+        "a": "Ensure high contrast (dark dots on a light background) and keep logo size moderate."
+      },
+      "q2": {
+        "q": "How do I save Canvas designs on iPhone / Android?",
+        "a": "Tap Export → choose PNG or PDF → tap Download in the confirmation popup."
+      },
+      "q3": {
+        "q": "Do my static QR codes ever expire?",
+        "a": "Never! All static QR codes generated on QReating work permanently for free."
+      }
+    },
+    "myTickets": {
+      "title": "My Support Requests",
+      "loading": "Loading tickets...",
+      "empty": "You haven't submitted any support requests yet.",
+      "adminReplyLabel": "Reply from QReating Support"
+    },
+    "admin": {
+      "tableMissingTitle": "Support table not created in Supabase yet",
+      "tableMissingDesc": "Run Section 5 (support_tickets) from supabase/schema.sql inside Supabase SQL Editor to enable support tickets.",
+      "filterAll": "All",
+      "allCategories": "All Topics",
+      "searchPlaceholder": "Search code, email, subject...",
+      "emptyTitle": "No support tickets found",
+      "emptyDesc": "New user reports from /support will appear here immediately.",
+      "emailReply": "Reply via Email",
+      "delete": "Delete ticket",
+      "replyLabel": "Admin Reply / Resolution Note (visible to logged-in user)",
+      "replyPlaceholder": "Write a reply or status update...",
+      "statusLabel": "Ticket Status",
+      "saveUpdate": "Save Update",
+      "saved": "Saved!"
     }
   }
 }

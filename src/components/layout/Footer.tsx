@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { ShieldCheck } from 'lucide-react';
+import { QReatingLogo } from '@/components/brand/QReatingLogo';
 import { Link } from '@/i18n/routing';
 
 export function Footer() {
@@ -10,7 +10,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-center sm:px-6 md:flex-row md:text-left">
         <div className="space-y-1">
           <div className="flex items-center justify-center gap-2 text-xs font-semibold text-zinc-800 md:justify-start">
-            <ShieldCheck className="h-4 w-4 text-orange-500" />
+            <QReatingLogo className="h-5 w-5 shrink-0" />
             <span>{t('tagline')}</span>
           </div>
           <p className="text-xs text-zinc-500">{t('privacy')}</p>
@@ -25,6 +25,9 @@ export function Footer() {
           </Link>
           <Link href="/scan" className="transition hover:text-zinc-900">
             {t('links.scanner')}
+          </Link>
+          <Link href="/support" className="font-semibold text-orange-600 transition hover:text-orange-700">
+            {t('links.support')}
           </Link>
           <Link href="/about" className="transition hover:text-zinc-900">
             {t('links.about')}

@@ -4,7 +4,7 @@ export const SITE_CONFIG = {
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://qreating.app'
   ).replace(/\/+$/, ''),
   contactEmail:
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'phattana.dev@gmail.com',
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'support@qreating.app',
   googleSiteVerification:
     process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || '',
   adsense: {

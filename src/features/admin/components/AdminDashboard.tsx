@@ -28,10 +28,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { QrContentType } from '@/features/qr-generator/types';
+import { AdminSupportPanel } from '@/features/support/components/AdminSupportPanel';
 import { Link } from '@/i18n/routing';
 import type { AdminOverviewPayload } from '../types';
 
-type AdminTab = 'overview' | 'dynamic' | 'prank' | 'members' | 'qrs';
+type AdminTab = 'overview' | 'support' | 'dynamic' | 'prank' | 'members' | 'qrs';
 
 export function AdminDashboard() {
   const t = useTranslations('admin');
@@ -45,6 +46,7 @@ export function AdminDashboard() {
   );
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [openSupportCount, setOpenSupportCount] = useState<number | null>(null);
 
   const [memberQuery, setMemberQuery] = useState('');
   const [qrQuery, setQrQuery] = useState('');
@@ -286,11 +288,16 @@ export function AdminDashboard() {
       {/* Section Tabs */}
       <div
         role="tablist"
-        className="mt-7 inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1"
+        className="mt-7 inline-flex flex-wrap items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1"
       >
         {(
           [
             { id: 'overview', label: t('tabs.overview'), count: null },
+            {
+              id: 'support',
+              label: t('tabs.support'),
+              count: openSupportCount,
+            },
             {
               id: 'dynamic',
               label: t('tabs.dynamic'),
@@ -1090,6 +1097,10 @@ export function AdminDashboard() {
             )}
           </section>
         </div>
+      )}
+      {/* TAB: Support Tickets Management */}
+      {activeTab === 'support' && (
+        <AdminSupportPanel onOpenCountChange={setOpenSupportCount} />
       )}
     </div>
   );

@@ -9,13 +9,13 @@ import {
   ExternalLink,
   Flame,
   Lock,
-  QrCode,
   Sparkles,
   Trophy,
   Unlock,
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { QReatingLogo } from '@/components/brand/QReatingLogo';
 import { AdSlot } from '@/components/monetization/AdSlot';
 import { Link, usePathname, useRouter, type AppLocale } from '@/i18n/routing';
 import { trackEvent } from '@/lib/analytics/trackEvent';
@@ -356,10 +356,10 @@ export function PrankPlayerView() {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm shadow-orange-500/20"
+              className="flex h-8 w-8 items-center justify-center transition hover:scale-105"
               aria-label="QReating"
             >
-              <QrCode className="h-4 w-4" />
+              <QReatingLogo className="h-8 w-8 shrink-0" />
             </Link>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
               {unlocked ? (

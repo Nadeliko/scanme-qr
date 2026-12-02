@@ -119,4 +119,41 @@ create table if not exists public.dynamic_qr_scans (
 create index if not exists idx_dynamic_qr_scans_qr_time
   on public.dynamic_qr_scans (qr_id, scanned_at desc);
 
+-- 5. User Support Tickets (Public submission + Member history + Admin management)
+create table if not exists public.support_tickets (
+  id uuid primary key default gen_random_uuid(),
+  ticket_code text not null unique,
+  user_id uuid references auth.users (id) on delete set null,
+  name text not null default '',
+  email text not null,
+  category text not null check (category in ('bug', 'qr_scan', 'canvas', 'account', 'business')),
+  subject text not null,
+  message text not null,
+  page_url text not null default '',
+  locale text not null default 'th',
+  status text not null default 'open' check (status in ('open', 'in_progress', 'resolved')),
+  admin_reply text not null default '',
+  attachments jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.support_tickets
+  add column if not exists attachments jsonb not null default '[]'::jsonb;
+
+create index if not exists idx_support_tickets_status_created
+  on public.support_tickets (status, created_at desc);
+
+create index if not exists idx_support_tickets_user_created
+  on public.support_tickets (user_id, created_at desc);
+
+alter table public.support_tickets enable row level security;
+
+drop policy if exists "Users can view own support tickets" on public.support_tickets;
+create policy "Users can view own support tickets"
+  on public.support_tickets
+  for select
+  using (auth.uid() = user_id);
+
+
 alter table public.dynamic_qr_scans enable row level security;

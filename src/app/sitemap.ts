@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SITE_CONFIG } from '@/config/site';
 import { routing } from '@/i18n/routing';
 
-const PUBLIC_PATHS = ['', '/scan', '/about', '/privacy', '/terms'] as const;
+const PUBLIC_PATHS = ['', '/scan', '/support', '/about', '/privacy', '/terms'] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

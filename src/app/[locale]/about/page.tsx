@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ArrowLeft, Mail, QrCode } from 'lucide-react';
+import { ArrowLeft, Mail } from 'lucide-react';
+import { QReatingLogo } from '@/components/brand/QReatingLogo';
 import { SITE_CONFIG } from '@/config/site';
 import { Link } from '@/i18n/routing';
 
@@ -24,9 +25,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-studio sm:p-10">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-900 text-white">
-          <QrCode className="h-5 w-5" />
-        </div>
+        <QReatingLogo className="h-11 w-11" />
 
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
           {t('about.title')}

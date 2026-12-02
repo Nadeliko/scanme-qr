@@ -365,8 +365,10 @@ export function Navbar() {
           aria-label="Show navigation bar"
           className="fixed left-1/2 top-2 z-40 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-orange-200 bg-white/95 px-3.5 py-1.5 text-xs font-bold text-orange-600 shadow-md shadow-orange-950/10 backdrop-blur-md transition hover:bg-orange-50 active:scale-95"
         >
-          <QrCode className="h-3.5 w-3.5 text-orange-500" />
-          <span>QReating</span>
+          <QReatingLogo className="h-4 w-4 shrink-0" />
+          <span className="font-extrabold text-zinc-900">
+            <span className="text-[#FE3501]">QR</span>eating
+          </span>
           <ChevronDown className="h-3.5 w-3.5" />
         </button>
       )}
