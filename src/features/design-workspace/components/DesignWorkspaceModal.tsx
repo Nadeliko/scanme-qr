@@ -83,6 +83,8 @@ import { renderQrToDataUrl } from '@/features/qr-generator/utils/exportQr';
 import { usePathname, useRouter, type AppLocale } from '@/i18n/routing';
 import { trackEvent } from '@/lib/analytics/trackEvent';
 import {
+  ensureAllCatalogFontsRequested,
+  ensureFontLoaded,
   ensureWorkspaceFontsLoaded,
   WORKSPACE_STICKERS,
   type StickerIconId,
@@ -93,6 +95,7 @@ import {
   type WorkspaceExportResult,
 } from '../exportCanvas';
 import {
+  buildShapeSvgPath,
   DEFAULT_PHOTO_FRAME_STATE,
   PHOTO_FRAME_SHAPES,
   renderCroppedPhotoDataUrl,
@@ -114,17 +117,18 @@ import {
 } from '../templates';
 import {
   LIVE_QR_OBJECT_ID,
+  resolveLocalScriptCode,
   SERIALIZED_CUSTOM_PROPS,
   WORKSPACE_FONTS,
   type MobileDockTab,
   type ModularTemplateCategory,
   type ModularTemplateId,
-  type PhotoCropAspect,
   type PhotoFrameShape,
   type PhotoFrameState,
   type SelectedObjectProps,
   type WorkspaceSidebarTab,
 } from '../types';
+import { PhotoCropModal } from './PhotoCropModal';
 
 interface DesignWorkspaceModalProps {
   isOpen: boolean;
@@ -417,6 +421,9 @@ export function DesignWorkspaceModal({
   const [showAllShapes, setShowAllShapes] = useState(false);
   const [showAllStickers, setShowAllStickers] = useState(false);
   const [showAllLogos, setShowAllLogos] = useState(false);
+  const [fontPickerOpen, setFontPickerOpen] = useState(false);
+  const [fontFilterLocalOnly, setFontFilterLocalOnly] = useState(false);
+  const localScriptCode = resolveLocalScriptCode(showPromptPay, locale);
   const [qrDockTab, setQrDockTab] = useState<CustomizeTabKey | null>(null);
   const [mobileDockTab, setMobileDockTab] = useState<MobileDockTab | null>(null);
   const [activeModularTpl, setActiveModularTpl] =
@@ -438,6 +445,10 @@ export function DesignWorkspaceModal({
   const [saveName, setSaveName] = useState('');
   const [isSavingQr, setIsSavingQr] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [cropModalData, setCropModalData] = useState<{
+    photoSrc: string;
+    initialState: PhotoFrameState;
+  } | null>(null);
 
   // Phase 2: Undo/Redo history (max 30 states, QR-sync safe)
   const historyStackRef = useRef<string[]>([]);
@@ -1873,6 +1884,35 @@ export function DesignWorkspaceModal({
     await replaceObjectWithRenderedPhoto(active, active.photoSrc, currentCrop);
   };
 
+  const handleOpenCropModal = () => {
+    const canvas = fabricRef.current;
+    const active = canvas?.getActiveObject() as
+      | WorkspaceFabricObject
+      | undefined;
+    if (!active?.photoSrc) return;
+    setCropModalData({
+      photoSrc: active.photoSrc,
+      initialState: {
+        ...DEFAULT_PHOTO_FRAME_STATE,
+        ...(active.photoCrop ?? {}),
+      },
+    });
+  };
+
+  const handleApplyCropModal = async (
+    nextState: PhotoFrameState,
+    nextPhotoSrc?: string
+  ) => {
+    const canvas = fabricRef.current;
+    const active = canvas?.getActiveObject() as
+      | WorkspaceFabricObject
+      | undefined;
+    const source = nextPhotoSrc ?? active?.photoSrc ?? cropModalData?.photoSrc;
+    setCropModalData(null);
+    if (!active || !source) return;
+    await replaceObjectWithRenderedPhoto(active, source, nextState);
+  };
+
   const handleFramePhotoUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -1964,6 +2004,18 @@ export function DesignWorkspaceModal({
     canvas.requestRenderAll();
     setSelectedProps(extractObjectProps(active));
     pushHistory(canvas);
+  };
+
+  const handleSelectFont = async (fontId: string) => {
+    await ensureFontLoaded(fontId);
+    updateActiveObject((o) => {
+      const textObj = o as fabric.IText;
+      textObj.set('fontFamily', fontId);
+      if (typeof textObj.initDimensions === 'function') {
+        textObj.initDimensions();
+      }
+    });
+    setFontPickerOpen(false);
   };
 
   const handleToggleLock = () => {
@@ -2724,21 +2776,40 @@ export function DesignWorkspaceModal({
               )}
             </div>
 
-            {/* Insert / Replace Photo Button */}
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-500 px-3 py-2 text-xs font-extrabold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600">
-              <Upload className="h-3.5 w-3.5" />
-              <span>
-                {selectedProps.photoFrameEmpty
-                  ? t('properties.insertPhoto')
-                  : t('properties.replacePhoto')}
-              </span>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={handleFramePhotoUpload}
-                className="hidden"
-              />
-            </label>
+            {/* Camera-App Crop Popup Button + Insert / Replace Photo Button */}
+            {selectedProps.hasEditablePhoto ? (
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleOpenCropModal}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2 text-xs font-extrabold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600"
+                >
+                  <Crop className="h-3.5 w-3.5" />
+                  <span>{t('cropModal.openButton')}</span>
+                </button>
+                <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-orange-200 bg-white px-3 py-2 text-xs font-bold text-orange-700 transition hover:border-orange-400 hover:bg-orange-50">
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>{t('properties.replacePhoto')}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleFramePhotoUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-500 px-3 py-2 text-xs font-extrabold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600">
+                <Upload className="h-3.5 w-3.5" />
+                <span>{t('properties.insertPhoto')}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleFramePhotoUpload}
+                  className="hidden"
+                />
+              </label>
+            )}
 
             {selectedProps.photoFrameEmpty && (
               <p className="text-center text-[10px] text-zinc-500">
@@ -2746,12 +2817,12 @@ export function DesignWorkspaceModal({
               </p>
             )}
 
-            {/* Frame Shape Clipping Selector */}
+            {/* Frame Shape Visual Icon Selector (shows exact silhouette!) */}
             <div>
               <span className="block text-[11px] font-bold text-zinc-600">
                 {t('properties.frameShape')}
               </span>
-              <div className="mt-1.5 grid grid-cols-3 gap-1">
+              <div className="mt-1.5 grid grid-cols-5 gap-1.5">
                 {(
                   [
                     ...(selectedProps.photoFrameEmpty
@@ -2766,146 +2837,200 @@ export function DesignWorkspaceModal({
                     'diamond',
                     'pill',
                   ] as PhotoFrameShape[]
-                ).map((shapeId) => (
-                  <button
-                    key={shapeId}
-                    type="button"
-                    onClick={() => void updateActivePhotoCrop({ shape: shapeId })}
-                    className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${
-                      activePhotoCrop.shape === shapeId
-                        ? 'border-orange-500 bg-orange-500 text-white'
-                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-orange-300'
-                    }`}
-                  >
-                    {t(`elements.photoFrames.${shapeId}`)}
-                  </button>
-                ))}
+                ).map((shapeId) => {
+                  const active = activePhotoCrop.shape === shapeId;
+                  const sw = shapeId === 'pill' ? 32 : shapeId === 'arch' ? 24 : 28;
+                  const sh = shapeId === 'pill' ? 18 : shapeId === 'arch' ? 30 : 28;
+                  const d = buildShapeSvgPath(shapeId, sw, sh);
+                  const label = t(`elements.photoFrames.${shapeId}`);
+                  return (
+                    <button
+                      key={shapeId}
+                      type="button"
+                      title={label}
+                      aria-label={label}
+                      aria-pressed={active}
+                      onClick={() =>
+                        void updateActivePhotoCrop({ shape: shapeId })
+                      }
+                      className={`flex h-11 items-center justify-center rounded-xl border transition ${
+                        active
+                          ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
+                          : 'border-zinc-200 bg-white text-zinc-700 hover:border-orange-400 hover:bg-orange-50/50'
+                      }`}
+                    >
+                      <svg
+                        width={sw}
+                        height={sh}
+                        viewBox={`-2 -2 ${sw + 4} ${sh + 4}`}
+                        aria-hidden="true"
+                      >
+                        <path
+                          d={d}
+                          fill={active ? 'rgba(255,255,255,0.28)' : '#fed7aa'}
+                          stroke={active ? '#ffffff' : '#ea580c'}
+                          strokeWidth="2.2"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-
-            {/* Crop Aspect Ratio + Zoom + Pan X / Pan Y (when photo is loaded) */}
-            {selectedProps.hasEditablePhoto && (
-              <div className="space-y-2.5 border-t border-orange-100 pt-2.5">
-                {(activePhotoCrop.shape === 'none' ||
-                  activePhotoCrop.shape === 'rounded') && (
-                  <div>
-                    <span className="block text-[11px] font-bold text-zinc-600">
-                      {t('properties.cropAspect')}
-                    </span>
-                    <div className="mt-1 grid grid-cols-5 gap-1">
-                      {(
-                        ['auto', '1:1', '4:3', '3:4', '16:9'] as PhotoCropAspect[]
-                      ).map((aspect) => (
-                        <button
-                          key={aspect}
-                          type="button"
-                          onClick={() => void updateActivePhotoCrop({ aspect })}
-                          className={`rounded-lg border py-1 text-[10px] font-bold transition ${
-                            activePhotoCrop.aspect === aspect
-                              ? 'border-orange-500 bg-orange-500 text-white'
-                              : 'border-zinc-200 bg-white text-zinc-700 hover:border-orange-300'
-                          }`}
-                        >
-                          {aspect === 'auto'
-                            ? t('properties.aspectAuto')
-                            : aspect}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Zoom inside Frame */}
-                <div>
-                  <div className="flex justify-between text-[11px] font-bold text-zinc-600">
-                    <span>{t('properties.cropZoom')}</span>
-                    <span className="font-mono">
-                      {Math.round(activePhotoCrop.zoom * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={1}
-                    max={3}
-                    step={0.05}
-                    value={activePhotoCrop.zoom}
-                    onChange={(e) =>
-                      void updateActivePhotoCrop({
-                        zoom: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full accent-orange-500"
-                  />
-                </div>
-
-                {/* Pan Left / Right */}
-                <div>
-                  <div className="flex justify-between text-[11px] font-bold text-zinc-600">
-                    <span>{t('properties.cropPanX')}</span>
-                    <span className="font-mono">{activePhotoCrop.panX}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-100}
-                    max={100}
-                    step={5}
-                    value={activePhotoCrop.panX}
-                    onChange={(e) =>
-                      void updateActivePhotoCrop({
-                        panX: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full accent-orange-500"
-                  />
-                </div>
-
-                {/* Pan Up / Down */}
-                <div>
-                  <div className="flex justify-between text-[11px] font-bold text-zinc-600">
-                    <span>{t('properties.cropPanY')}</span>
-                    <span className="font-mono">{activePhotoCrop.panY}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-100}
-                    max={100}
-                    step={5}
-                    value={activePhotoCrop.panY}
-                    onChange={(e) =>
-                      void updateActivePhotoCrop({
-                        panY: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full accent-orange-500"
-                  />
-                </div>
-              </div>
-            )}
           </div>
         )}
 
         {/* Text Controls */}
-        {selectedProps.kind === 'text' && (
+        {selectedProps.kind === 'text' && (() => {
+          const activeFontDef = WORKSPACE_FONTS.find(
+            (f) => f.id === selectedProps.fontFamily
+          );
+          const localFontCount = localScriptCode
+            ? WORKSPACE_FONTS.filter((f) =>
+                f.scripts.includes(localScriptCode)
+              ).length
+            : 0;
+          const visibleFonts =
+            fontFilterLocalOnly && localScriptCode
+              ? WORKSPACE_FONTS.filter((f) =>
+                  f.scripts.includes(localScriptCode)
+                )
+              : WORKSPACE_FONTS;
+
+          return (
           <div className="space-y-3 rounded-2xl border border-orange-100 bg-orange-50/30 p-3">
             <div>
-              <label className="block text-[11px] font-bold text-zinc-600">
-                {t('properties.fontFamily')}
-              </label>
-              <select
-                value={selectedProps.fontFamily}
-                onChange={(e) =>
-                  updateActiveObject((o) => {
-                    (o as fabric.IText).set('fontFamily', e.target.value);
-                  })
-                }
-                className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 focus:border-orange-500 focus:outline-none"
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-[11px] font-bold text-zinc-600">
+                  {t('properties.fontFamily')} ({WORKSPACE_FONTS.length})
+                </label>
+                {localScriptCode && (
+                  <span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-[9px] font-extrabold text-orange-700">
+                    {t('properties.localBadgeHint', { code: localScriptCode })}
+                  </span>
+                )}
+              </div>
+
+              {/* Canva-style Font Picker Trigger */}
+              <button
+                type="button"
+                onClick={() => {
+                  ensureAllCatalogFontsRequested();
+                  setFontPickerOpen((p) => !p);
+                }}
+                className="mt-1 flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-left transition hover:border-orange-400 focus:border-orange-500 focus:outline-none"
               >
-                {WORKSPACE_FONTS.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
+                <span
+                  className="truncate text-sm font-semibold text-zinc-900"
+                  style={{
+                    fontFamily: `"${selectedProps.fontFamily}", sans-serif`,
+                  }}
+                >
+                  {activeFontDef?.label ?? selectedProps.fontFamily}
+                </span>
+                <span className="flex shrink-0 items-center gap-1">
+                  {(activeFontDef?.scripts ?? ['EN']).map((code) => (
+                    <span
+                      key={code}
+                      className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${
+                        code === localScriptCode
+                          ? 'bg-orange-100 text-orange-700'
+                          : 'bg-zinc-100 text-zinc-500'
+                      }`}
+                    >
+                      {code}
+                    </span>
+                  ))}
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-zinc-400 transition-transform ${
+                      fontPickerOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </span>
+              </button>
+
+              {/* Expandable Font Catalog List with Local Language Filter & Live Preview */}
+              {fontPickerOpen && (
+                <div className="mt-1.5 overflow-hidden rounded-xl border border-orange-200 bg-white shadow-lg">
+                  {localScriptCode && (
+                    <div className="flex items-center gap-1 border-b border-orange-100 bg-orange-50/40 p-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setFontFilterLocalOnly(false)}
+                        className={`flex-1 rounded-lg py-1 text-[10px] font-bold transition ${
+                          !fontFilterLocalOnly
+                            ? 'bg-orange-500 text-white shadow-sm'
+                            : 'text-zinc-600 hover:bg-white'
+                        }`}
+                      >
+                        {t('properties.fontFilterAll', {
+                          count: WORKSPACE_FONTS.length,
+                        })}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFontFilterLocalOnly(true)}
+                        className={`flex-1 rounded-lg py-1 text-[10px] font-bold transition ${
+                          fontFilterLocalOnly
+                            ? 'bg-orange-500 text-white shadow-sm'
+                            : 'text-zinc-600 hover:bg-white'
+                        }`}
+                      >
+                        {t('properties.fontFilterLocal', {
+                          code: localScriptCode,
+                          count: localFontCount,
+                        })}
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="max-h-56 divide-y divide-zinc-100 overflow-y-auto p-1">
+                    {visibleFonts.map((f) => {
+                      const isSelected = selectedProps.fontFamily === f.id;
+                      const supportsLocal = localScriptCode
+                        ? f.scripts.includes(localScriptCode)
+                        : false;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => void handleSelectFont(f.id)}
+                          className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition ${
+                            isSelected
+                              ? 'bg-orange-50 text-orange-800'
+                              : 'text-zinc-800 hover:bg-zinc-50'
+                          }`}
+                        >
+                          <span
+                            className="truncate text-sm font-semibold"
+                            style={{ fontFamily: `"${f.id}", sans-serif` }}
+                          >
+                            {f.label}
+                          </span>
+                          <span className="flex shrink-0 items-center gap-1">
+                            {f.scripts.map((code) => (
+                              <span
+                                key={code}
+                                className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${
+                                  code === localScriptCode && supportsLocal
+                                    ? 'bg-orange-100 text-orange-700'
+                                    : 'bg-zinc-100 text-zinc-500'
+                                }`}
+                              >
+                                {code}
+                              </span>
+                            ))}
+                            {isSelected && (
+                              <Check className="h-3.5 w-3.5 text-orange-600" />
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -3007,7 +3132,8 @@ export function DesignWorkspaceModal({
               ))}
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* Fill & Stroke Colors + No Fill / No Border / Border Width */}
         {selectedProps.kind !== 'image' && (
@@ -3546,6 +3672,17 @@ export function DesignWorkspaceModal({
                 <Pencil className="h-3.5 w-3.5" />
                 <span>{t('toolbar.editSelected')}</span>
               </button>
+
+              {selectedProps.hasEditablePhoto && (
+                <button
+                  type="button"
+                  onClick={handleOpenCropModal}
+                  className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1.5 text-xs font-bold text-orange-700 transition hover:bg-orange-100"
+                >
+                  <Crop className="h-3.5 w-3.5" />
+                  <span>{t('toolbar.cropPhoto')}</span>
+                </button>
+              )}
 
               {/* Icon-only Lock / Unlock Toggle (always visible, no text!) */}
               <button
@@ -4192,6 +4329,19 @@ export function DesignWorkspaceModal({
             </form>
           </div>
         </div>
+      )}
+
+      {/* Mobile-Camera-Style Interactive Photo Crop Popup */}
+      {cropModalData && (
+        <PhotoCropModal
+          isOpen
+          photoSrc={cropModalData.photoSrc}
+          initialState={cropModalData.initialState}
+          onCancel={() => setCropModalData(null)}
+          onApply={(nextState, nextSrc) =>
+            void handleApplyCropModal(nextState, nextSrc)
+          }
+        />
       )}
 
       {/* Post-Download Monetization Modal (same popup as QR Generator page!) */}

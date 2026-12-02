@@ -1065,7 +1065,14 @@
       "layersTitle": "Layers (Top → Bottom)",
       "moreActions": "More actions",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "cropPhoto": "Crop"
+    },
+    "cropModal": {
+      "title": "Crop & Frame Photo",
+      "apply": "Done",
+      "dragHint": "Drag photo to adjust • Pinch or scroll to zoom",
+      "openButton": "Crop / Adjust"
     },
     "tabs": {
       "elements": "Elements",
@@ -1240,7 +1247,10 @@
       "emptyDesc": "Click any text, shape, or icon on the canvas to customize colors, fonts, and layers.",
       "qrSelectedTitle": "Live QR Code Selected",
       "qrSelectedDesc": "Use the QR customization controls to edit colors, shapes, logo, or frame — it syncs live!",
-      "fontFamily": "Font Family (Thai + EN)",
+      "fontFamily": "Font Family",
+      "localBadgeHint": "{code} = Local support",
+      "fontFilterAll": "All ({count})",
+      "fontFilterLocal": "{code} Ready ({count})",
       "fontSize": "Font Size",
       "style": "Style",
       "fillColor": "Fill / Text Color",

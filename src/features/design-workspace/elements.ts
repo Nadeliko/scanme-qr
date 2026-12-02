@@ -1,3 +1,5 @@
+import { WORKSPACE_FONTS } from './types';
+
 export type StickerIconId =
   | 'wifi'
   | 'coffee'
@@ -160,24 +162,28 @@ export const WORKSPACE_STICKERS: StickerIconDef[] = [
   },
 ];
 
-const GOOGLE_FONTS_HREF =
+const CORE_GOOGLE_FONTS_HREF =
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Kanit:wght@400;600;700&family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;600;700&display=swap';
 
-let fontsRequested = false;
+let coreFontsRequested = false;
+let catalogFontsRequested = false;
 
 /**
- * Ensures Thai + English Google Fonts (Prompt, Kanit, Sarabun, Inter) are loaded
+ * Ensures core Thai + English Google Fonts (Prompt, Kanit, Sarabun, Inter) are loaded
  * before rendering text onto the Fabric.js canvas.
  */
 export async function ensureWorkspaceFontsLoaded(): Promise<void> {
   if (typeof document === 'undefined') return;
 
-  if (!fontsRequested && !document.querySelector(`link[data-qreating-fonts]`)) {
-    fontsRequested = true;
+  if (
+    !coreFontsRequested &&
+    !document.querySelector('link[data-qreating-fonts="core"]')
+  ) {
+    coreFontsRequested = true;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = GOOGLE_FONTS_HREF;
-    link.setAttribute('data-qreating-fonts', '1');
+    link.href = CORE_GOOGLE_FONTS_HREF;
+    link.setAttribute('data-qreating-fonts', 'core');
     document.head.appendChild(link);
   }
 
@@ -191,5 +197,44 @@ export async function ensureWorkspaceFontsLoaded(): Promise<void> {
     await document.fonts.ready;
   } catch {
     // Graceful fallback if offline
+  }
+}
+
+/**
+ * Lazily injects the full 24-font Google Fonts stylesheet when the user opens the Font Picker,
+ * so every font previews cleanly in its real typeface without slowing down initial page load.
+ */
+export function ensureAllCatalogFontsRequested(): void {
+  if (typeof document === 'undefined') return;
+  if (
+    catalogFontsRequested ||
+    document.querySelector('link[data-qreating-fonts="catalog"]')
+  ) {
+    return;
+  }
+  catalogFontsRequested = true;
+  const families = WORKSPACE_FONTS.map((f) => `family=${f.googleQuery}`).join(
+    '&'
+  );
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?${families}&display=swap`;
+  link.setAttribute('data-qreating-fonts', 'catalog');
+  document.head.appendChild(link);
+}
+
+/**
+ * Ensures a specific Google Font is downloaded and ready before Fabric.js redraws IText.
+ */
+export async function ensureFontLoaded(fontFamily: string): Promise<void> {
+  if (typeof document === 'undefined') return;
+  ensureAllCatalogFontsRequested();
+  try {
+    await Promise.all([
+      document.fonts.load(`400 24px "${fontFamily}"`),
+      document.fonts.load(`700 24px "${fontFamily}"`),
+    ]);
+  } catch {
+    // Graceful fallback
   }
 }

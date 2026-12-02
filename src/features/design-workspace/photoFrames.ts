@@ -170,6 +170,97 @@ function drawShapeClipPath(
   ctx.closePath();
 }
 
+export function getPhotoFrameAspectRatio(
+  shape: PhotoFrameShape,
+  aspect: PhotoCropAspect,
+  naturalW: number,
+  naturalH: number
+): number {
+  if (aspect === '1:1') return 1;
+  if (aspect === '4:3') return 4 / 3;
+  if (aspect === '3:4') return 3 / 4;
+  if (aspect === '16:9') return 16 / 9;
+
+  if (shape === 'arch') return 3 / 4;
+  if (shape === 'pill') return 16 / 9;
+  if (
+    shape === 'circle' ||
+    shape === 'hexagon' ||
+    shape === 'star' ||
+    shape === 'heart' ||
+    shape === 'diamond'
+  ) {
+    return 1;
+  }
+  return Math.max(0.35, Math.min(2.8, naturalW / Math.max(1, naturalH)));
+}
+
+/**
+ * Generates an exact SVG path string for any PhotoFrameShape in a [0..w] x [0..h] box,
+ * used by PhotoCropModal to draw the camera-style dimmed mask & crisp white border.
+ */
+export function buildShapeSvgPath(
+  shape: PhotoFrameShape,
+  w: number,
+  h: number
+): string {
+  if (shape === 'none') {
+    return `M0 0 H${w} V${h} H0 Z`;
+  }
+  if (shape === 'rounded') {
+    const r = Math.min(w, h) * 0.14;
+    return `M${r} 0 H${w - r} A${r} ${r} 0 0 1 ${w} ${r} V${h - r} A${r} ${r} 0 0 1 ${w - r} ${h} H${r} A${r} ${r} 0 0 1 0 ${h - r} V${r} A${r} ${r} 0 0 1 ${r} 0 Z`;
+  }
+  if (shape === 'circle') {
+    const rx = w / 2;
+    const ry = h / 2;
+    return `M${rx} 0 A${rx} ${ry} 0 1 0 ${rx} ${h} A${rx} ${ry} 0 1 0 ${rx} 0 Z`;
+  }
+  if (shape === 'pill') {
+    const r = Math.min(w, h) / 2;
+    return `M${r} 0 H${w - r} A${r} ${r} 0 0 1 ${w} ${r} V${h - r} A${r} ${r} 0 0 1 ${w - r} ${h} H${r} A${r} ${r} 0 0 1 0 ${h - r} V${r} A${r} ${r} 0 0 1 ${r} 0 Z`;
+  }
+  if (shape === 'arch') {
+    const r = Math.min(w / 2, h * 0.48);
+    return `M0 ${h} L0 ${r} A${w / 2} ${r} 0 0 1 ${w} ${r} L${w} ${h} Z`;
+  }
+  if (shape === 'diamond') {
+    return `M${w / 2} 0 L${w} ${h / 2} L${w / 2} ${h} L0 ${h / 2} Z`;
+  }
+  if (shape === 'hexagon') {
+    const cx = w / 2;
+    const cy = h / 2;
+    const rx = w * 0.49;
+    const ry = h * 0.49;
+    const pts: string[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      pts.push(
+        `${i === 0 ? 'M' : 'L'}${(cx + Math.cos(a) * rx).toFixed(2)} ${(cy + Math.sin(a) * ry).toFixed(2)}`
+      );
+    }
+    return `${pts.join(' ')} Z`;
+  }
+  if (shape === 'star') {
+    const cx = w / 2;
+    const cy = h / 2;
+    const outerR = Math.min(w, h) * 0.49;
+    const innerR = outerR * 0.43;
+    const pts: string[] = [];
+    for (let i = 0; i < 10; i += 1) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (Math.PI / 5) * i - Math.PI / 2;
+      pts.push(
+        `${i === 0 ? 'M' : 'L'}${(cx + Math.cos(a) * r).toFixed(2)} ${(cy + Math.sin(a) * r).toFixed(2)}`
+      );
+    }
+    return `${pts.join(' ')} Z`;
+  }
+  // Heart
+  const topY = h * 0.28;
+  return `M${w / 2} ${h * 0.94} C${w * 0.12} ${h * 0.68} 0 ${h * 0.42} 0 ${topY} C0 ${h * 0.08} ${w * 0.2} 0 ${w * 0.34} 0 C${w * 0.43} 0 ${w * 0.48} ${h * 0.08} ${w / 2} ${h * 0.17} C${w * 0.52} ${h * 0.08} ${w * 0.57} 0 ${w * 0.66} 0 C${w * 0.8} 0 ${w} ${h * 0.08} ${w} ${topY} C${w} ${h * 0.42} ${w * 0.88} ${h * 0.68} ${w / 2} ${h * 0.94} Z`;
+}
+
 function getTargetDimensions(
   shape: PhotoFrameShape,
   aspect: PhotoCropAspect,
@@ -177,34 +268,7 @@ function getTargetDimensions(
   naturalH: number,
   maxSize: number
 ): { outW: number; outH: number } {
-  let ratio: number;
-  if (aspect === '1:1') {
-    ratio = 1;
-  } else if (aspect === '4:3') {
-    ratio = 4 / 3;
-  } else if (aspect === '3:4') {
-    ratio = 3 / 4;
-  } else if (aspect === '16:9') {
-    ratio = 16 / 9;
-  } else {
-    // 'auto' — choose natural ratio for rect/rounded, or ideal canonical ratio for geometric frames
-    if (shape === 'arch') {
-      ratio = 3 / 4;
-    } else if (shape === 'pill') {
-      ratio = 16 / 9;
-    } else if (
-      shape === 'circle' ||
-      shape === 'hexagon' ||
-      shape === 'star' ||
-      shape === 'heart' ||
-      shape === 'diamond'
-    ) {
-      ratio = 1;
-    } else {
-      ratio = Math.max(0.35, Math.min(2.8, naturalW / Math.max(1, naturalH)));
-    }
-  }
-
+  const ratio = getPhotoFrameAspectRatio(shape, aspect, naturalW, naturalH);
   if (ratio >= 1) {
     return { outW: maxSize, outH: Math.max(120, Math.round(maxSize / ratio)) };
   }
