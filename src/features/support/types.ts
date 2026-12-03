@@ -3,7 +3,8 @@ export type SupportCategory =
   | 'qr_scan'
   | 'canvas'
   | 'account'
-  | 'business';
+  | 'business'
+  | 'other';
 
 export type SupportTicketStatus = 'open' | 'in_progress' | 'resolved';
 
@@ -13,6 +14,7 @@ export const SUPPORT_CATEGORIES: SupportCategory[] = [
   'canvas',
   'account',
   'business',
+  'other',
 ];
 
 export const SUPPORT_STATUSES: SupportTicketStatus[] = [

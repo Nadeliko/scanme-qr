@@ -246,25 +246,25 @@ export function PhotoCropModal({
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/85 p-0 backdrop-blur-md sm:p-5"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-zinc-900/45 p-0 backdrop-blur-sm sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label={t('cropModal.title')}
     >
-      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-zinc-950 text-white shadow-2xl sm:h-[88dvh] sm:max-h-[760px] sm:max-w-xl sm:rounded-3xl sm:border sm:border-zinc-800">
-        {/* Top Camera-App Header */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-800/90 px-4">
+      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-zinc-900 shadow-2xl sm:h-[88dvh] sm:max-h-[760px] sm:max-w-xl sm:rounded-3xl sm:border sm:border-orange-100/90">
+        {/* Top Clean White Header */}
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-100 bg-white px-4">
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-bold text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+            className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900"
           >
             <X className="h-4 w-4" />
             <span>{t('saveModal.cancel')}</span>
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="text-sm font-extrabold tracking-tight text-white">
+            <span className="text-sm font-extrabold tracking-tight text-zinc-900">
               {t('cropModal.title')}
             </span>
             <button
@@ -279,7 +279,7 @@ export function PhotoCropModal({
                 }))
               }
               title={t('properties.resetCrop')}
-              className="rounded-lg bg-zinc-800 p-1.5 text-zinc-300 transition hover:bg-zinc-700 hover:text-white"
+              className="rounded-lg border border-zinc-200 bg-zinc-50 p-1.5 text-zinc-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -288,14 +288,14 @@ export function PhotoCropModal({
           <button
             type="button"
             onClick={() => onApply(state, src !== photoSrc ? src : undefined)}
-            className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-4 py-1.5 text-xs font-extrabold text-white shadow-sm shadow-orange-500/30 transition hover:bg-orange-600"
+            className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-4 py-1.5 text-xs font-extrabold text-white shadow-sm shadow-orange-500/25 transition hover:bg-orange-600"
           >
             <Check className="h-3.5 w-3.5" />
             <span>{t('cropModal.apply')}</span>
           </button>
         </header>
 
-        {/* Interactive Dark Photo Stage (Drag to Pan + Pinch/Wheel to Zoom!) */}
+        {/* Interactive Light Studio Photo Stage (Drag to Pan + Pinch/Wheel to Zoom!) */}
         <div
           ref={stageRef}
           onPointerDown={handlePointerDown}
@@ -303,7 +303,7 @@ export function PhotoCropModal({
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onWheel={handleWheel}
-          className={`relative min-h-0 flex-1 select-none overflow-hidden bg-black touch-none ${
+          className={`relative min-h-0 flex-1 select-none overflow-hidden bg-zinc-100 touch-none ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
@@ -351,18 +351,18 @@ export function PhotoCropModal({
               </clipPath>
             </defs>
 
-            {/* Dimmed area outside crop frame */}
+            {/* Frosted light veil outside crop frame */}
             <rect
               width={stageSize.w}
               height={stageSize.h}
-              fill="rgba(0, 0, 0, 0.65)"
+              fill="rgba(255, 255, 255, 0.72)"
               mask="url(#qreating-crop-cutout)"
             />
 
-            {/* Rule-of-Thirds 3x3 Camera Grid inside frame */}
+            {/* Rule-of-Thirds 3x3 Grid inside frame */}
             <g
               clipPath="url(#qreating-crop-grid-clip)"
-              stroke="rgba(255, 255, 255, 0.38)"
+              stroke="rgba(24, 24, 27, 0.22)"
               strokeWidth="1"
             >
               <line
@@ -391,12 +391,12 @@ export function PhotoCropModal({
               />
             </g>
 
-            {/* Crisp white silhouette border */}
+            {/* Crisp orange-tinted silhouette border */}
             <g transform={`translate(${frameLeft}, ${frameTop})`}>
               <path
                 d={shapePath}
                 fill="none"
-                stroke="#ffffff"
+                stroke="#f97316"
                 strokeWidth="2"
               />
             </g>
@@ -430,17 +430,17 @@ export function PhotoCropModal({
           </svg>
 
           {/* Subtle drag hint pill */}
-          <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[11px] font-semibold text-zinc-200 backdrop-blur-sm">
-            <Move className="h-3 w-3 text-orange-400" />
+          <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-zinc-200/80 bg-white/90 px-3 py-1 text-[11px] font-semibold text-zinc-700 shadow-sm backdrop-blur-sm">
+            <Move className="h-3 w-3 text-orange-500" />
             <span>{t('cropModal.dragHint')}</span>
           </div>
         </div>
 
-        {/* Bottom Camera-App Control Dock (Zoom + Aspect + Frame Shapes + Replace Photo) */}
-        <div className="shrink-0 space-y-3 border-t border-zinc-800/90 bg-zinc-950 px-4 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {/* Bottom Clean White Control Dock (Zoom + Aspect + Frame Shapes + Replace Photo) */}
+        <div className="shrink-0 space-y-3 border-t border-zinc-100 bg-white px-4 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {/* Zoom Slider Row */}
           <div className="flex items-center gap-3">
-            <ZoomOut className="h-4 w-4 shrink-0 text-zinc-400" />
+            <ZoomOut className="h-4 w-4 shrink-0 text-zinc-500" />
             <input
               type="range"
               min={1}
@@ -455,8 +455,8 @@ export function PhotoCropModal({
               }
               className="w-full accent-orange-500"
             />
-            <ZoomIn className="h-4 w-4 shrink-0 text-zinc-400" />
-            <span className="w-11 text-right font-mono text-xs font-bold text-zinc-200">
+            <ZoomIn className="h-4 w-4 shrink-0 text-zinc-500" />
+            <span className="w-11 text-right font-mono text-xs font-bold text-zinc-700">
               {Math.round(zoom * 100)}%
             </span>
           </div>
@@ -471,8 +471,8 @@ export function PhotoCropModal({
                   onClick={() => setState((prev) => ({ ...prev, aspect }))}
                   className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
                     state.aspect === aspect
-                      ? 'bg-orange-500 text-white'
-                      : 'bg-zinc-900 text-zinc-300 hover:bg-zinc-800'
+                      ? 'bg-orange-500 text-white shadow-sm'
+                      : 'bg-zinc-100 text-zinc-600 hover:bg-orange-50 hover:text-orange-700'
                   }`}
                 >
                   {aspect === 'auto' ? t('properties.aspectAuto') : aspect}
@@ -483,8 +483,8 @@ export function PhotoCropModal({
 
           {/* Frame Shape Strip + Replace Photo */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-            <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-[11px] font-bold text-zinc-200 transition hover:border-orange-500 hover:text-white">
-              <Upload className="h-3.5 w-3.5 text-orange-400" />
+            <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-[11px] font-bold text-zinc-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700">
+              <Upload className="h-3.5 w-3.5 text-orange-500" />
               <span>{t('properties.replacePhoto')}</span>
               <input
                 type="file"
@@ -494,7 +494,7 @@ export function PhotoCropModal({
               />
             </label>
 
-            <div className="h-6 w-px shrink-0 bg-zinc-800" />
+            <div className="h-6 w-px shrink-0 bg-zinc-200" />
 
             {(
               [
@@ -523,7 +523,7 @@ export function PhotoCropModal({
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
                     active
                       ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
-                      : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600'
+                      : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-orange-300 hover:bg-orange-50/50'
                   }`}
                 >
                   <svg
@@ -537,9 +537,9 @@ export function PhotoCropModal({
                       fill={
                         active
                           ? 'rgba(255,255,255,0.28)'
-                          : 'rgba(255,255,255,0.12)'
+                          : 'rgba(249,115,22,0.08)'
                       }
-                      stroke={active ? '#ffffff' : '#d4d4d8'}
+                      stroke={active ? '#ffffff' : '#52525b'}
                       strokeWidth="2"
                       strokeLinejoin="round"
                     />

@@ -150,6 +150,7 @@
       "logo": {
         "title": "โลโก้ตรงกลาง",
         "upload": "อัปโหลดโลโก้",
+        "crop": "ครอป / กรอบ",
         "remove": "ลบโลโก้",
         "size": "ขนาดโลโก้",
         "margin": "ขอบขาวรอบโลโก้",
@@ -1122,7 +1123,33 @@
         "phone": "มือถือ",
         "gift": "ของขวัญ",
         "crown": "มงกุฎ",
-        "scanme": "SCAN ME"
+        "scanme": "SCAN ME",
+        "scan-corners": "มุมสแกนมน",
+        "scan-corners-sharp": "มุมสแกนเหลี่ยม",
+        "starburst": "ป้ายแฉก",
+        "speech-bubble": "กล่องคำพูด",
+        "ornament-divider": "เส้นคั่นหรู",
+        "blossom": "ดอกไม้",
+        "cloud-blob": "พื้นหลังโค้ง",
+        "wave-curve": "คลื่นโค้ง",
+        "megaphone": "โทรโข่ง",
+        "thumbs-up": "ถูกใจ",
+        "badge-check": "ยืนยัน",
+        "ribbon-banner": "ริบบิ้น",
+        "laurel-wreath": "ช่อมะกอก",
+        "dot-grid": "ตารางจุด",
+        "wavy-underline": "เส้นคลื่น",
+        "curved-pointer": "ลูกศรม้วน",
+        "stamp-seal": "ตราประทับ",
+        "corner-flourish": "มุมกรอบหรู",
+        "price-tag": "ป้ายราคา",
+        "ticket-stub": "ตั๋วคูปอง",
+        "verified-shield": "โล่ยืนยัน",
+        "sparkle-cluster": "กลุ่มประกาย",
+        "geometric-arch": "เส้นซุ้มโค้ง",
+        "qr-hand-scan": "สแกนมือถือ",
+        "leaf-branch": "กิ่งใบไม้",
+        "confetti-burst": "พลุฉลอง"
       },
       "uploadGroup": "อัปโหลดรูปภาพ / โลโก้",
       "uploadButton": "เลือกรูปภาพจากเครื่อง",
@@ -1311,6 +1338,10 @@
       "business": {
         "label": "ธุรกิจ / ข้อเสนอแนะ",
         "desc": "ติดต่องาน โฆษณา หรือเสนอฟีเจอร์ใหม่"
+      },
+      "other": {
+        "label": "อื่นๆ",
+        "desc": "สอบถามเรื่องอื่นๆ ทั่วไป"
       }
     },
     "status": {
@@ -1319,6 +1350,7 @@
       "resolved": "แก้ไขแล้ว"
     },
     "form": {
+      "categoryLabel": "หัวข้อปัญหา",
       "step1": "1. เลือกหัวข้อปัญหา",
       "step2": "2. กรอกรายละเอียด",
       "nameLabel": "ชื่อของคุณ (ไม่บังคับ)",

@@ -126,7 +126,7 @@ create table if not exists public.support_tickets (
   user_id uuid references auth.users (id) on delete set null,
   name text not null default '',
   email text not null,
-  category text not null check (category in ('bug', 'qr_scan', 'canvas', 'account', 'business')),
+  category text not null check (category in ('bug', 'qr_scan', 'canvas', 'account', 'business', 'other')),
   subject text not null,
   message text not null,
   page_url text not null default '',

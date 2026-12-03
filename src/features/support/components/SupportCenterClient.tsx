@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -13,8 +14,10 @@ import {
   Bug,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Copy,
+  HelpCircle,
   ImagePlus,
   Loader2,
   Mail,
@@ -43,6 +46,7 @@ const CATEGORY_CARDS: Array<{
   { id: 'canvas', icon: PenTool },
   { id: 'account', icon: UserCircle2 },
   { id: 'business', icon: Briefcase },
+  { id: 'other', icon: HelpCircle },
 ];
 
 const STATUS_STYLE: Record<SupportTicketStatus, string> = {
@@ -88,7 +92,23 @@ export function SupportCenterClient() {
   const { user } = useAuth();
 
   const [category, setCategory] = useState<SupportCategory>('bug');
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
+  const categoryMenuRef = useRef<HTMLDivElement | null>(null);
   const [name, setName] = useState('');
+
+  useEffect(() => {
+    if (!categoryMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (
+        categoryMenuRef.current &&
+        !categoryMenuRef.current.contains(e.target as Node)
+      ) {
+        setCategoryMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [categoryMenuOpen]);
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -278,30 +298,71 @@ export function SupportCenterClient() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Clean Category Pills (Icon + Label only, large & easy to tap) */}
-            <div className="flex flex-wrap gap-2">
-              {CATEGORY_CARDS.map(({ id, icon: Icon }) => {
-                const active = category === id;
+            {/* Single Clean Category Dropdown Selector (includes Other) */}
+            <div className="relative" ref={categoryMenuRef}>
+              <label className="block text-sm font-bold text-zinc-800">
+                {t('form.categoryLabel')}
+                <span className="ml-0.5 text-orange-600">*</span>
+              </label>
+              {(() => {
+                const activeMeta =
+                  CATEGORY_CARDS.find((c) => c.id === category) ??
+                  CATEGORY_CARDS[0];
+                const ActiveIcon = activeMeta.icon;
                 return (
                   <button
-                    key={id}
                     type="button"
-                    onClick={() => setCategory(id)}
-                    className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition ${
-                      active
-                        ? 'border-orange-500 bg-orange-500 text-white shadow-sm shadow-orange-500/25'
-                        : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-orange-300 hover:bg-orange-50/50 hover:text-orange-700'
-                    }`}
+                    aria-expanded={categoryMenuOpen}
+                    onClick={() => setCategoryMenuOpen((p) => !p)}
+                    className="mt-1.5 flex w-full items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3.5 text-left text-base font-bold text-zinc-900 transition hover:border-orange-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/15"
                   >
-                    <Icon
-                      className={`h-4 w-4 ${
-                        active ? 'text-white' : 'text-orange-500'
+                    <span className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                        <ActiveIcon className="h-4 w-4" />
+                      </span>
+                      <span>{t(`categories.${category}.label`)}</span>
+                    </span>
+                    <ChevronDown
+                      className={`h-5 w-5 text-zinc-400 transition-transform ${
+                        categoryMenuOpen ? 'rotate-180' : ''
                       }`}
                     />
-                    <span>{t(`categories.${id}.label`)}</span>
                   </button>
                 );
-              })}
+              })()}
+
+              {categoryMenuOpen && (
+                <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-orange-200 bg-white p-1.5 shadow-2xl shadow-zinc-950/15">
+                  {CATEGORY_CARDS.map(({ id, icon: Icon }) => {
+                    const active = category === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => {
+                          setCategory(id);
+                          setCategoryMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-bold transition ${
+                          active
+                            ? 'bg-orange-50 text-orange-700'
+                            : 'text-zinc-800 hover:bg-zinc-50'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon
+                            className={`h-4 w-4 ${
+                              active ? 'text-orange-600' : 'text-zinc-400'
+                            }`}
+                          />
+                          <span>{t(`categories.${id}.label`)}</span>
+                        </span>
+                        {active && <Check className="h-4 w-4 text-orange-600" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Name + Email */}

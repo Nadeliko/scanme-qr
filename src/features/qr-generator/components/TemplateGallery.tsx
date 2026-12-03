@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Ban, Check, LayoutTemplate } from 'lucide-react';
-import { PRESET_LOGO_DATA_URLS } from '../logos';
+import { UnifiedTemplateThumbnail } from '@/features/design-workspace/components/UnifiedTemplateThumbnail';
+import type { ModularTemplateCategory } from '@/features/design-workspace/types';
 import {
-  buildStyleFromTemplate,
-  QR_TEMPLATES,
-  type QrTemplateDefinition,
-  type TemplateCategoryId,
-} from '../templates';
+  buildStyleFromUnifiedTemplate,
+  UNIFIED_TEMPLATE_CATALOG,
+  type UnifiedTemplateItem,
+} from '@/features/design-workspace/unifiedTemplates';
 import type { QrContentType, QrStyleConfig } from '../types';
 
 interface TemplateGalleryProps {
@@ -22,14 +22,12 @@ interface TemplateGalleryProps {
   onClearTemplate: () => void;
 }
 
-const CATEGORIES: TemplateCategoryId[] = [
+const CATEGORIES: ModularTemplateCategory[] = [
   'all',
-  'wifi',
-  'food',
+  'cafe',
   'payment',
   'social',
   'business',
-  'promo',
 ];
 
 export function TemplateGallery({
@@ -38,50 +36,56 @@ export function TemplateGallery({
   onClearTemplate,
 }: TemplateGalleryProps) {
   const t = useTranslations('studio.customize.templates');
+  const tWs = useTranslations('workspace.templates');
   const locale = useLocale();
   const isThai = locale === 'th';
-  const [category, setCategory] = useState<TemplateCategoryId>('all');
+  const [category, setCategory] = useState<ModularTemplateCategory>('all');
 
   const filtered =
     category === 'all'
-      ? QR_TEMPLATES
-      : QR_TEMPLATES.filter((item) => item.category === category);
+      ? UNIFIED_TEMPLATE_CATALOG
+      : UNIFIED_TEMPLATE_CATALOG.filter((item) => item.category === category);
 
-  const handleSelect = (tpl: QrTemplateDefinition) => {
-    // Clicking the currently selected template again exits / clears the template
-    if (activeTemplateId === tpl.id) {
+  const handleSelect = (item: UnifiedTemplateItem) => {
+    if (activeTemplateId === item.id) {
       onClearTemplate();
       return;
     }
-    const nextStyle = buildStyleFromTemplate(tpl, locale);
-    onApplyTemplate(nextStyle, tpl.id, tpl.suggestedType);
+    const { style, suggestedType } = buildStyleFromUnifiedTemplate(
+      item,
+      locale
+    );
+    onApplyTemplate(style, item.id, suggestedType);
   };
 
   return (
     <div className="space-y-3.5">
-      {/* Category filter pills */}
+      {/* Single Unified Category Filter Pills (same categories as Canvas!) */}
       <div className="flex flex-wrap gap-1.5">
         {CATEGORIES.map((cat) => {
           const active = category === cat;
           const count =
             cat === 'all'
-              ? QR_TEMPLATES.length
-              : QR_TEMPLATES.filter((x) => x.category === cat).length;
+              ? UNIFIED_TEMPLATE_CATALOG.length
+              : UNIFIED_TEMPLATE_CATALOG.filter((x) => x.category === cat)
+                  .length;
           return (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
                 active
-                  ? 'border-orange-500 bg-orange-500 text-white'
+                  ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
                   : 'border-zinc-200 bg-white text-zinc-600 hover:border-orange-200 hover:text-orange-700'
               }`}
             >
-              <span>{t(`categories.${cat}`)}</span>
+              <span>{tWs(`categories.${cat}`)}</span>
               <span
                 className={`rounded-full px-1.5 text-[10px] ${
-                  active ? 'bg-white/20 text-white' : 'bg-zinc-100 text-zinc-500'
+                  active
+                    ? 'bg-white/25 text-white'
+                    : 'bg-zinc-100 text-zinc-500'
                 }`}
               >
                 {count}
@@ -91,128 +95,57 @@ export function TemplateGallery({
         })}
       </div>
 
-      {/* Scrollable template grid */}
-      <div className="grid max-h-[340px] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3">
-        {/* "No Template" option shown on EVERY category tab & selected by default */}
-        <button
-          type="button"
-          onClick={onClearTemplate}
-          className={`group relative flex flex-col items-center justify-center rounded-2xl border p-2.5 text-center transition ${
-            activeTemplateId === null
-              ? 'border-orange-500 bg-orange-50/50 ring-2 ring-orange-500/20'
-              : 'border-zinc-200 bg-white hover:border-orange-300 hover:bg-orange-50/30'
-          }`}
-        >
-          {activeTemplateId === null && (
-            <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-white">
-              <Check className="h-2.5 w-2.5" />
-            </span>
-          )}
-          <div className="flex h-[76px] w-20 flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50 text-zinc-400">
-            <Ban className="h-5 w-5" />
-          </div>
-          <span className="mt-2 line-clamp-1 text-[11px] font-bold text-zinc-800">
-            {t('noTemplate')}
+      {/* Clear / No Template Pill */}
+      <button
+        type="button"
+        onClick={onClearTemplate}
+        className={`flex w-full items-center justify-between rounded-2xl border px-3.5 py-2 text-left transition ${
+          activeTemplateId === null
+            ? 'border-orange-500 bg-orange-50/70 text-orange-700 ring-2 ring-orange-500/20'
+            : 'border-dashed border-zinc-300 bg-white text-zinc-600 hover:border-orange-300 hover:bg-orange-50/30'
+        }`}
+      >
+        <span className="inline-flex items-center gap-2 text-xs font-bold">
+          <Ban className="h-4 w-4" />
+          {t('noTemplate')}
+        </span>
+        {activeTemplateId === null && (
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-white">
+            <Check className="h-2.5 w-2.5" />
           </span>
-        </button>
+        )}
+      </button>
 
-        {filtered.map((tpl) => {
-          const selected = activeTemplateId === tpl.id;
-          const frameColor = tpl.style.frameColor ?? '#09090b';
-          const accentColor = tpl.style.frameAccentColor ?? '#ffffff';
-          const textColor = tpl.style.frameTextColor ?? '#ffffff';
-          const dotColor =
-            tpl.style.colorMode === 'gradient'
-              ? tpl.style.gradientStart ?? '#09090b'
-              : tpl.style.foregroundColor ?? '#09090b';
-          const fs = tpl.style.frameStyle ?? 'card';
-          const isSolidFrame = fs === 'top' || fs === 'bottom' || fs === 'phone';
-          const cardBg = isSolidFrame ? frameColor : accentColor;
-          const captionColor = isSolidFrame ? textColor : frameColor;
-          const logoUrl = tpl.logo ? PRESET_LOGO_DATA_URLS[tpl.logo] : null;
-
+      {/* Large, Clean Real-Preview Unified Template Grid (identical to Canvas!) */}
+      <div className="grid max-h-[460px] grid-cols-2 gap-3 overflow-y-auto pr-1">
+        {filtered.map((item) => {
+          const selected = activeTemplateId === item.id;
           return (
             <button
-              key={tpl.id}
+              key={item.id}
               type="button"
-              onClick={() => handleSelect(tpl)}
-              className={`group relative flex flex-col items-center rounded-2xl border p-2.5 text-center transition ${
+              onClick={() => handleSelect(item)}
+              className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-white text-left transition ${
                 selected
-                  ? 'border-orange-500 bg-orange-50/50 ring-2 ring-orange-500/20'
-                  : 'border-zinc-200 bg-white hover:border-orange-300 hover:bg-orange-50/30'
+                  ? 'border-orange-500 shadow-sm ring-2 ring-orange-500/25'
+                  : 'border-zinc-200/90 hover:border-orange-300 hover:shadow-sm'
               }`}
             >
               {selected && (
-                <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-white">
-                  <Check className="h-2.5 w-2.5" />
+                <span className="absolute right-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-white shadow">
+                  <Check className="h-3 w-3" />
                 </span>
               )}
-
-              {/* Mini visual card swatch */}
-              <div
-                className="flex w-20 flex-col items-center rounded-xl p-1.5 shadow-sm"
-                style={{
-                  backgroundColor: cardBg,
-                  border: isSolidFrame ? 'none' : `2px solid ${frameColor}`,
-                }}
-              >
-                {fs === 'badge-top' && (
-                  <span
-                    className="mb-1 rounded-full px-2 py-0.5 text-[7px] font-extrabold leading-none"
-                    style={{ backgroundColor: frameColor, color: textColor }}
-                  >
-                    {(isThai ? tpl.frameTextTh : tpl.frameTextEn).slice(0, 10)}
-                  </span>
-                )}
-                {fs === 'phone' && (
-                  <span
-                    className="mb-1 h-0.5 w-5 rounded-full opacity-40"
-                    style={{ backgroundColor: textColor }}
-                  />
-                )}
-
-                {/* Mini QR matrix + center logo */}
-                <div className="relative flex h-12 w-12 items-center justify-center rounded-md bg-white p-1">
-                  <svg
-                    viewBox="0 0 21 21"
-                    className="h-full w-full"
-                    aria-hidden="true"
-                  >
-                    <rect x="1" y="1" width="6" height="6" rx="1" fill="none" stroke={dotColor} strokeWidth="1.5" />
-                    <rect x="3" y="3" width="2" height="2" fill={dotColor} />
-                    <rect x="14" y="1" width="6" height="6" rx="1" fill="none" stroke={dotColor} strokeWidth="1.5" />
-                    <rect x="16" y="3" width="2" height="2" fill={dotColor} />
-                    <rect x="1" y="14" width="6" height="6" rx="1" fill="none" stroke={dotColor} strokeWidth="1.5" />
-                    <rect x="3" y="16" width="2" height="2" fill={dotColor} />
-                    <rect x="9" y="2" width="2" height="2" fill={dotColor} />
-                    <rect x="9" y="15" width="2" height="2" fill={dotColor} />
-                    <rect x="15" y="15" width="4" height="4" rx="0.8" fill={dotColor} />
-                    <rect x="2" y="9" width="2" height="2" fill={dotColor} />
-                    <rect x="16" y="9" width="2" height="2" fill={dotColor} />
-                  </svg>
-                  {logoUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={logoUrl}
-                      alt=""
-                      className="absolute h-4 w-4 rounded bg-white p-0.5 shadow-sm"
-                    />
-                  )}
-                </div>
-
-                {fs !== 'badge-top' && (
-                  <span
-                    className="mt-1 max-w-full truncate text-[7px] font-extrabold leading-tight"
-                    style={{ color: captionColor }}
-                  >
-                    {isThai ? tpl.frameTextTh : tpl.frameTextEn}
-                  </span>
-                )}
+              <UnifiedTemplateThumbnail
+                item={item}
+                isThai={isThai}
+                className="h-44 sm:h-48"
+              />
+              <div className="border-t border-zinc-100 bg-white px-2.5 py-2">
+                <span className="block truncate text-[12px] font-bold text-zinc-900">
+                  {isThai ? item.nameTh : item.nameEn}
+                </span>
               </div>
-
-              <span className="mt-2 line-clamp-1 text-[11px] font-bold text-zinc-800">
-                {isThai ? tpl.nameTh : tpl.nameEn}
-              </span>
             </button>
           );
         })}

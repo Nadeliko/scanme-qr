@@ -25,7 +25,21 @@ export type ModularTemplateId =
   | 'google-review'
   | 'flash-sale'
   | 'business-card'
-  | 'event-pass';
+  | 'event-pass'
+  | 'editorial-pay'
+  | 'mono-grid-menu'
+  | 'olive-checkout'
+  | 'berry-sweet-pay'
+  | 'retro-blob-order'
+  | 'rose-arch-pay'
+  | 'civic-megaphone'
+  | 'pop-sticker-scan'
+  | 'amber-square-frame'
+  | 'split-brand-card'
+  | 'pastel-bank-pay'
+  | 'emerald-survey'
+  | 'sunshine-feedback'
+  | 'ribbon-vip-promo';
 
 export type FontScriptCode = 'TH' | 'EN' | 'JP' | 'KR' | 'ZH' | 'VN';
 
@@ -265,6 +279,11 @@ export interface SelectedObjectProps {
   isQr: boolean;
   kind: 'text' | 'rect' | 'shape' | 'svg' | 'image';
   fill: string;
+  fillMode: 'solid' | 'gradient';
+  gradientStart: string;
+  gradientEnd: string;
+  gradientAngle: number;
+  supportsGradient: boolean;
   stroke: string;
   strokeWidth: number;
   rx: number;

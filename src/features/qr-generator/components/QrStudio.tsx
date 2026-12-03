@@ -25,11 +25,16 @@ import {
   Plus,
   ShieldCheck,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { AdSlot } from '@/components/monetization/AdSlot';
 import { PostDownloadModal } from '@/components/monetization/PostDownloadModal';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { SavedQrItem } from '@/features/auth/types';
+import {
+  findUnifiedTemplate,
+  renderUnifiedTemplatePreview,
+} from '@/features/design-workspace/unifiedTemplates';
 import { DynamicUpgradeModal } from '@/features/dynamic-qr/DynamicUpgradeModal';
 import type { DynamicQrItem } from '@/features/dynamic-qr/types';
 import { Link } from '@/i18n/routing';
@@ -80,6 +85,7 @@ const DesignWorkspaceModal = dynamic(
 
 export function QrStudio() {
   const t = useTranslations('studio');
+  const tWs = useTranslations('workspace');
   const locale = useLocale();
   const { user, isAdmin, isPremium, openAuthModal } = useAuth();
 
@@ -116,6 +122,10 @@ export function QrStudio() {
   const [isSaving, setIsSaving] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [saveLabel, setSaveLabel] = useState('');
+  const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const [unifiedPreviewUrl, setUnifiedPreviewUrl] = useState<string | null>(
+    null
+  );
   const [imageContrastReport, setImageContrastReport] =
     useState<ContrastReport | null>(null);
 
@@ -243,6 +253,34 @@ export function QrStudio() {
     qrMode === 'dynamic' && isPremium
       ? activeDynamicShortUrl
       : debouncedStaticPayload;
+
+  // Single-Engine Template Preview: whenever ANY unified template is active, render it
+  // with the EXACT SAME Fabric.js template engine used by Canvas so both pages match 100%!
+  useEffect(() => {
+    const matched = findUnifiedTemplate(activeTemplateId);
+    if (!matched) {
+      setUnifiedPreviewUrl(null);
+      return;
+    }
+
+    let cancelled = false;
+    const targetPayload = effectivePayload.trim() || DEFAULT_QR_FALLBACK_URL;
+
+    void renderUnifiedTemplatePreview(
+      matched,
+      targetPayload,
+      styleConfig,
+      locale === 'th'
+    ).then((url) => {
+      if (!cancelled && url) {
+        setUnifiedPreviewUrl(url);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTemplateId, effectivePayload, styleConfig, locale]);
 
   // Real-time WCAG contrast & scannability assessment
   const contrastReport = useMemo(() => {
@@ -400,6 +438,22 @@ export function QrStudio() {
     setActiveTemplateId(null);
   };
 
+  const handleOpenSaveModal = () => {
+    const payloadPreview = effectivePayload.trim() || DEFAULT_QR_FALLBACK_URL;
+    setSaveLabel(`${activeType.toUpperCase()} — ${payloadPreview.slice(0, 32)}`);
+    setSavedFeedback(false);
+    setSaveModalOpen(true);
+  };
+
+  const handleConfirmSaveModal = async () => {
+    const ok = await handleSaveToAccount(saveLabel);
+    if (ok) {
+      window.setTimeout(() => setSaveModalOpen(false), 950);
+    } else if (!user) {
+      setSaveModalOpen(false);
+    }
+  };
+
   const handleApplyTemplate = (
     nextStyle: QrStyleConfig,
     templateId: string,
@@ -407,6 +461,9 @@ export function QrStudio() {
   ) => {
     setStyleConfig(nextStyle);
     setActiveTemplateId(templateId);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.removeItem('qreating_canvas_restore_v1');
+    }
     if (qrMode === 'static') {
       if (suggestedType === 'promptpay' && !isThaiIp) return;
       setActiveType(suggestedType);
@@ -644,22 +701,48 @@ export function QrStudio() {
 
               {/* Live QR Preview Canvas */}
               <div className="flex justify-center rounded-2xl bg-orange-50/40 px-3 py-2.5 sm:px-5 sm:py-5 lg:py-6">
-                <QrPreviewCanvas
-                  ref={previewRef}
-                  payload={effectivePayload}
-                  style={styleConfig}
-                  emptyHint={
-                    qrMode === 'dynamic'
-                      ? t('dynamicMode.emptyPreviewHint')
-                      : t('preview.emptyHint')
-                  }
-                  emptyHintMobile={
-                    qrMode === 'dynamic'
-                      ? t('dynamicMode.emptyPreviewHintMobile')
-                      : t('preview.emptyHintMobile')
-                  }
-                  onImageContrastReport={setImageContrastReport}
-                />
+                {activeTemplateId && unifiedPreviewUrl && (
+                  <div className="flex flex-col items-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={unifiedPreviewUrl}
+                      alt="Template QR Preview"
+                      className="max-h-[260px] w-auto rounded-xl object-contain shadow-sm sm:max-h-[300px] lg:max-h-[340px]"
+                    />
+                    {!effectivePayload.trim() && (
+                      <p className="mt-2 text-center text-[11px] font-medium text-zinc-500">
+                        <span className="sm:hidden">
+                          {qrMode === 'dynamic'
+                            ? t('dynamicMode.emptyPreviewHintMobile')
+                            : t('preview.emptyHintMobile')}
+                        </span>
+                        <span className="hidden sm:inline">
+                          {qrMode === 'dynamic'
+                            ? t('dynamicMode.emptyPreviewHint')
+                            : t('preview.emptyHint')}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                )}
+                <div className={activeTemplateId && unifiedPreviewUrl ? 'hidden' : 'contents'}>
+                  <QrPreviewCanvas
+                    ref={previewRef}
+                    payload={effectivePayload}
+                    style={styleConfig}
+                    emptyHint={
+                      qrMode === 'dynamic'
+                        ? t('dynamicMode.emptyPreviewHint')
+                        : t('preview.emptyHint')
+                    }
+                    emptyHintMobile={
+                      qrMode === 'dynamic'
+                        ? t('dynamicMode.emptyPreviewHintMobile')
+                        : t('preview.emptyHintMobile')
+                    }
+                    onImageContrastReport={setImageContrastReport}
+                  />
+                </div>
               </div>
 
               {/* Mobile Customization 1-Row Icon Bar — directly below QR Code */}
@@ -780,12 +863,12 @@ export function QrStudio() {
                     )}
                   </div>
 
-                  {/* Mobile Compact Bookmark Save Icon Button (sits cleanly beside Download!) */}
+                  {/* Mobile Compact Bookmark Save Icon Button (opens Save QR Popup!) */}
                   {qrMode === 'static' && (
                     <button
                       type="button"
                       disabled={isSaving}
-                      onClick={() => void handleSaveToAccount()}
+                      onClick={handleOpenSaveModal}
                       title={t('saveToAccount')}
                       aria-label={t('saveToAccount')}
                       className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border transition lg:hidden ${
@@ -804,21 +887,11 @@ export function QrStudio() {
                 </div>
 
                 {qrMode === 'static' ? (
-                  <div className="hidden space-y-2.5 border-t border-orange-100/80 pt-3 lg:block">
-                    {user && (
-                      <input
-                        type="text"
-                        maxLength={60}
-                        value={saveLabel}
-                        onChange={(e) => setSaveLabel(e.target.value)}
-                        placeholder={t('saveLabelPlaceholder')}
-                        className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none"
-                      />
-                    )}
+                  <div className="hidden border-t border-orange-100/80 pt-3 lg:block">
                     <button
                       type="button"
                       disabled={isSaving}
-                      onClick={() => void handleSaveToAccount()}
+                      onClick={handleOpenSaveModal}
                       className={`flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                         savedFeedback
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
@@ -886,6 +959,101 @@ export function QrStudio() {
         isOpen={dynamicModalOpen}
         onClose={() => setDynamicModalOpen(false)}
       />
+
+      {/* Save QR to Account Popup (same clean popup UX as Canvas!) */}
+      {saveModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() => setSaveModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-orange-100 bg-orange-50/40 px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-500 text-white">
+                  <Bookmark className="h-4 w-4" />
+                </span>
+                <h2 className="text-sm font-extrabold text-zinc-900">
+                  {tWs('saveModal.title')}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSaveModalOpen(false)}
+                aria-label="Close"
+                className="rounded-xl p-1.5 text-zinc-500 transition hover:bg-orange-100 hover:text-orange-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleConfirmSaveModal();
+              }}
+              className="space-y-4 p-5"
+            >
+              <div>
+                <label className="block text-xs font-bold text-zinc-700">
+                  {tWs('saveModal.nameLabel')}
+                </label>
+                <input
+                  type="text"
+                  maxLength={60}
+                  autoFocus
+                  value={saveLabel}
+                  onChange={(e) => setSaveLabel(e.target.value)}
+                  placeholder={tWs('saveModal.namePlaceholder')}
+                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none"
+                />
+                {!user && (
+                  <p className="mt-2 text-[11px] font-medium text-orange-600">
+                    {tWs('saveModal.loginHint')}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSaveModalOpen(false)}
+                  className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-600 transition hover:bg-zinc-50"
+                >
+                  {tWs('saveModal.cancel')}
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSaving || savedFeedback}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-white shadow-sm transition ${
+                    savedFeedback
+                      ? 'bg-emerald-500'
+                      : 'bg-orange-500 hover:bg-orange-600 disabled:opacity-60'
+                  }`}
+                >
+                  {savedFeedback ? (
+                    <>
+                      <Check className="h-4 w-4" />
+                      <span>{tWs('saveModal.saved')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Bookmark className="h-4 w-4" />
+                      <span>
+                        {isSaving
+                          ? tWs('saveModal.saving')
+                          : tWs('saveModal.saveAction')}
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Monetization Zone B: Post-Download Modal */}
       <PostDownloadModal

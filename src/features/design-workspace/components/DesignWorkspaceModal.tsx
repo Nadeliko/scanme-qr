@@ -22,6 +22,7 @@ import {
   Bookmark,
   Check,
   ChevronDown,
+  ChevronUp,
   Circle as CircleIcon,
   ClipboardPaste,
   Copy,
@@ -30,6 +31,7 @@ import {
   Download,
   FileImage,
   FileText,
+  GripVertical,
   Hand,
   Hexagon,
   Image as ImageIcon,
@@ -111,10 +113,17 @@ import {
 } from '../snapGuides';
 import {
   applyModularTemplate,
-  MODULAR_TEMPLATE_CATALOG,
   spawnSvgSticker,
   type WorkspaceFabricObject,
 } from '../templates';
+import {
+  applyUnifiedTemplateToCanvas,
+  buildStyleFromUnifiedTemplate,
+  findUnifiedTemplate,
+  UNIFIED_TEMPLATE_CATALOG,
+  type UnifiedTemplateItem,
+} from '../unifiedTemplates';
+import { UnifiedTemplateThumbnail } from './UnifiedTemplateThumbnail';
 import {
   LIVE_QR_OBJECT_ID,
   resolveLocalScriptCode,
@@ -170,9 +179,150 @@ function mapStudioTemplateToModular(
   return 'minimal-card';
 }
 
+function isWhiteOrEmptyColor(val: unknown): boolean {
+  if (!val || typeof val !== 'string') return !val;
+  const v = val.trim().toLowerCase();
+  if (
+    v === '' ||
+    v === 'none' ||
+    v === 'transparent' ||
+    v === 'white' ||
+    v === '#fff' ||
+    v === '#ffffff'
+  ) {
+    return true;
+  }
+  const rgb = v.match(/^rgba?\(\s*255\s*,\s*255\s*,\s*255(?:\s*,\s*[\d.]+)?\s*\)$/);
+  return Boolean(rgb);
+}
+
 function toHexColor(val: unknown, fallback: string): string {
-  if (typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val)) return val;
+  if (val && typeof val === 'object' && 'colorStops' in val) {
+    const stops = (val as { colorStops?: Array<{ color?: string }> }).colorStops;
+    if (stops && stops.length > 0 && stops[0]?.color) {
+      return toHexColor(stops[0].color, fallback);
+    }
+  }
+  if (typeof val !== 'string') return fallback;
+  const v = val.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(v)) return v.toLowerCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(v)) {
+    const r = v[1];
+    const g = v[2];
+    const b = v[3];
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+  }
+  const rgb = v.match(
+    /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*[\d.]+)?\s*\)$/i
+  );
+  if (rgb) {
+    const hex = (n: string) =>
+      Math.max(0, Math.min(255, Number(n)))
+        .toString(16)
+        .padStart(2, '0');
+    return `#${hex(rgb[1])}${hex(rgb[2])}${hex(rgb[3])}`;
+  }
   return fallback;
+}
+
+function extractPrimaryColor(obj: fabric.FabricObject): string | null {
+  const type = obj.type?.toLowerCase() ?? '';
+  if (type === 'group' || type === 'activeselection') {
+    const grp = obj as fabric.Group;
+    for (const child of grp.getObjects()) {
+      const found = extractPrimaryColor(child);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (type === 'line') {
+    if (obj.stroke && !isWhiteOrEmptyColor(obj.stroke)) {
+      return toHexColor(obj.stroke, '#18181b');
+    }
+    return null;
+  }
+  const hasFill =
+    Boolean(obj.fill) &&
+    (typeof obj.fill === 'object' || !isWhiteOrEmptyColor(obj.fill));
+  if (hasFill) {
+    const hex = toHexColor(obj.fill, '');
+    if (hex) return hex;
+  }
+  if (obj.stroke && !isWhiteOrEmptyColor(obj.stroke)) {
+    const hex = toHexColor(obj.stroke, '');
+    if (hex) return hex;
+  }
+  if (typeof obj.fill === 'string' && obj.fill.trim() && obj.fill !== 'none' && obj.fill !== 'transparent') {
+    return toHexColor(obj.fill, '');
+  }
+  return null;
+}
+
+const WORKSPACE_GRADIENT_PRESETS: Array<{
+  id: string;
+  start: string;
+  end: string;
+  angle: number;
+}> = [
+  { id: 'sunset', start: '#ea580c', end: '#fbbf24', angle: 135 },
+  { id: 'ig', start: '#833ab4', end: '#f77737', angle: 135 },
+  { id: 'emerald', start: '#065f46', end: '#022c22', angle: 160 },
+  { id: 'navy', start: '#1e3a8a', end: '#0f172a', angle: 150 },
+  { id: 'rose', start: '#fff1f2', end: '#fecdd3', angle: 160 },
+  { id: 'apricot', start: '#fffbf7', end: '#fde4cf', angle: 160 },
+  { id: 'line', start: '#059669', end: '#34d399', angle: 135 },
+  { id: 'obsidian', start: '#27272a', end: '#09090b', angle: 135 },
+];
+
+function buildLinearGradient(
+  startColor: string,
+  endColor: string,
+  angleDeg: number
+): fabric.Gradient<'linear'> {
+  const rad = (angleDeg * Math.PI) / 180;
+  const dx = Math.cos(rad) * 0.5;
+  const dy = Math.sin(rad) * 0.5;
+  return new fabric.Gradient({
+    type: 'linear',
+    gradientUnits: 'percentage',
+    coords: {
+      x1: +(0.5 - dx).toFixed(4),
+      y1: +(0.5 - dy).toFixed(4),
+      x2: +(0.5 + dx).toFixed(4),
+      y2: +(0.5 + dy).toFixed(4),
+    },
+    colorStops: [
+      { offset: 0, color: startColor },
+      { offset: 1, color: endColor },
+    ],
+  });
+}
+
+function extractGradientInfo(obj: fabric.FabricObject): {
+  isGradient: boolean;
+  start: string;
+  end: string;
+  angle: number;
+} | null {
+  const f = obj.fill as
+    | {
+        colorStops?: Array<{ offset?: number; color?: string }>;
+        coords?: { x1?: number; y1?: number; x2?: number; y2?: number };
+      }
+    | string
+    | null
+    | undefined;
+  if (f && typeof f === 'object' && Array.isArray(f.colorStops) && f.colorStops.length >= 2) {
+    const start = toHexColor(f.colorStops[0]?.color, '#f97316');
+    const end = toHexColor(f.colorStops[f.colorStops.length - 1]?.color, '#fbbf24');
+    const x1 = f.coords?.x1 ?? 0;
+    const y1 = f.coords?.y1 ?? 0;
+    const x2 = f.coords?.x2 ?? 1;
+    const y2 = f.coords?.y2 ?? 1;
+    const angle = Math.round(((Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI + 360) % 360);
+    return { isGradient: true, start, end, angle };
+  }
+  return null;
 }
 
 function extractObjectProps(obj: fabric.FabricObject): SelectedObjectProps {
@@ -183,14 +333,31 @@ function extractObjectProps(obj: fabric.FabricObject): SelectedObjectProps {
   const isRect = type === 'rect';
   const isImage = type === 'image';
   const isSvg = type === 'group' || type === 'path';
+  const isLine = type === 'line';
 
   const textObj = obj as fabric.IText;
   const rectObj = obj as fabric.Rect;
+  const detectedFill = extractPrimaryColor(obj) ?? toHexColor(obj.fill, '#18181b');
+  const gradInfo = extractGradientInfo(obj);
+
+  const isStrokeOnlyPath =
+    type === 'path' &&
+    (!obj.fill ||
+      (typeof obj.fill === 'string' &&
+        (obj.fill.trim() === '' ||
+          obj.fill.trim().toLowerCase() === 'none' ||
+          obj.fill.trim().toLowerCase() === 'transparent')));
+  const supportsGradient = !isImage && !isQr && !isLine && !isStrokeOnlyPath;
 
   return {
     isQr,
     kind: isText ? 'text' : isRect ? 'rect' : isImage ? 'image' : isSvg ? 'svg' : 'shape',
-    fill: toHexColor(obj.fill, '#f97316'),
+    fill: detectedFill,
+    fillMode: gradInfo?.isGradient ? 'gradient' : 'solid',
+    gradientStart: gradInfo?.start ?? detectedFill,
+    gradientEnd: gradInfo?.end ?? '#fbbf24',
+    gradientAngle: gradInfo?.angle ?? 135,
+    supportsGradient,
     stroke: toHexColor(obj.stroke, '#18181b'),
     strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : 0,
     rx: isRect && typeof rectObj.rx === 'number' ? Math.round(rectObj.rx) : 0,
@@ -207,7 +374,7 @@ function extractObjectProps(obj: fabric.FabricObject): SelectedObjectProps {
   };
 }
 
-const CANVAS_RESTORE_KEY = 'qreating_canvas_restore_v1';
+export const CANVAS_RESTORE_KEY = 'qreating_canvas_restore_v1';
 
 /**
  * Draws a clear, Canva-style circular white badge with an orange curved Rotate (↻) icon
@@ -387,20 +554,28 @@ export function DesignWorkspaceModal({
   const qrSyncTokenRef = useRef(0);
   const initialTemplateAppliedRef = useRef(false);
 
+  const saveCanvasToSession = useCallback(() => {
+    const canvas = fabricRef.current;
+    if (!canvas || typeof window === 'undefined') return;
+    try {
+      canvas.discardActiveObject();
+      const serialized = JSON.stringify(
+        canvas.toObject([...SERIALIZED_CUSTOM_PROPS])
+      );
+      window.sessionStorage.setItem(CANVAS_RESTORE_KEY, serialized);
+    } catch {
+      // ignore serialization issues
+    }
+  }, []);
+
+  const handleCloseWorkspace = useCallback(() => {
+    saveCanvasToSession();
+    onClose();
+  }, [saveCanvasToSession, onClose]);
+
   const handleLocaleSwitch = (nextLocale: AppLocale) => {
     if (nextLocale === locale) return;
-    const canvas = fabricRef.current;
-    if (canvas && typeof window !== 'undefined') {
-      try {
-        canvas.discardActiveObject();
-        const serialized = JSON.stringify(
-          canvas.toObject([...SERIALIZED_CUSTOM_PROPS])
-        );
-        window.sessionStorage.setItem(CANVAS_RESTORE_KEY, serialized);
-      } catch {
-        // ignore serialization issues
-      }
-    }
+    saveCanvasToSession();
     const params = new URLSearchParams(
       typeof window !== 'undefined' ? window.location.search : ''
     );
@@ -470,9 +645,11 @@ export function DesignWorkspaceModal({
   const panDragRef = useRef({ active: false, lastX: 0, lastY: 0 });
   const clipboardRef = useRef<fabric.FabricObject | null>(null);
 
-  // Layers panel + overlapping element cycling + Canva 3-dot / right-click context menu
+  // Layers panel + drag-and-drop reorder + overlapping element cycling + Canva 3-dot / right-click context menu
   const [layersOpen, setLayersOpen] = useState(false);
   const [layersVersion, setLayersVersion] = useState(0);
+  const [dragLayerIdx, setDragLayerIdx] = useState<number | null>(null);
+  const [dragOverLayerIdx, setDragOverLayerIdx] = useState<number | null>(null);
   const [overlappingCount, setOverlappingCount] = useState(0);
   const [contextMenu, setContextMenu] = useState<{
     x: number;
@@ -1298,7 +1475,14 @@ export function DesignWorkspaceModal({
 
     (async () => {
       try {
-        const dataUrl = await renderQrToDataUrl(payload, styleConfig, 1024);
+        // Strip baked-in outer frame when a modular Canvas template card is active
+        // so Canvas NEVER draws a double frame around the live QR!
+        const hasTemplateCard =
+          activeTemplateId !== null || activeModularTpl !== 'qr-only';
+        const qrRenderStyle: QrStyleConfig = hasTemplateCard
+          ? { ...styleConfig, frameStyle: 'none' }
+          : styleConfig;
+        const dataUrl = await renderQrToDataUrl(payload, qrRenderStyle, 1024);
         if (token !== qrSyncTokenRef.current || !fabricRef.current) return;
 
         const img = (await fabric.FabricImage.fromURL(dataUrl, {
@@ -1370,16 +1554,22 @@ export function DesignWorkspaceModal({
             canvas.add(img);
             canvas.requestRenderAll();
 
-            // If user had already selected a template in QrStudio before clicking "Design",
-            // automatically spawn its modular elements around the live QR!
+            // If user had already selected ANY unified template on Generator before clicking "Canvas",
+            // automatically spawn its exact unlocked modular elements around the live QR!
             if (!initialTemplateAppliedRef.current) {
               initialTemplateAppliedRef.current = true;
-              const mapped = mapStudioTemplateToModular(activeTemplateId);
-              if (mapped) {
-                setActiveModularTpl(mapped);
-                await applyModularTemplate(canvas, mapped, isThai);
+              const matched = findUnifiedTemplate(activeTemplateId);
+              if (matched) {
+                setActiveModularTpl(matched.modularId ?? 'minimal-card');
+                await applyUnifiedTemplateToCanvas(canvas, matched, isThai);
               } else {
-                setActiveModularTpl('qr-only');
+                const mapped = mapStudioTemplateToModular(activeTemplateId);
+                if (mapped) {
+                  setActiveModularTpl(mapped);
+                  await applyModularTemplate(canvas, mapped, isThai);
+                } else {
+                  setActiveModularTpl('qr-only');
+                }
               }
             }
           } finally {
@@ -1398,6 +1588,7 @@ export function DesignWorkspaceModal({
     payload,
     styleConfig,
     activeTemplateId,
+    activeModularTpl,
     isThai,
     pushHistory,
   ]);
@@ -2070,22 +2261,96 @@ export function DesignWorkspaceModal({
     pushHistory(canvas);
   };
 
-  const recolorObject = (obj: fabric.FabricObject, color: string) => {
-    if (obj.type === 'group') {
+  const applyObjectGradient = (
+    obj: fabric.FabricObject,
+    startColor: string,
+    endColor: string,
+    angleDeg: number
+  ) => {
+    const grad = buildLinearGradient(startColor, endColor, angleDeg);
+    const type = obj.type?.toLowerCase() ?? '';
+    if (type === 'group' || type === 'activeselection') {
       const grp = obj as fabric.Group;
       grp.getObjects().forEach((child) => {
-        if (child.fill && child.fill !== 'none' && child.fill !== '#ffffff') {
+        const hasFill =
+          Boolean(child.fill) &&
+          (typeof child.fill === 'object' || !isWhiteOrEmptyColor(child.fill));
+        if (hasFill) {
+          child.set('fill', buildLinearGradient(startColor, endColor, angleDeg));
+        }
+      });
+      grp.set('dirty', true);
+    } else {
+      obj.set('fill', grad);
+    }
+  };
+
+  const recolorObject = (obj: fabric.FabricObject, color: string) => {
+    const type = obj.type?.toLowerCase() ?? '';
+    if (type === 'group' || type === 'activeselection') {
+      const grp = obj as fabric.Group;
+      const children = grp.getObjects();
+      // Detect if the group is purely monochrome white (e.g., white Wi-Fi icon on dark header)
+      const hasAnyNonWhite = children.some(
+        (c) =>
+          (c.fill &&
+            (typeof c.fill === 'object' || !isWhiteOrEmptyColor(c.fill))) ||
+          (c.stroke &&
+            (typeof c.stroke === 'object' || !isWhiteOrEmptyColor(c.stroke)))
+      );
+
+      children.forEach((child) => {
+        const childType = child.type?.toLowerCase() ?? '';
+        if (childType === 'group') {
+          recolorObject(child, color);
+          return;
+        }
+        const isEmptyStr = (v: unknown) =>
+          !v ||
+          (typeof v === 'string' &&
+            (v.trim() === '' ||
+              v.trim().toLowerCase() === 'none' ||
+              v.trim().toLowerCase() === 'transparent'));
+
+        const shouldRecolorFill = hasAnyNonWhite
+          ? Boolean(child.fill) &&
+            (typeof child.fill === 'object' || !isWhiteOrEmptyColor(child.fill))
+          : !isEmptyStr(child.fill);
+
+        const shouldRecolorStroke = hasAnyNonWhite
+          ? Boolean(child.stroke) &&
+            (typeof child.stroke === 'object' || !isWhiteOrEmptyColor(child.stroke))
+          : !isEmptyStr(child.stroke);
+
+        if (shouldRecolorFill) {
           child.set('fill', color);
         }
-        if (child.stroke && child.stroke !== 'none') {
+        if (shouldRecolorStroke) {
           child.set('stroke', color);
         }
       });
       grp.set('dirty', true);
-    } else if (obj.type === 'line') {
+    } else if (type === 'line') {
       obj.set('stroke', color);
     } else {
-      obj.set('fill', color);
+      const fillEmpty =
+        !obj.fill ||
+        (typeof obj.fill === 'string' &&
+          (obj.fill.trim() === '' ||
+            obj.fill.trim().toLowerCase() === 'none' ||
+            obj.fill.trim().toLowerCase() === 'transparent'));
+      const hasStroke =
+        Boolean(obj.stroke) &&
+        (typeof obj.stroke === 'object' ||
+          (typeof obj.stroke === 'string' &&
+            obj.stroke.trim() !== '' &&
+            obj.stroke.trim().toLowerCase() !== 'none' &&
+            obj.stroke.trim().toLowerCase() !== 'transparent'));
+      if (fillEmpty && hasStroke) {
+        obj.set('stroke', color);
+      } else {
+        obj.set('fill', color);
+      }
     }
   };
 
@@ -2176,12 +2441,28 @@ export function DesignWorkspaceModal({
     pushHistory(canvas);
   };
 
-  const handleApplyModularTemplate = async (tplId: ModularTemplateId) => {
+  const handleResetToQrOnly = async () => {
     const canvas = fabricRef.current;
     if (!canvas) return;
     await ensureWorkspaceFontsLoaded();
-    setActiveModularTpl(tplId);
-    await applyModularTemplate(canvas, tplId, isThai);
+    setActiveModularTpl('qr-only');
+    onResetStyle();
+    await applyModularTemplate(canvas, 'qr-only', isThai);
+    setSelectedProps(null);
+    pushHistory(canvas);
+  };
+
+  const handleSelectUnifiedTemplate = async (item: UnifiedTemplateItem) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    await ensureWorkspaceFontsLoaded();
+    const { style, suggestedType } = buildStyleFromUnifiedTemplate(
+      item,
+      locale
+    );
+    setActiveModularTpl(item.modularId ?? 'minimal-card');
+    onApplyQrTemplate(style, item.id, suggestedType);
+    await applyUnifiedTemplateToCanvas(canvas, item, isThai);
     setSelectedProps(null);
     pushHistory(canvas);
   };
@@ -2564,14 +2845,14 @@ export function DesignWorkspaceModal({
   const renderTemplatesPanel = () => {
     const filteredTemplates =
       tplCat === 'all'
-        ? MODULAR_TEMPLATE_CATALOG
-        : MODULAR_TEMPLATE_CATALOG.filter((item) => item.category === tplCat);
+        ? UNIFIED_TEMPLATE_CATALOG
+        : UNIFIED_TEMPLATE_CATALOG.filter((item) => item.category === tplCat);
 
     return (
       <div className="space-y-3">
         <p className="text-[11px] text-zinc-500">{t('templates.subtitle')}</p>
 
-        {/* Category Filter Pills */}
+        {/* Single Unified Category Filter Pills (identical to Generator!) */}
         <div className="flex flex-wrap gap-1">
           {(
             [
@@ -2581,28 +2862,44 @@ export function DesignWorkspaceModal({
               'social',
               'business',
             ] as ModularTemplateCategory[]
-          ).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setTplCat(cat)}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
-                tplCat === cat
-                  ? 'bg-orange-500 text-white shadow-sm'
-                  : 'bg-orange-50/70 text-zinc-600 hover:bg-orange-100/70 hover:text-orange-700'
-              }`}
-            >
-              {t(`templates.categories.${cat}`)}
-            </button>
-          ))}
+          ).map((cat) => {
+            const count =
+              cat === 'all'
+                ? UNIFIED_TEMPLATE_CATALOG.length
+                : UNIFIED_TEMPLATE_CATALOG.filter((x) => x.category === cat)
+                    .length;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setTplCat(cat)}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                  tplCat === cat
+                    ? 'bg-orange-500 text-white shadow-sm'
+                    : 'bg-orange-50/70 text-zinc-600 hover:bg-orange-100/70 hover:text-orange-700'
+                }`}
+              >
+                <span>{t(`templates.categories.${cat}`)}</span>
+                <span
+                  className={`rounded-full px-1 text-[9px] ${
+                    tplCat === cat
+                      ? 'bg-white/25 text-white'
+                      : 'bg-white/80 text-zinc-500'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Reset to QR Only button */}
         <button
           type="button"
-          onClick={() => handleApplyModularTemplate('qr-only')}
+          onClick={() => void handleResetToQrOnly()}
           className={`flex w-full items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 text-left transition ${
-            activeModularTpl === 'qr-only'
+            activeTemplateId === null && activeModularTpl === 'qr-only'
               ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
               : 'border-dashed border-orange-200 bg-orange-50/30 text-zinc-800 hover:border-orange-400'
           }`}
@@ -2613,7 +2910,7 @@ export function DesignWorkspaceModal({
             </span>
             <span
               className={`block truncate text-[10px] ${
-                activeModularTpl === 'qr-only'
+                activeTemplateId === null && activeModularTpl === 'qr-only'
                   ? 'text-orange-50'
                   : 'text-zinc-500'
               }`}
@@ -2624,52 +2921,34 @@ export function DesignWorkspaceModal({
           <QrCode className="h-4 w-4 shrink-0" />
         </button>
 
-        {/* 2-Column Canva-style Visual Modular Template Cards (16 templates) */}
-        <div className="grid grid-cols-2 gap-2">
+        {/* Large, Clean Real-Preview Unified 2-Column Template Grid */}
+        <div className="grid grid-cols-2 gap-3">
           {filteredTemplates.map((item) => {
-            const active = activeModularTpl === item.id;
+            const active = activeTemplateId === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleApplyModularTemplate(item.id)}
-                className={`group flex flex-col overflow-hidden rounded-2xl border text-left transition ${
+                onClick={() => void handleSelectUnifiedTemplate(item)}
+                className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-white text-left transition ${
                   active
-                    ? 'border-orange-500 ring-2 ring-orange-500/25'
-                    : 'border-zinc-200 bg-white hover:border-orange-300'
+                    ? 'border-orange-500 shadow-sm ring-2 ring-orange-500/25'
+                    : 'border-zinc-200/90 hover:border-orange-300 hover:shadow-sm'
                 }`}
               >
-                <div
-                  className="relative flex h-24 w-full flex-col items-center justify-center gap-1.5 p-2"
-                  style={{ backgroundColor: item.bg }}
-                >
-                  <span
-                    className="h-2 w-12 rounded-full"
-                    style={{ backgroundColor: item.accent }}
-                  />
-                  <div
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white p-1 shadow-sm"
-                    style={{ borderColor: item.accent }}
-                  >
-                    <QrCode className="h-6 w-6 text-zinc-900" />
-                  </div>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[8px] font-extrabold ${
-                      item.dark
-                        ? 'bg-white/15 text-orange-300'
-                        : 'bg-white/90 text-zinc-700 shadow-sm'
-                    }`}
-                  >
-                    {t(`templates.categories.${item.category}`)}
+                {active && (
+                  <span className="absolute right-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-white shadow">
+                    <Check className="h-3 w-3" />
                   </span>
-                </div>
-
-                <div className="bg-white px-2.5 py-2">
-                  <span className="block truncate text-[11px] font-extrabold text-zinc-900">
-                    {t(`templates.items.${item.id}.name`)}
-                  </span>
-                  <span className="mt-0.5 line-clamp-1 block text-[9px] text-zinc-500">
-                    {t(`templates.items.${item.id}.desc`)}
+                )}
+                <UnifiedTemplateThumbnail
+                  item={item}
+                  isThai={isThai}
+                  className="h-44 sm:h-48"
+                />
+                <div className="border-t border-zinc-100 bg-white px-2.5 py-2">
+                  <span className="block truncate text-[12px] font-bold text-zinc-900">
+                    {isThai ? item.nameTh : item.nameEn}
                   </span>
                 </div>
               </button>
@@ -3135,44 +3414,247 @@ export function DesignWorkspaceModal({
           );
         })()}
 
-        {/* Fill & Stroke Colors + No Fill / No Border / Border Width */}
+        {/* Fill & Stroke Colors + Solid/Gradient Switch + No Fill / No Border / Border Width */}
         {selectedProps.kind !== 'image' && (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-zinc-600">
-                    {t('properties.fillColor')}
-                  </span>
-                  {(selectedProps.kind === 'rect' ||
-                    selectedProps.kind === 'shape') && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateActiveObject((o) => o.set('fill', 'transparent'))
-                      }
-                      className="text-[10px] font-semibold text-zinc-400 hover:text-orange-600"
-                    >
-                      {t('properties.noFill')}
-                    </button>
-                  )}
+            {/* Solid vs Gradient Mode Toggle (for cards, arch headers, shapes, text, filled icons) */}
+            {selectedProps.supportsGradient && (
+              <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateActiveObject((o) =>
+                      recolorObject(o, selectedProps.gradientStart || selectedProps.fill)
+                    )
+                  }
+                  className={`rounded-lg py-1.5 text-[11px] font-bold transition ${
+                    selectedProps.fillMode === 'solid'
+                      ? 'bg-white text-zinc-900 shadow-xs'
+                      : 'text-zinc-500 hover:text-zinc-800'
+                  }`}
+                >
+                  {isThai ? 'สีเดียว' : 'Solid'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateActiveObject((o) =>
+                      applyObjectGradient(
+                        o,
+                        selectedProps.gradientStart || selectedProps.fill,
+                        selectedProps.gradientEnd || '#fbbf24',
+                        selectedProps.gradientAngle
+                      )
+                    )
+                  }
+                  className={`rounded-lg py-1.5 text-[11px] font-bold transition ${
+                    selectedProps.fillMode === 'gradient'
+                      ? 'bg-white text-orange-600 shadow-xs'
+                      : 'text-zinc-500 hover:text-zinc-800'
+                  }`}
+                >
+                  {isThai ? 'ไล่เฉดสี' : 'Gradient'}
+                </button>
+              </div>
+            )}
+
+            {/* Gradient Controls (Start / End / Swap / Angle / Studio Presets) */}
+            {selectedProps.supportsGradient &&
+            selectedProps.fillMode === 'gradient' ? (
+              <div className="space-y-2.5 rounded-2xl border border-orange-100/90 bg-orange-50/35 p-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <span className="block text-[10px] font-bold text-zinc-500">
+                      {isThai ? 'สีเริ่มต้น' : 'Start'}
+                    </span>
+                    <div className="mt-1 flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2 py-1">
+                      <input
+                        type="color"
+                        value={selectedProps.gradientStart}
+                        onChange={(e) =>
+                          updateActiveObject((o) =>
+                            applyObjectGradient(
+                              o,
+                              e.target.value,
+                              selectedProps.gradientEnd,
+                              selectedProps.gradientAngle
+                            )
+                          )
+                        }
+                        className="h-6 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                      />
+                      <span className="font-mono text-[10px] uppercase text-zinc-700">
+                        {selectedProps.gradientStart}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-bold text-zinc-500">
+                      {isThai ? 'สีปลายทาง' : 'End'}
+                    </span>
+                    <div className="mt-1 flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2 py-1">
+                      <input
+                        type="color"
+                        value={selectedProps.gradientEnd}
+                        onChange={(e) =>
+                          updateActiveObject((o) =>
+                            applyObjectGradient(
+                              o,
+                              selectedProps.gradientStart,
+                              e.target.value,
+                              selectedProps.gradientAngle
+                            )
+                          )
+                        }
+                        className="h-6 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                      />
+                      <span className="font-mono text-[10px] uppercase text-zinc-700">
+                        {selectedProps.gradientEnd}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="mt-1 flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-2 py-1">
+
+                {/* Angle Slider + Quick Direction Pills + Swap */}
+                <div>
+                  <div className="flex items-center justify-between text-[10px] font-bold text-zinc-600">
+                    <span>{isThai ? 'องศาไล่สี' : 'Angle'}</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateActiveObject((o) =>
+                            applyObjectGradient(
+                              o,
+                              selectedProps.gradientEnd,
+                              selectedProps.gradientStart,
+                              selectedProps.gradientAngle
+                            )
+                          )
+                        }
+                        className="rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-zinc-600 hover:border-orange-300 hover:text-orange-600"
+                      >
+                        ⇄ {isThai ? 'สลับ' : 'Swap'}
+                      </button>
+                      <span className="font-mono text-zinc-700">
+                        {selectedProps.gradientAngle}°
+                      </span>
+                    </div>
+                  </div>
                   <input
-                    type="color"
-                    value={selectedProps.fill}
+                    type="range"
+                    min={0}
+                    max={360}
+                    step={5}
+                    value={selectedProps.gradientAngle}
                     onChange={(e) =>
                       updateActiveObject((o) =>
-                        recolorObject(o, e.target.value)
+                        applyObjectGradient(
+                          o,
+                          selectedProps.gradientStart,
+                          selectedProps.gradientEnd,
+                          Number(e.target.value)
+                        )
                       )
                     }
-                    className="h-6 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                    className="mt-1 w-full accent-orange-500"
                   />
-                  <span className="font-mono text-[11px] uppercase text-zinc-700">
-                    {selectedProps.fill}
+                  <div className="mt-1 grid grid-cols-4 gap-1">
+                    {[
+                      { deg: 0, label: '→' },
+                      { deg: 45, label: '↘' },
+                      { deg: 90, label: '↓' },
+                      { deg: 135, label: '↙' },
+                    ].map((d) => (
+                      <button
+                        key={d.deg}
+                        type="button"
+                        onClick={() =>
+                          updateActiveObject((o) =>
+                            applyObjectGradient(
+                              o,
+                              selectedProps.gradientStart,
+                              selectedProps.gradientEnd,
+                              d.deg
+                            )
+                          )
+                        }
+                        className={`rounded-lg border py-1 text-xs font-bold transition ${
+                          selectedProps.gradientAngle === d.deg
+                            ? 'border-orange-500 bg-orange-500 text-white'
+                            : 'border-zinc-200 bg-white text-zinc-600 hover:border-orange-300'
+                        }`}
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Curated Studio Gradient Presets */}
+                <div>
+                  <span className="block text-[10px] font-bold text-zinc-500">
+                    {isThai ? 'ชุดไล่สีแนะนำ' : 'Gradient Presets'}
                   </span>
+                  <div className="mt-1.5 grid grid-cols-8 gap-1.5">
+                    {WORKSPACE_GRADIENT_PRESETS.map((gp) => (
+                      <button
+                        key={gp.id}
+                        type="button"
+                        title={gp.id}
+                        onClick={() =>
+                          updateActiveObject((o) =>
+                            applyObjectGradient(o, gp.start, gp.end, gp.angle)
+                          )
+                        }
+                        className="h-6 w-full rounded-full border border-black/10 shadow-xs transition hover:scale-110"
+                        style={{
+                          background: `linear-gradient(${gp.angle}deg, ${gp.start}, ${gp.end})`,
+                        }}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {selectedProps.fillMode !== 'gradient' && (
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-zinc-600">
+                      {t('properties.fillColor')}
+                    </span>
+                    {(selectedProps.kind === 'rect' ||
+                      selectedProps.kind === 'shape') && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateActiveObject((o) => o.set('fill', 'transparent'))
+                        }
+                        className="text-[10px] font-semibold text-zinc-400 hover:text-orange-600"
+                      >
+                        {t('properties.noFill')}
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-2 py-1">
+                    <input
+                      type="color"
+                      value={selectedProps.fill}
+                      onChange={(e) =>
+                        updateActiveObject((o) =>
+                          recolorObject(o, e.target.value)
+                        )
+                      }
+                      className="h-6 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                    />
+                    <span className="font-mono text-[11px] uppercase text-zinc-700">
+                      {selectedProps.fill}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {(selectedProps.kind === 'rect' ||
                 selectedProps.kind === 'shape') && (
@@ -3439,7 +3921,7 @@ export function DesignWorkspaceModal({
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseWorkspace}
             className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -3658,11 +4140,11 @@ export function DesignWorkspaceModal({
         >
           <canvas ref={canvasElRef} className="block h-full w-full" />
 
-          {/* Floating Selection Action Pill (Top-Center: Edit + Icon-only Lock + Select Behind + Canva 3-dot Menu!) */}
+          {/* Floating Selection Action Pill (Top-Left so it NEVER overlaps the Top-Right Layers menu!) */}
           {selectedProps && (
             <div
               onMouseDown={(e) => e.stopPropagation()}
-              className="absolute left-1/2 top-3 z-20 flex max-w-[calc(100%-5.5rem)] -translate-x-1/2 items-center gap-1 rounded-full border border-orange-200 bg-white/95 p-1 shadow-lg shadow-orange-950/10 backdrop-blur-md"
+              className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-6.5rem)] flex-wrap items-center gap-1 rounded-full border border-orange-200 bg-white/95 p-1 shadow-lg shadow-orange-950/10 backdrop-blur-md"
             >
               <button
                 type="button"
@@ -3761,7 +4243,7 @@ export function DesignWorkspaceModal({
               className={`z-30 w-52 overflow-hidden rounded-2xl border border-orange-200 bg-white p-1.5 shadow-2xl shadow-zinc-950/15 ${
                 contextMenu.anchor === 'cursor'
                   ? 'absolute'
-                  : 'absolute left-1/2 top-14 -translate-x-1/2'
+                  : 'absolute left-3 top-14'
               }`}
             >
               {selectedProps && (
@@ -3968,10 +4450,10 @@ export function DesignWorkspaceModal({
                   </button>
                 </div>
 
-                <div className="max-h-64 space-y-1 overflow-y-auto p-2">
-                  {[...(fabricRef.current?.getObjects() ?? [])]
-                    .reverse()
-                    .map((obj, revIdx) => {
+                <div className="max-h-72 space-y-1 overflow-y-auto p-2">
+                  {(() => {
+                    const allObjs = [...(fabricRef.current?.getObjects() ?? [])].reverse();
+                    return allObjs.map((obj, revIdx) => {
                       const wObj = obj as WorkspaceFabricObject;
                       const isActive =
                         fabricRef.current?.getActiveObject() === obj;
@@ -3980,10 +4462,59 @@ export function DesignWorkspaceModal({
                       );
                       const isQr = wObj.qrObjectId === LIVE_QR_OBJECT_ID;
                       const label = getLayerDisplayLabel(wObj, isThai);
+                      const isTop = revIdx === 0;
+                      const isBottom = revIdx === allObjs.length - 1;
+
+                      const isDragging = dragLayerIdx === revIdx;
+                      const isDragOver =
+                        dragOverLayerIdx === revIdx &&
+                        dragLayerIdx !== null &&
+                        dragLayerIdx !== revIdx;
 
                       return (
                         <div
                           key={`${revIdx}-${wObj.qrObjectId ?? obj.type ?? 'obj'}`}
+                          draggable
+                          onDragStart={(e) => {
+                            setDragLayerIdx(revIdx);
+                            e.dataTransfer.effectAllowed = 'move';
+                          }}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = 'move';
+                            if (dragOverLayerIdx !== revIdx) {
+                              setDragOverLayerIdx(revIdx);
+                            }
+                          }}
+                          onDragEnd={() => {
+                            setDragLayerIdx(null);
+                            setDragOverLayerIdx(null);
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const canvas = fabricRef.current;
+                            if (
+                              !canvas ||
+                              dragLayerIdx === null ||
+                              dragLayerIdx === revIdx
+                            ) {
+                              setDragLayerIdx(null);
+                              setDragOverLayerIdx(null);
+                              return;
+                            }
+                            const objs = canvas.getObjects();
+                            const fromFabricIdx = objs.length - 1 - dragLayerIdx;
+                            const toFabricIdx = objs.length - 1 - revIdx;
+                            const draggedObj = objs[fromFabricIdx];
+                            if (draggedObj) {
+                              canvas.moveObjectTo(draggedObj, toFabricIdx);
+                              canvas.requestRenderAll();
+                              pushHistory(canvas);
+                              bumpLayers();
+                            }
+                            setDragLayerIdx(null);
+                            setDragOverLayerIdx(null);
+                          }}
                           onClick={() => {
                             const canvas = fabricRef.current;
                             if (!canvas) return;
@@ -3991,13 +4522,18 @@ export function DesignWorkspaceModal({
                             canvas.requestRenderAll();
                             syncSelectionState(canvas);
                           }}
-                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-xs transition ${
-                            isActive
-                              ? 'border-orange-400 bg-orange-50 font-bold text-orange-800'
-                              : 'border-transparent bg-zinc-50/70 font-medium text-zinc-700 hover:border-orange-200 hover:bg-orange-50/40'
+                          className={`flex cursor-grab items-center justify-between gap-1.5 rounded-xl border px-2 py-2 text-xs transition active:cursor-grabbing ${
+                            isDragging
+                              ? 'opacity-45'
+                              : isDragOver
+                                ? 'border-orange-500 bg-orange-50/80 ring-2 ring-orange-400/40'
+                                : isActive
+                                  ? 'border-orange-400 bg-orange-50 font-bold text-orange-800'
+                                  : 'border-transparent bg-zinc-50/70 font-medium text-zinc-700 hover:border-orange-200 hover:bg-orange-50/40'
                           }`}
                         >
                           <span className="flex min-w-0 items-center gap-1.5">
+                            <GripVertical className="h-3.5 w-3.5 shrink-0 text-zinc-300" />
                             {isQr ? (
                               <QrCode className="h-3.5 w-3.5 shrink-0 text-orange-500" />
                             ) : isLocked ? (
@@ -4012,6 +4548,44 @@ export function DesignWorkspaceModal({
                             className="flex shrink-0 items-center gap-0.5"
                             onClick={(e) => e.stopPropagation()}
                           >
+                            {/* Move Layer Up (Bring Forward) */}
+                            <button
+                              type="button"
+                              disabled={isTop}
+                              title={t('properties.bringForward')}
+                              aria-label={t('properties.bringForward')}
+                              onClick={() => {
+                                const canvas = fabricRef.current;
+                                if (!canvas) return;
+                                canvas.bringObjectForward(obj);
+                                canvas.requestRenderAll();
+                                pushHistory(canvas);
+                                bumpLayers();
+                              }}
+                              className="rounded-lg p-1 text-zinc-500 transition hover:bg-white hover:text-orange-600 disabled:opacity-25"
+                            >
+                              <ChevronUp className="h-3.5 w-3.5" />
+                            </button>
+
+                            {/* Move Layer Down (Send Backward) */}
+                            <button
+                              type="button"
+                              disabled={isBottom}
+                              title={t('properties.sendBackward')}
+                              aria-label={t('properties.sendBackward')}
+                              onClick={() => {
+                                const canvas = fabricRef.current;
+                                if (!canvas) return;
+                                canvas.sendObjectBackwards(obj);
+                                canvas.requestRenderAll();
+                                pushHistory(canvas);
+                                bumpLayers();
+                              }}
+                              className="rounded-lg p-1 text-zinc-500 transition hover:bg-white hover:text-orange-600 disabled:opacity-25"
+                            >
+                              <ChevronDown className="h-3.5 w-3.5" />
+                            </button>
+
                             <button
                               type="button"
                               title={
@@ -4060,7 +4634,8 @@ export function DesignWorkspaceModal({
                           </div>
                         </div>
                       );
-                    })}
+                    });
+                  })()}
                 </div>
               </div>
             )}

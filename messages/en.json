@@ -150,6 +150,7 @@
       "logo": {
         "title": "Center Logo",
         "upload": "Upload Logo",
+        "crop": "Crop / Frame",
         "remove": "Remove Logo",
         "size": "Logo Size",
         "margin": "Logo Padding",
@@ -1122,7 +1123,33 @@
         "phone": "Phone",
         "gift": "Gift",
         "crown": "VIP",
-        "scanme": "SCAN ME"
+        "scanme": "SCAN ME",
+        "scan-corners": "Scan Frame",
+        "scan-corners-sharp": "Sharp Frame",
+        "starburst": "Starburst",
+        "speech-bubble": "Bubble",
+        "ornament-divider": "Divider",
+        "blossom": "Blossom",
+        "cloud-blob": "Organic Blob",
+        "wave-curve": "Wave Curve",
+        "megaphone": "Megaphone",
+        "thumbs-up": "Thumbs Up",
+        "badge-check": "Verified",
+        "ribbon-banner": "Ribbon",
+        "laurel-wreath": "Laurel",
+        "dot-grid": "Dot Grid",
+        "wavy-underline": "Wave Line",
+        "curved-pointer": "Swirl Arrow",
+        "stamp-seal": "Stamp Seal",
+        "corner-flourish": "Flourish",
+        "price-tag": "Price Tag",
+        "ticket-stub": "Ticket",
+        "verified-shield": "Shield",
+        "sparkle-cluster": "Sparkles",
+        "geometric-arch": "Arch Lines",
+        "qr-hand-scan": "Phone Scan",
+        "leaf-branch": "Leaf Sprig",
+        "confetti-burst": "Confetti"
       },
       "uploadGroup": "Upload Brand Logo / Image",
       "uploadButton": "Upload PNG / JPG",
@@ -1311,6 +1338,10 @@
       "business": {
         "label": "Business / Feedback",
         "desc": "Partnerships, ads, or ideas"
+      },
+      "other": {
+        "label": "Other",
+        "desc": "Anything else you'd like to ask"
       }
     },
     "status": {
@@ -1319,6 +1350,7 @@
       "resolved": "Resolved"
     },
     "form": {
+      "categoryLabel": "Topic",
       "step1": "1. Choose a topic",
       "step2": "2. Tell us what happened",
       "nameLabel": "Your Name (Optional)",

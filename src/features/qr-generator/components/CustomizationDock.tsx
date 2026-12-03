@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
+  Crop,
   Palette,
   Shapes,
   Image as ImageIcon,
@@ -17,6 +18,12 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { PhotoCropModal } from '@/features/design-workspace/components/PhotoCropModal';
+import {
+  DEFAULT_PHOTO_FRAME_STATE,
+  renderCroppedPhotoDataUrl,
+} from '@/features/design-workspace/photoFrames';
+import type { PhotoFrameState } from '@/features/design-workspace/types';
 import {
   CORNER_DOT_OPTIONS,
   CORNER_SQUARE_OPTIONS,
@@ -98,6 +105,11 @@ export function CustomizationDock({
 }: CustomizationDockProps) {
   const t = useTranslations('studio.customize');
   const [logoCat, setLogoCat] = useState<'all' | LogoCategoryId>('all');
+  const [logoOriginalSrc, setLogoOriginalSrc] = useState<string | null>(null);
+  const [logoCropState, setLogoCropState] = useState<PhotoFrameState>(
+    DEFAULT_PHOTO_FRAME_STATE
+  );
+  const [logoCropModalOpen, setLogoCropModalOpen] = useState(false);
   const baseRailItems = hideTemplatesTab
     ? RAIL_ITEMS.filter((item) => item.id !== 'templates')
     : RAIL_ITEMS;
@@ -142,6 +154,8 @@ export function CustomizationDock({
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
+        setLogoOriginalSrc(reader.result);
+        setLogoCropState(DEFAULT_PHOTO_FRAME_STATE);
         onChange({
           ...style,
           logoPreset: 'custom',
@@ -151,6 +165,23 @@ export function CustomizationDock({
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const handleApplyLogoCrop = async (
+    nextState: PhotoFrameState,
+    nextPhotoSrc?: string
+  ) => {
+    const source = nextPhotoSrc ?? logoOriginalSrc ?? style.logoDataUrl;
+    setLogoCropModalOpen(false);
+    if (!source) return;
+    setLogoOriginalSrc(source);
+    setLogoCropState(nextState);
+    const rendered = await renderCroppedPhotoDataUrl(source, nextState, 512);
+    onChange({
+      ...style,
+      logoPreset: 'custom',
+      logoDataUrl: rendered,
+    });
   };
 
   const handleImageQrUpload = (e: ChangeEvent<HTMLInputElement>) => {
@@ -171,10 +202,14 @@ export function CustomizationDock({
 
   const handlePresetLogo = (preset: PresetLogoId) => {
     if (preset === 'none') {
+      setLogoOriginalSrc(null);
+      setLogoCropState(DEFAULT_PHOTO_FRAME_STATE);
       onChange({ ...style, logoPreset: 'none', logoDataUrl: null });
       return;
     }
     if (preset === 'custom') return;
+    setLogoOriginalSrc(PRESET_LOGO_DATA_URLS[preset]);
+    setLogoCropState(DEFAULT_PHOTO_FRAME_STATE);
     onChange({
       ...style,
       logoPreset: preset,
@@ -491,6 +526,17 @@ export function CustomizationDock({
                 className="hidden"
               />
             </label>
+
+            {style.logoDataUrl && (
+              <button
+                type="button"
+                onClick={() => setLogoCropModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-bold text-orange-700 transition hover:bg-orange-100"
+              >
+                <Crop className="h-3.5 w-3.5" />
+                {t('logo.crop')}
+              </button>
+            )}
 
             {style.logoDataUrl && (
               <button
@@ -972,6 +1018,18 @@ export function CustomizationDock({
             <span>{t('rail.reset')}</span>
           </button>
         </aside>
+
+        {logoCropModalOpen && (logoOriginalSrc || style.logoDataUrl) && (
+          <PhotoCropModal
+            isOpen
+            photoSrc={logoOriginalSrc || style.logoDataUrl || ''}
+            initialState={logoCropState}
+            onCancel={() => setLogoCropModalOpen(false)}
+            onApply={(nextState, nextSrc) =>
+              void handleApplyLogoCrop(nextState, nextSrc)
+            }
+          />
+        )}
       </div>
     );
   }
@@ -1114,6 +1172,18 @@ export function CustomizationDock({
             </div>
           </div>
         </>
+      )}
+
+      {logoCropModalOpen && (logoOriginalSrc || style.logoDataUrl) && (
+        <PhotoCropModal
+          isOpen
+          photoSrc={logoOriginalSrc || style.logoDataUrl || ''}
+          initialState={logoCropState}
+          onCancel={() => setLogoCropModalOpen(false)}
+          onApply={(nextState, nextSrc) =>
+            void handleApplyLogoCrop(nextState, nextSrc)
+          }
+        />
       )}
     </div>
   );
