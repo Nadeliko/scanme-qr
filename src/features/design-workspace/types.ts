@@ -3,6 +3,7 @@ export type MobileDockTab = 'qr' | 'elements' | 'templates' | 'properties';
 
 export type ModularTemplateCategory =
   | 'all'
+  | 'thai'
   | 'cafe'
   | 'payment'
   | 'social'
@@ -39,7 +40,18 @@ export type ModularTemplateId =
   | 'pastel-bank-pay'
   | 'emerald-survey'
   | 'sunshine-feedback'
-  | 'ribbon-vip-promo';
+  | 'ribbon-vip-promo'
+  // Thai Heritage (ชุดไทย) 10 Editable Templates
+  | 'thai-chakkraphat'
+  | 'thai-chakri'
+  | 'thai-siwalai'
+  | 'thai-boromphiman'
+  | 'thai-dusit'
+  | 'thai-chitralada'
+  | 'thai-rueanton'
+  | 'thai-amarin'
+  | 'thai-isan'
+  | 'thai-siampop';
 
 export type FontScriptCode = 'TH' | 'EN' | 'JP' | 'KR' | 'ZH' | 'VN';
 
@@ -82,6 +94,13 @@ export const WORKSPACE_FONTS: WorkspaceFontDef[] = [
     category: 'sans',
     scripts: ['TH', 'EN'],
     googleQuery: 'Noto+Sans+Thai:wght@400;600;700',
+  },
+  {
+    id: 'Noto Serif Thai',
+    label: 'Noto Serif Thai',
+    category: 'serif',
+    scripts: ['TH', 'EN'],
+    googleQuery: 'Noto+Serif+Thai:wght@500;600;700',
   },
   {
     id: 'IBM Plex Sans Thai',

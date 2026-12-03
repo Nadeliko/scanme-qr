@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Ban, Check, LayoutTemplate } from 'lucide-react';
+import { Ban, Check, Crown, LayoutTemplate } from 'lucide-react';
 import { UnifiedTemplateThumbnail } from '@/features/design-workspace/components/UnifiedTemplateThumbnail';
 import type { ModularTemplateCategory } from '@/features/design-workspace/types';
 import {
@@ -24,6 +24,7 @@ interface TemplateGalleryProps {
 
 const CATEGORIES: ModularTemplateCategory[] = [
   'all',
+  'thai',
   'cafe',
   'payment',
   'social',
@@ -44,7 +45,9 @@ export function TemplateGallery({
   const filtered =
     category === 'all'
       ? UNIFIED_TEMPLATE_CATALOG
-      : UNIFIED_TEMPLATE_CATALOG.filter((item) => item.category === category);
+      : category === 'thai'
+        ? UNIFIED_TEMPLATE_CATALOG.filter((item) => item.collection === 'thai')
+        : UNIFIED_TEMPLATE_CATALOG.filter((item) => item.category === category);
 
   const handleSelect = (item: UnifiedTemplateItem) => {
     if (activeTemplateId === item.id) {
@@ -64,28 +67,43 @@ export function TemplateGallery({
       <div className="flex flex-wrap gap-1.5">
         {CATEGORIES.map((cat) => {
           const active = category === cat;
+          const isThaiSpecial = cat === 'thai';
           const count =
             cat === 'all'
               ? UNIFIED_TEMPLATE_CATALOG.length
-              : UNIFIED_TEMPLATE_CATALOG.filter((x) => x.category === cat)
-                  .length;
+              : cat === 'thai'
+                ? UNIFIED_TEMPLATE_CATALOG.filter((x) => x.collection === 'thai')
+                    .length
+                : UNIFIED_TEMPLATE_CATALOG.filter((x) => x.category === cat)
+                    .length;
           return (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
-                active
-                  ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
-                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-orange-200 hover:text-orange-700'
+                isThaiSpecial
+                  ? active
+                    ? 'border-amber-500 bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm'
+                    : 'border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 hover:border-amber-400 hover:from-amber-100 hover:to-orange-100'
+                  : active
+                    ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
+                    : 'border-zinc-200 bg-white text-zinc-600 hover:border-orange-200 hover:text-orange-700'
               }`}
             >
+              {isThaiSpecial && (
+                <Crown
+                  className={`h-3 w-3 ${active ? 'text-amber-100' : 'text-amber-600'}`}
+                />
+              )}
               <span>{tWs(`categories.${cat}`)}</span>
               <span
                 className={`rounded-full px-1.5 text-[10px] ${
                   active
                     ? 'bg-white/25 text-white'
-                    : 'bg-zinc-100 text-zinc-500'
+                    : isThaiSpecial
+                      ? 'bg-amber-200/70 text-amber-900'
+                      : 'bg-zinc-100 text-zinc-500'
                 }`}
               >
                 {count}

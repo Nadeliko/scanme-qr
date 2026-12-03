@@ -26,7 +26,8 @@ export interface UnifiedTemplateItem {
   /** Unique template ID used identically across Generator & Canvas */
   id: string;
   source: 'modular' | 'classic';
-  category: Exclude<ModularTemplateCategory, 'all'>;
+  category: Exclude<ModularTemplateCategory, 'all' | 'thai'>;
+  collection?: 'thai';
   nameEn: string;
   nameTh: string;
   descEn: string;
@@ -40,7 +41,7 @@ export interface UnifiedTemplateItem {
 
 function mapClassicCategory(
   cat: QrTemplateDefinition['category']
-): Exclude<ModularTemplateCategory, 'all'> {
+): Exclude<ModularTemplateCategory, 'all' | 'thai'> {
   if (cat === 'wifi' || cat === 'food') return 'cafe';
   if (cat === 'payment') return 'payment';
   if (cat === 'social' || cat === 'promo') return 'social';
@@ -231,6 +232,66 @@ const MODULAR_LABELS: Record<
     descEn: 'Folded ribbon header + gift reward',
     descTh: 'หัวริบบิ้น + มุมสแกน + ไอคอนของขวัญ',
   },
+  'thai-chakkraphat': {
+    nameEn: 'Chakkraphat Gold',
+    nameTh: 'จักรพรรดิ (ลายรดน้ำ)',
+    descEn: 'Obsidian & metallic gold Yomum frame',
+    descTh: 'พื้นดำลายรดน้ำทอง กรอบย่อมุมไม้สิบสอง',
+  },
+  'thai-chakri': {
+    nameEn: 'Chakri Elegance',
+    nameTh: 'จักรี (เรียบหรู)',
+    descEn: 'Ivory cream + sabai drape & pikul',
+    descTh: 'ครีมงาช้าง ประดับแถบสไบและดอกพิกุล',
+  },
+  'thai-siwalai': {
+    nameEn: 'Siwalai Royal',
+    nameTh: 'ศิวาลัย (แดงชาด-ทอง)',
+    descEn: 'Vermilion red + Thai pointed arch',
+    descTh: 'แดงชาดกรอบซุ้มโค้งไทย เส้นลูกแก้วทอง',
+  },
+  'thai-boromphiman': {
+    nameEn: 'Boromphiman Classic',
+    nameTh: 'บรมพิมาน (กรม-ทอง)',
+    descEn: 'Royal navy + prachayam corner frame',
+    descTh: 'น้ำเงินกรมท่า กรอบดอกประจำยามสีทอง',
+  },
+  'thai-dusit': {
+    nameEn: 'Dusit Modern',
+    nameTh: 'ดุสิต (ชมพูกลีบบัว)',
+    descEn: 'Lotus pink + rose gold pikul accents',
+    descTh: 'ชมพูกลีบบัว โรสโกลด์ สไตล์โมเดิร์น',
+  },
+  'thai-chitralada': {
+    nameEn: 'Chitralada Clean',
+    nameTh: 'จิตรลดา (เขียวศิลาดล)',
+    descEn: 'Celadon silk weave + chamfered frame',
+    descTh: 'เขียวศิลาดล ลายทอผ้าไหม กรอบตัดมุม',
+  },
+  'thai-rueanton': {
+    nameEn: 'Ruean Ton Craft',
+    nameTh: 'เรือนต้น (ครามสยาม)',
+    descEn: 'Raw cotton & indigo khit weave strip',
+    descTh: 'ฝ้ายดิบครามสยาม เชิงผ้าขิดสไตล์คราฟต์',
+  },
+  'thai-amarin': {
+    nameEn: 'Amarin Silk',
+    nameTh: 'อมรินทร์ (ม่วงไหมไทย)',
+    descEn: 'Plum silk + krajang corners & seal',
+    descTh: 'ม่วงเม็ดมะปราง มุมกระจังและตราชุดไทย',
+  },
+  'thai-isan': {
+    nameEn: 'Isan Khit Graphic',
+    nameTh: 'มัดหมี่ & ขิด (อีสาน)',
+    descEn: 'Terracotta & cream bold khit borders',
+    descTh: 'ครีมอิฐแดง แถบผ้าขิดบน-ล่างสไตล์กราฟิก',
+  },
+  'thai-siampop': {
+    nameEn: 'Siam Pop Cafe',
+    nameTh: 'สยามป๊อป (คาเฟ่ไทย)',
+    descEn: 'Warm butter + lotus line & banana leaf',
+    descTh: 'ครีมเนย เขียวใบตอง ประดับดอกบัวลายเส้น',
+  },
 };
 
 /**
@@ -247,6 +308,7 @@ export const UNIFIED_TEMPLATE_CATALOG: UnifiedTemplateItem[] = [
       id: `modular:${m.id}`,
       source: 'modular',
       category: m.category,
+      collection: m.collection,
       nameEn: labels.nameEn,
       nameTh: labels.nameTh,
       descEn: labels.descEn,
@@ -455,7 +517,7 @@ export function renderUnifiedTemplateThumbnail(
 
     const { style } = buildStyleFromUnifiedTemplate(item, isThai ? 'th' : 'en');
     const bareQrStyle: QrStyleConfig = { ...style, frameStyle: 'none' };
-    const qrKey = `${bareQrStyle.foregroundColor}|${bareQrStyle.dotType}|${bareQrStyle.cornerSquareType}|${bareQrStyle.logoPreset}`;
+    const qrKey = `${bareQrStyle.colorMode}|${bareQrStyle.foregroundColor}|${bareQrStyle.gradientStart}|${bareQrStyle.gradientEnd}|${bareQrStyle.backgroundColor}|${bareQrStyle.dotType}|${bareQrStyle.cornerSquareType}|${bareQrStyle.logoPreset}|${bareQrStyle.logoDataUrl ? bareQrStyle.logoDataUrl.length : 0}`;
 
     let qrDataUrl = SAMPLE_QR_CACHE.get(qrKey);
     if (!qrDataUrl) {

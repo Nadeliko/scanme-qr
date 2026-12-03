@@ -27,6 +27,7 @@ import {
   ClipboardPaste,
   Copy,
   Crop,
+  Crown,
   Diamond,
   Download,
   FileImage,
@@ -589,7 +590,7 @@ export function DesignWorkspaceModal({
   const [canvasReady, setCanvasReady] = useState(false);
   const [leftTab, setLeftTab] = useState<WorkspaceSidebarTab>('elements');
   const [elemFilter, setElemFilter] = useState<
-    'all' | 'frames' | 'text' | 'shapes' | 'stickers' | 'logos'
+    'all' | 'thai' | 'frames' | 'text' | 'shapes' | 'stickers' | 'logos'
   >('all');
   const [logoCat, setLogoCat] = useState<'all' | LogoCategoryId>('all');
   const [tplCat, setTplCat] = useState<ModularTemplateCategory>('all');
@@ -2554,10 +2555,17 @@ export function DesignWorkspaceModal({
         ? allShapes
         : allShapes.slice(0, 6);
 
+    const generalStickers = WORKSPACE_STICKERS.filter(
+      (s) => s.collection !== 'thai'
+    );
+    const thaiStickers = WORKSPACE_STICKERS.filter(
+      (s) => s.collection === 'thai'
+    );
+
     const displayedStickers =
       showAllStickers || elemFilter === 'stickers'
-        ? WORKSPACE_STICKERS
-        : WORKSPACE_STICKERS.slice(0, 8);
+        ? generalStickers
+        : generalStickers.slice(0, 8);
 
     const allLogos: BuiltInLogoId[] =
       logoCat === 'all'
@@ -2572,21 +2580,34 @@ export function DesignWorkspaceModal({
         {/* Canva-style Sub-Category Filter Pills */}
         <div className="flex flex-wrap gap-1.5">
           {(
-            ['all', 'text', 'shapes', 'stickers', 'logos', 'frames'] as const
-          ).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setElemFilter(f)}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                elemFilter === f
-                  ? 'bg-orange-500 text-white shadow-sm'
-                  : 'bg-orange-50/70 text-zinc-600 hover:bg-orange-100/70 hover:text-orange-700'
-              }`}
-            >
-              {t(`elements.filters.${f}`)}
-            </button>
-          ))}
+            ['all', 'thai', 'text', 'shapes', 'stickers', 'logos', 'frames'] as const
+          ).map((f) => {
+            const active = elemFilter === f;
+            const isThaiSpecial = f === 'thai';
+            return (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setElemFilter(f)}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                  isThaiSpecial
+                    ? active
+                      ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm'
+                      : 'border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 hover:from-amber-100 hover:to-orange-100'
+                    : active
+                      ? 'bg-orange-500 text-white shadow-sm'
+                      : 'bg-orange-50/70 text-zinc-600 hover:bg-orange-100/70 hover:text-orange-700'
+                }`}
+              >
+                {isThaiSpecial && (
+                  <Crown
+                    className={`h-3 w-3 ${active ? 'text-amber-100' : 'text-amber-600'}`}
+                  />
+                )}
+                {t(`elements.filters.${f}`)}
+              </button>
+            );
+          })}
         </div>
 
         {/* Upload Custom Logo / Image */}
@@ -2683,6 +2704,48 @@ export function DesignWorkspaceModal({
           </div>
         )}
 
+        {/* Thai Heritage (ชุดไทย) 17 Modular Vector Assets */}
+        {(elemFilter === 'all' || elemFilter === 'thai') && (
+          <div>
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+                {t('elements.thaiHeritageGroup')}
+              </p>
+              {elemFilter === 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setElemFilter('thai')}
+                  className="text-[11px] font-bold text-orange-600 hover:text-orange-700"
+                >
+                  {t('elements.showMore', { count: thaiStickers.length - 8 })}
+                </button>
+              )}
+            </div>
+            <div className="mt-2 grid grid-cols-4 gap-1.5">
+              {(elemFilter === 'thai' ? thaiStickers : thaiStickers.slice(0, 8)).map(
+                (s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => addSticker(s.id)}
+                    className="flex flex-col items-center justify-center gap-1 rounded-xl border border-amber-200/80 bg-amber-50/30 p-2 text-[10px] font-semibold text-zinc-700 transition hover:border-amber-500 hover:bg-amber-50"
+                  >
+                    <span
+                      className="flex h-7 w-7 items-center justify-center [&>svg]:max-h-full [&>svg]:max-w-full"
+                      dangerouslySetInnerHTML={{
+                        __html: s.buildSvg(s.defaultColor),
+                      }}
+                    />
+                    <span className="max-w-full truncate">
+                      {t(`elements.stickers.${s.id}`)}
+                    </span>
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Built-in Minimalist Recolorable SVG Stickers (Compact 8 + "More" toggle) */}
         {(elemFilter === 'all' || elemFilter === 'stickers') && (
           <div>
@@ -2690,7 +2753,7 @@ export function DesignWorkspaceModal({
               <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                 {t('elements.stickersGroup')}
               </p>
-              {elemFilter === 'all' && WORKSPACE_STICKERS.length > 8 && (
+              {elemFilter === 'all' && generalStickers.length > 8 && (
                 <button
                   type="button"
                   onClick={() => setShowAllStickers((p) => !p)}
@@ -2699,7 +2762,7 @@ export function DesignWorkspaceModal({
                   {showAllStickers
                     ? t('elements.showLess')
                     : t('elements.showMore', {
-                        count: WORKSPACE_STICKERS.length - 8,
+                        count: generalStickers.length - 8,
                       })}
                 </button>
               )}
@@ -2846,7 +2909,9 @@ export function DesignWorkspaceModal({
     const filteredTemplates =
       tplCat === 'all'
         ? UNIFIED_TEMPLATE_CATALOG
-        : UNIFIED_TEMPLATE_CATALOG.filter((item) => item.category === tplCat);
+        : tplCat === 'thai'
+          ? UNIFIED_TEMPLATE_CATALOG.filter((item) => item.collection === 'thai')
+          : UNIFIED_TEMPLATE_CATALOG.filter((item) => item.category === tplCat);
 
     return (
       <div className="space-y-3">
@@ -2857,34 +2922,52 @@ export function DesignWorkspaceModal({
           {(
             [
               'all',
+              'thai',
               'cafe',
               'payment',
               'social',
               'business',
             ] as ModularTemplateCategory[]
           ).map((cat) => {
+            const active = tplCat === cat;
+            const isThaiSpecial = cat === 'thai';
             const count =
               cat === 'all'
                 ? UNIFIED_TEMPLATE_CATALOG.length
-                : UNIFIED_TEMPLATE_CATALOG.filter((x) => x.category === cat)
-                    .length;
+                : cat === 'thai'
+                  ? UNIFIED_TEMPLATE_CATALOG.filter(
+                      (x) => x.collection === 'thai'
+                    ).length
+                  : UNIFIED_TEMPLATE_CATALOG.filter((x) => x.category === cat)
+                      .length;
             return (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setTplCat(cat)}
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
-                  tplCat === cat
-                    ? 'bg-orange-500 text-white shadow-sm'
-                    : 'bg-orange-50/70 text-zinc-600 hover:bg-orange-100/70 hover:text-orange-700'
+                  isThaiSpecial
+                    ? active
+                      ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm'
+                      : 'border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 hover:from-amber-100 hover:to-orange-100'
+                    : active
+                      ? 'bg-orange-500 text-white shadow-sm'
+                      : 'bg-orange-50/70 text-zinc-600 hover:bg-orange-100/70 hover:text-orange-700'
                 }`}
               >
+                {isThaiSpecial && (
+                  <Crown
+                    className={`h-3 w-3 ${active ? 'text-amber-100' : 'text-amber-600'}`}
+                  />
+                )}
                 <span>{t(`templates.categories.${cat}`)}</span>
                 <span
                   className={`rounded-full px-1 text-[9px] ${
-                    tplCat === cat
+                    active
                       ? 'bg-white/25 text-white'
-                      : 'bg-white/80 text-zinc-500'
+                      : isThaiSpecial
+                        ? 'bg-amber-200/70 text-amber-900'
+                        : 'bg-white/80 text-zinc-500'
                   }`}
                 >
                   {count}

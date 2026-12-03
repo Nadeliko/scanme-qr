@@ -425,6 +425,82 @@ export function CustomizationDock({
               </div>
             </div>
           )}
+
+          {/* Thai Heritage Color Presets (High-Contrast) */}
+          <div className="border-t border-zinc-100 pt-3">
+            <p className="text-[11px] font-bold text-zinc-600">
+              Thai Heritage · ชุดสีไทย
+            </p>
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              {(
+                [
+                  {
+                    id: 'gold',
+                    label: 'ทองคำเปลว · Gold',
+                    preview: 'linear-gradient(135deg, #F3D06B, #C5A059)',
+                    apply: () =>
+                      onChange({
+                        ...style,
+                        colorMode: 'gradient',
+                        gradientStart: '#F3D06B',
+                        gradientEnd: '#C5A059',
+                        gradientAngle: 135,
+                        backgroundColor: '#141414',
+                      }),
+                  },
+                  {
+                    id: 'indigo',
+                    label: 'ครามสยาม · Indigo',
+                    preview: '#264653',
+                    apply: () =>
+                      onChange({
+                        ...style,
+                        colorMode: 'solid',
+                        foregroundColor: '#264653',
+                        backgroundColor: '#F7F4EB',
+                      }),
+                  },
+                  {
+                    id: 'vermilion',
+                    label: 'ชาดไทย · Vermilion',
+                    preview: '#7A1C1C',
+                    apply: () =>
+                      onChange({
+                        ...style,
+                        colorMode: 'solid',
+                        foregroundColor: '#7A1C1C',
+                        backgroundColor: '#FAF6EE',
+                      }),
+                  },
+                  {
+                    id: 'celadon',
+                    label: 'ศิลาดล · Celadon',
+                    preview: '#24423A',
+                    apply: () =>
+                      onChange({
+                        ...style,
+                        colorMode: 'solid',
+                        foregroundColor: '#24423A',
+                        backgroundColor: '#E8F0EC',
+                      }),
+                  },
+                ] as const
+              ).map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={preset.apply}
+                  className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-left text-[11px] font-semibold text-zinc-700 transition hover:border-orange-300 hover:bg-orange-50/40"
+                >
+                  <span
+                    className="h-4 w-4 shrink-0 rounded-full border border-black/10"
+                    style={{ background: preset.preview }}
+                  />
+                  <span className="truncate">{preset.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       );
     }
