@@ -96,6 +96,9 @@ export function QrStudio() {
   const [styleConfig, setStyleConfig] =
     useState<QrStyleConfig>(INITIAL_STYLE_CONFIG);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
+  const [restoredCanvasJson, setRestoredCanvasJson] = useState<string | null>(
+    null
+  );
   const [activeCustomizeTab, setActiveCustomizeTab] =
     useState<CustomizeTabKey | null>(null);
 
@@ -166,7 +169,21 @@ export function QrStudio() {
         setActiveType(saved.type);
         setFormState(hydrateFormFromSavedQr(saved.type, saved.payload));
         if (saved.style) {
-          setStyleConfig({ ...INITIAL_STYLE_CONFIG, ...saved.style });
+          const {
+            activeTemplateId: savedTplId,
+            workspaceCanvasJson: savedCanvasJson,
+            previewDataUrl: _ignoredPreview,
+            ...cleanStyle
+          } = saved.style;
+          void _ignoredPreview;
+          setStyleConfig({ ...INITIAL_STYLE_CONFIG, ...cleanStyle });
+          if (savedTplId) {
+            setActiveTemplateId(savedTplId);
+          }
+          if (savedCanvasJson) {
+            setRestoredCanvasJson(savedCanvasJson);
+            setWorkspaceOpen(true);
+          }
         }
         if (saved.type === 'promptpay') {
           setIsThaiIp(true);
@@ -357,7 +374,8 @@ export function QrStudio() {
   };
 
   const handleSaveToAccount = async (
-    customLabel?: string
+    customLabel?: string,
+    extraStyle?: Partial<QrStyleConfig>
   ): Promise<boolean> => {
     if (!user) {
       openAuthModal('register');
@@ -374,6 +392,35 @@ export function QrStudio() {
 
     setIsSaving(true);
     try {
+      let previewDataUrl = extraStyle?.previewDataUrl ?? null;
+      const effectiveTplId =
+        extraStyle?.activeTemplateId !== undefined
+          ? extraStyle.activeTemplateId
+          : activeTemplateId;
+
+      if (!previewDataUrl && effectiveTplId) {
+        const matchedTpl = findUnifiedTemplate(effectiveTplId);
+        if (matchedTpl) {
+          try {
+            previewDataUrl = await renderUnifiedTemplatePreview(
+              matchedTpl,
+              payloadToSave,
+              styleConfig,
+              locale === 'th'
+            );
+          } catch {
+            // Non-blocking fallback
+          }
+        }
+      }
+
+      const styleToPersist: QrStyleConfig = {
+        ...styleConfig,
+        activeTemplateId: effectiveTplId ?? null,
+        workspaceCanvasJson: extraStyle?.workspaceCanvasJson ?? null,
+        previewDataUrl,
+      };
+
       const res = await fetch('/api/qr-history', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -381,7 +428,7 @@ export function QrStudio() {
           label: finalLabel,
           type: activeType,
           payload: payloadToSave,
-          style: styleConfig,
+          style: styleToPersist,
         }),
       });
       if (res.ok) {
@@ -1070,6 +1117,7 @@ export function QrStudio() {
           isOpen={workspaceOpen}
           onClose={() => {
             setWorkspaceOpen(false);
+            setRestoredCanvasJson(null);
             if (typeof window !== 'undefined') {
               const url = new URL(window.location.href);
               if (url.searchParams.has('canvas')) {
@@ -1090,6 +1138,7 @@ export function QrStudio() {
           onStyleChange={setStyleConfig}
           onResetStyle={handleResetStyle}
           activeTemplateId={activeTemplateId}
+          initialCanvasJson={restoredCanvasJson}
           onApplyQrTemplate={handleApplyTemplate}
         />
       )}

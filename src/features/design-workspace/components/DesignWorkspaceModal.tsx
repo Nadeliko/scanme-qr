@@ -89,8 +89,10 @@ import {
   ensureAllCatalogFontsRequested,
   ensureFontLoaded,
   ensureWorkspaceFontsLoaded,
+  THAI_IMAGE_ORNAMENTS,
   WORKSPACE_STICKERS,
   type StickerIconId,
+  type ThaiImageOrnamentDef,
 } from '../elements';
 import {
   exportWorkspaceCanvas,
@@ -153,11 +155,15 @@ interface DesignWorkspaceModalProps {
   ) => void;
   showPromptPay: boolean;
   isLoggedIn: boolean;
-  onSaveToAccount: (customLabel?: string) => Promise<boolean>;
+  onSaveToAccount: (
+    customLabel?: string,
+    extraStyle?: Partial<QrStyleConfig>
+  ) => Promise<boolean>;
   styleConfig: QrStyleConfig;
   onStyleChange: (next: QrStyleConfig) => void;
   onResetStyle: () => void;
   activeTemplateId: string | null;
+  initialCanvasJson?: string | null;
   onApplyQrTemplate: (
     nextStyle: QrStyleConfig,
     templateId: string,
@@ -540,6 +546,7 @@ export function DesignWorkspaceModal({
   onStyleChange,
   onResetStyle,
   activeTemplateId,
+  initialCanvasJson,
   onApplyQrTemplate,
 }: DesignWorkspaceModalProps) {
   const t = useTranslations('workspace');
@@ -1555,21 +1562,60 @@ export function DesignWorkspaceModal({
             canvas.add(img);
             canvas.requestRenderAll();
 
-            // If user had already selected ANY unified template on Generator before clicking "Canvas",
-            // automatically spawn its exact unlocked modular elements around the live QR!
+            // If restoring a saved Canvas design from Dashboard Vault, load every saved layer verbatim
+            // and seamlessly replace the live-qr-object with the freshly generated live QR image!
             if (!initialTemplateAppliedRef.current) {
               initialTemplateAppliedRef.current = true;
-              const matched = findUnifiedTemplate(activeTemplateId);
-              if (matched) {
-                setActiveModularTpl(matched.modularId ?? 'minimal-card');
-                await applyUnifiedTemplateToCanvas(canvas, matched, isThai);
+              if (initialCanvasJson) {
+                try {
+                  await ensureWorkspaceFontsLoaded();
+                  const parsed = JSON.parse(initialCanvasJson);
+                  await canvas.loadFromJSON(parsed);
+                  const restoredObjects =
+                    canvas.getObjects() as WorkspaceFabricObject[];
+                  const placeholderQrIdx = restoredObjects.findIndex(
+                    (o) => o.qrObjectId === LIVE_QR_OBJECT_ID
+                  );
+                  if (placeholderQrIdx !== -1) {
+                    const oldQr = restoredObjects[placeholderQrIdx];
+                    const oldW = oldQr.getScaledWidth();
+                    const nextScale = oldW / (img.width || 1024);
+                    img.set({
+                      left: oldQr.left,
+                      top: oldQr.top,
+                      scaleX: nextScale,
+                      scaleY: nextScale,
+                      angle: oldQr.angle ?? 0,
+                      originX: oldQr.originX ?? 'center',
+                      originY: oldQr.originY ?? 'center',
+                    });
+                    canvas.remove(oldQr);
+                    canvas.insertAt(placeholderQrIdx, img);
+                  } else {
+                    canvas.add(img);
+                  }
+                  canvas.requestRenderAll();
+                } catch {
+                  // Fallback to template if saved JSON is corrupted
+                  const matched = findUnifiedTemplate(activeTemplateId);
+                  if (matched) {
+                    setActiveModularTpl(matched.modularId ?? 'minimal-card');
+                    await applyUnifiedTemplateToCanvas(canvas, matched, isThai);
+                  }
+                }
               } else {
-                const mapped = mapStudioTemplateToModular(activeTemplateId);
-                if (mapped) {
-                  setActiveModularTpl(mapped);
-                  await applyModularTemplate(canvas, mapped, isThai);
+                const matched = findUnifiedTemplate(activeTemplateId);
+                if (matched) {
+                  setActiveModularTpl(matched.modularId ?? 'minimal-card');
+                  await applyUnifiedTemplateToCanvas(canvas, matched, isThai);
                 } else {
-                  setActiveModularTpl('qr-only');
+                  const mapped = mapStudioTemplateToModular(activeTemplateId);
+                  if (mapped) {
+                    setActiveModularTpl(mapped);
+                    await applyModularTemplate(canvas, mapped, isThai);
+                  } else {
+                    setActiveModularTpl('qr-only');
+                  }
                 }
               }
             }
@@ -1589,6 +1635,7 @@ export function DesignWorkspaceModal({
     payload,
     styleConfig,
     activeTemplateId,
+    initialCanvasJson,
     activeModularTpl,
     isThai,
     pushHistory,
@@ -1907,6 +1954,33 @@ export function DesignWorkspaceModal({
     canvas.requestRenderAll();
     syncSelectionState(canvas);
     pushHistory(canvas);
+  };
+
+  const addThaiImageOrnament = async (orn: ThaiImageOrnamentDef) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    try {
+      const img = await fabric.FabricImage.fromURL(orn.src, {
+        crossOrigin: 'anonymous',
+      });
+      const baseW = img.width || 240;
+      const scale = orn.defaultWidth / baseW;
+      img.set({
+        left: canvas.getWidth() / 2,
+        top: canvas.getHeight() / 2 - 60,
+        scaleX: scale,
+        scaleY: scale,
+        originX: 'center',
+        originY: 'center',
+      });
+      canvas.add(img);
+      canvas.setActiveObject(img);
+      canvas.requestRenderAll();
+      syncSelectionState(canvas);
+      pushHistory(canvas);
+    } catch {
+      // Ignore network load error
+    }
   };
 
   const addBuiltInLogo = async (logoId: BuiltInLogoId) => {
@@ -2512,7 +2586,92 @@ export function DesignWorkspaceModal({
     if (isSavingQr) return;
     setIsSavingQr(true);
     try {
-      const ok = await onSaveToAccount(saveName.trim());
+      let workspaceCanvasJson: string | null = null;
+      let previewDataUrl: string | null = null;
+      const canvas = fabricRef.current;
+
+      if (canvas) {
+        const prevActive = canvas.getActiveObject();
+        canvas.discardActiveObject();
+        canvas.requestRenderAll();
+
+        // 1. Capture tightly-cropped JPEG preview snapshot for identical Vault thumbnails
+        const objs = canvas.getObjects();
+        if (objs.length > 0) {
+          let minX = Infinity;
+          let minY = Infinity;
+          let maxX = -Infinity;
+          let maxY = -Infinity;
+          for (const obj of objs) {
+            const b = obj.getBoundingRect();
+            minX = Math.min(minX, b.left);
+            minY = Math.min(minY, b.top);
+            maxX = Math.max(maxX, b.left + b.width);
+            maxY = Math.max(maxY, b.top + b.height);
+          }
+          const pad = 12;
+          const cropL = Math.max(0, Math.floor(minX - pad));
+          const cropT = Math.max(0, Math.floor(minY - pad));
+          const cropW = Math.max(
+            40,
+            Math.min(canvas.getWidth() - cropL, Math.ceil(maxX - minX + pad * 2))
+          );
+          const cropH = Math.max(
+            40,
+            Math.min(canvas.getHeight() - cropT, Math.ceil(maxY - minY + pad * 2))
+          );
+          const targetMax = 360;
+          const mult = Math.min(1, targetMax / Math.max(cropW, cropH));
+          try {
+            previewDataUrl = canvas.toDataURL({
+              format: 'jpeg',
+              quality: 0.82,
+              left: cropL,
+              top: cropT,
+              width: cropW,
+              height: cropH,
+              multiplier: mult,
+            });
+          } catch {
+            // Non-blocking fallback
+          }
+        }
+
+        // 2. Serialize full Canvas state for lossless re-editing (strip heavy live-QR base64 src)
+        try {
+          const serialized = canvas.toObject([
+            'qrObjectId',
+            'photoSrc',
+            'photoFrameEmpty',
+            'photoCrop',
+          ]) as { objects?: Array<Record<string, unknown>> };
+          if (Array.isArray(serialized.objects)) {
+            serialized.objects = serialized.objects.map((o) => {
+              if (o.qrObjectId === LIVE_QR_OBJECT_ID) {
+                return {
+                  ...o,
+                  src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+                };
+              }
+              return o;
+            });
+          }
+          workspaceCanvasJson = JSON.stringify(serialized);
+        } catch {
+          // Non-blocking fallback
+        }
+
+        if (prevActive) {
+          canvas.setActiveObject(prevActive);
+          canvas.requestRenderAll();
+        }
+      }
+
+      const ok = await onSaveToAccount(saveName.trim(), {
+        activeTemplateId,
+        workspaceCanvasJson,
+        previewDataUrl,
+      });
       if (ok) {
         setSaveSuccess(true);
         window.setTimeout(() => {
@@ -2704,9 +2863,9 @@ export function DesignWorkspaceModal({
           </div>
         )}
 
-        {/* Thai Heritage (ชุดไทย) 17 Modular Vector Assets */}
+        {/* Thai Heritage (ชุดไทย) Photorealistic Transparent Ornaments + Vector Accents */}
         {(elemFilter === 'all' || elemFilter === 'thai') && (
-          <div>
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
                 {t('elements.thaiHeritageGroup')}
@@ -2717,13 +2876,45 @@ export function DesignWorkspaceModal({
                   onClick={() => setElemFilter('thai')}
                   className="text-[11px] font-bold text-orange-600 hover:text-orange-700"
                 >
-                  {t('elements.showMore', { count: thaiStickers.length - 8 })}
+                  {t('elements.showMore', { count: THAI_IMAGE_ORNAMENTS.length - 6 })}
                 </button>
               )}
             </div>
-            <div className="mt-2 grid grid-cols-4 gap-1.5">
-              {(elemFilter === 'thai' ? thaiStickers : thaiStickers.slice(0, 8)).map(
-                (s) => (
+
+            {/* 14 Photorealistic Royal Thai Ornaments (Transparent WebP) */}
+            <div className="grid grid-cols-3 gap-1.5">
+              {(elemFilter === 'thai'
+                ? THAI_IMAGE_ORNAMENTS
+                : THAI_IMAGE_ORNAMENTS.slice(0, 6)
+              ).map((orn) => (
+                <button
+                  key={orn.id}
+                  type="button"
+                  onClick={() => addThaiImageOrnament(orn)}
+                  className="group flex flex-col items-center justify-center gap-1 rounded-xl border border-amber-200/80 bg-white p-1.5 text-[10px] font-semibold text-zinc-700 transition hover:border-amber-500 hover:bg-amber-50/50"
+                >
+                  <span
+                    className={`flex h-12 w-full items-center justify-center overflow-hidden rounded-lg p-1 ${
+                      orn.darkPreview ? 'bg-zinc-900' : 'bg-stone-100'
+                    }`}
+                  >
+                    <img
+                      src={orn.src}
+                      alt={isThai ? orn.nameTh : orn.nameEn}
+                      className="max-h-full max-w-full object-contain transition group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </span>
+                  <span className="max-w-full truncate">
+                    {isThai ? orn.nameTh : orn.nameEn}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {elemFilter === 'thai' && (
+              <div className="grid grid-cols-4 gap-1.5 pt-1">
+                {thaiStickers.map((s) => (
                   <button
                     key={s.id}
                     type="button"
@@ -2740,9 +2931,9 @@ export function DesignWorkspaceModal({
                       {t(`elements.stickers.${s.id}`)}
                     </span>
                   </button>
-                )
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

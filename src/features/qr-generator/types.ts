@@ -171,6 +171,12 @@ export interface QrStyleConfig {
   frameAccentColor: string;
   frameRadius: number; // 0 to 36 (px in preview)
   frameBorderWidth: number; // 2 to 12 (px in preview)
+  /** Active Unified Template ID (preserved across Vault save & restore) */
+  activeTemplateId?: string | null;
+  /** Serialized Fabric.js Canvas JSON for lossless re-editing in Design Workspace */
+  workspaceCanvasJson?: string | null;
+  /** Compact JPEG preview data URL so Dashboard displays the exact saved design */
+  previewDataUrl?: string | null;
 }
 
 export type ScannabilityLevel = 'excellent' | 'caution' | 'poor';

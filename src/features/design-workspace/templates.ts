@@ -212,6 +212,50 @@ export async function applyModularTemplate(
     }
   };
 
+  const spawnOrnamentImage = async (
+    ornUrl: string,
+    left: number,
+    top: number,
+    targetW: number,
+    targetH?: number,
+    flipX = false,
+    flipY = false,
+    clipRx = 0
+  ): Promise<fabric.FabricObject | null> => {
+    try {
+      const img = await fabric.FabricImage.fromURL(ornUrl, {
+        crossOrigin: 'anonymous',
+      });
+      const imgW = img.width || 240;
+      const imgH = img.height || 240;
+      const sx = targetW / imgW;
+      const sy = targetH ? targetH / imgH : sx;
+      const clipPath =
+        clipRx > 0
+          ? new fabric.Rect({
+              width: imgW,
+              height: imgH,
+              rx: clipRx / sx,
+              ry: clipRx / sy,
+              originX: 'center',
+              originY: 'center',
+            })
+          : undefined;
+      img.set({
+        left,
+        top,
+        scaleX: flipX ? -sx : sx,
+        scaleY: flipY ? -sy : sy,
+        originX: 'center',
+        originY: 'center',
+        ...(clipPath ? { clipPath } : {}),
+      });
+      return img;
+    } catch {
+      return null;
+    }
+  };
+
   /** Full-bleed rounded-top curved header path that aligns flush inside a poster card */
   const makeArchHeader = (
     cardW: number,
@@ -1649,16 +1693,22 @@ export async function applyModularTemplate(
   }
 
   // =========================================================================
-  // THAI HERITAGE (ชุดไทย) 10 MUSEUM-GRADE ROYAL ARTWORK TEMPLATES
+  // THAI HERITAGE (ชุดไทย) 10 DECONSTRUCTABLE MUSEUM-GRADE TEMPLATES
+  // Pure woven Thai silk base + separately movable/resizable photorealistic
+  // transparent ornaments (24K gold leaf, pleated Sabai, pearls, Praewa, Mudmee)
   // =========================================================================
 
-  // T1. จักรพรรดิ (Chakkraphat - ลายรดน้ำทองคำเปลว)
+  // T1. จักรพรรดิ (Chakkraphat - ลายรดน้ำทองคำเปลว แยกกรอบทองกับพื้นดำลงรักได้ 100%)
   else if (templateId === 'thai-chakkraphat') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-chakkraphat.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-obsidian.jpg',
       W, H, 18 * s, 'rgba(0,0,0,0.48)', '#141414'
+    );
+    const goldFrame = await spawnOrnamentImage(
+      '/assets/thai-ornaments/kanok-frame-gold.webp',
+      cx, cy, W, H, false, false, 18 * s
     );
     const kicker = new fabric.IText('ROYAL THAI HERITAGE', {
       left: cx, top: cy - 134 * s, fontFamily: 'Inter', fontSize: Math.round(8 * s), fontWeight: '700',
@@ -1677,46 +1727,63 @@ export async function applyModularTemplate(
       left: cx, top: cy + 124 * s, fontFamily: 'Prompt', fontSize: Math.round(12 * s), fontWeight: '700',
       charSpacing: 110, fill: '#f5d77f', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, kicker, title, qrBorder, cta);
+    canvas.add(silkBg);
+    if (goldFrame) canvas.add(goldFrame);
+    canvas.add(kicker, title, qrBorder, cta);
     positionQr(0, 8, 152);
   }
 
-  // T2. จักรี (Chakri Elegance — ผ้าไหมงาช้างและสไบจีบยกทอง)
+  // T2. จักรี (Chakri Elegance — ผ้าไหมงาช้างแชมเปญ + กรอบกนกยกทอง & ยอดบัว + เชิงซิ่นดอกพิกุลแยกชิ้น)
   else if (templateId === 'thai-chakri') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-chakri.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-ivory.jpg',
       W, H, 20 * s, 'rgba(59,40,24,0.18)', '#faf6ee'
     );
+    const goldFrame = await spawnOrnamentImage(
+      '/assets/thai-ornaments/chakri-frame-gold.webp',
+      cx, cy, W, H, false, false, 20 * s
+    );
+    const hemBot = await spawnOrnamentImage(
+      '/assets/thai-ornaments/chakri-hem-gold.webp',
+      cx, cy + 164 * s, W, 104 * s, false, false, 16 * s
+    );
     const kicker = new fabric.IText('CHAKRI ELEGANCE', {
-      left: cx - 50 * s, top: cy - 166 * s, fontFamily: 'Inter', fontSize: Math.round(8.5 * s), fontWeight: '700',
-      charSpacing: 200, fill: '#9d7634', originX: 'center', originY: 'center',
+      left: cx, top: cy - 156 * s, fontFamily: 'Inter', fontSize: Math.round(8.5 * s), fontWeight: '700',
+      charSpacing: 220, fill: '#9d7634', originX: 'center', originY: 'center',
     });
     const title = new fabric.IText(isThai ? 'ชุดไทยจักรี' : 'Thai Chakri', {
-      left: cx - 50 * s, top: cy - 136 * s, fontFamily: 'Noto Serif Thai', fontSize: Math.round(24 * s), fontWeight: '700',
+      left: cx, top: cy - 126 * s, fontFamily: 'Noto Serif Thai', fontSize: Math.round(25 * s), fontWeight: '700',
       fill: '#3b2818', originX: 'center', originY: 'center',
     });
     const qrPlate = new fabric.Rect({
-      left: cx, top: cy - 6 * s, width: 184 * s, height: 184 * s, rx: 16 * s, ry: 16 * s,
+      left: cx, top: cy - 12 * s, width: 184 * s, height: 184 * s, rx: 16 * s, ry: 16 * s,
       fill: '#ffffff', stroke: '#d6bc8b', strokeWidth: 1.5, originX: 'center', originY: 'center',
-      shadow: new fabric.Shadow({ color: 'rgba(59,40,24,0.16)', blur: 20, offsetX: 0, offsetY: 8 }),
+      shadow: new fabric.Shadow({ color: 'rgba(59,40,24,0.14)', blur: 18, offsetX: 0, offsetY: 7 }),
     });
     const cta = new fabric.IText(isThai ? 'สแกนเพื่อเข้าชมรายละเอียด' : 'SCAN TO EXPLORE', {
-      left: cx, top: cy + 108 * s, fontFamily: 'Prompt', fontSize: Math.round(12 * s), fontWeight: '700',
+      left: cx, top: cy + 98 * s, fontFamily: 'Prompt', fontSize: Math.round(12 * s), fontWeight: '700',
       charSpacing: 80, fill: '#4a321c', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, kicker, title, qrPlate, cta);
-    positionQr(0, -6, 160);
+    canvas.add(silkBg);
+    if (goldFrame) canvas.add(goldFrame);
+    if (hemBot) canvas.add(hemBot);
+    canvas.add(kicker, title, qrPlate, cta);
+    positionQr(0, -12, 160);
   }
 
-  // T3. ศิวาลัย (Siwalai Royal — แดงชาดลายรดน้ำทอง)
+  // T3. ศิวาลัย (Siwalai Royal — แดงชาด + กรอบลายรดน้ำทองคำเปลวแยกชิ้น)
   else if (templateId === 'thai-siwalai') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-siwalai.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-crimson.jpg',
       W, H, 18 * s, 'rgba(79,14,14,0.42)', '#6e1619'
+    );
+    const goldFrame = await spawnOrnamentImage(
+      '/assets/thai-ornaments/kanok-frame-gold.webp',
+      cx, cy, W, H, false, false, 18 * s
     );
     const kicker = new fabric.IText('ROYAL SIWALAI', {
       left: cx, top: cy - 134 * s, fontFamily: 'Inter', fontSize: Math.round(8 * s), fontWeight: '700',
@@ -1735,17 +1802,23 @@ export async function applyModularTemplate(
       left: cx, top: cy + 124 * s, fontFamily: 'Prompt', fontSize: Math.round(12 * s), fontWeight: '700',
       charSpacing: 100, fill: '#fde68a', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, kicker, title, qrBox, cta);
+    canvas.add(silkBg);
+    if (goldFrame) canvas.add(goldFrame);
+    canvas.add(kicker, title, qrBox, cta);
     positionQr(0, 8, 152);
   }
 
-  // T4. บรมพิมาน (Boromphiman Classic — ไหมน้ำเงินครามยกทอง)
+  // T4. บรมพิมาน (Boromphiman Classic — ไหมน้ำเงินคราม + กรอบประจำยามและเชิงซิ่นยกทอง 1:1 แยกชิ้น)
   else if (templateId === 'thai-boromphiman') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-boromphiman.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-navy.jpg',
       W, H, 18 * s, 'rgba(15,25,45,0.44)', '#182745'
+    );
+    const goldFrame = await spawnOrnamentImage(
+      '/assets/thai-ornaments/boromphiman-frame-gold.webp',
+      cx, cy, W, H, false, false, 18 * s
     );
     const kicker = new fabric.IText('ROYAL BOROMPHIMAN', {
       left: cx, top: cy - 146 * s, fontFamily: 'Inter', fontSize: Math.round(8 * s), fontWeight: '700',
@@ -1764,18 +1837,25 @@ export async function applyModularTemplate(
       left: cx, top: cy + 114 * s, fontFamily: 'Prompt', fontSize: Math.round(12 * s), fontWeight: '700',
       charSpacing: 120, fill: '#f3e5c3', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, kicker, title, qrBox, cta);
+    canvas.add(silkBg);
+    if (goldFrame) canvas.add(goldFrame);
+    canvas.add(kicker, title, qrBox, cta);
     positionQr(0, -4, 158);
   }
 
-  // T5. ดุสิต (Dusit Modern — ไหมชมพูกลีบบัวปักพิกุลและไข่มุก)
+  // T5. ดุสิต (Dusit Modern — ไหมชมพูกลีบบัว + มุมปักดอกพิกุลและไข่มุกบน-ล่างแท้ 4 มุมแยกชิ้น)
   else if (templateId === 'thai-dusit') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-dusit.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-rose.jpg',
       W, H, 22 * s, 'rgba(166,93,106,0.2)', '#f4e4e7'
     );
+    const cTL = await spawnOrnamentImage('/assets/thai-ornaments/pikul-pearl-corner.webp', cx - 86 * s, cy - 129 * s, 148 * s);
+    const cTR = await spawnOrnamentImage('/assets/thai-ornaments/pikul-pearl-corner.webp', cx + 86 * s, cy - 129 * s, 148 * s, undefined, true, false);
+    const cBL = await spawnOrnamentImage('/assets/thai-ornaments/dusit-bot-corner.webp', cx - 85 * s, cy + 129 * s, 150 * s);
+    const cBR = await spawnOrnamentImage('/assets/thai-ornaments/dusit-bot-corner.webp', cx + 85 * s, cy + 129 * s, 150 * s, undefined, true, false);
+
     const kicker = new fabric.IText('DUSIT COUTURE', {
       left: cx, top: cy - 146 * s, fontFamily: 'Inter', fontSize: Math.round(8.5 * s), fontWeight: '700',
       charSpacing: 220, fill: '#9c5261', originX: 'center', originY: 'center',
@@ -1793,17 +1873,26 @@ export async function applyModularTemplate(
       left: cx, top: cy + 132 * s, fontFamily: 'Prompt', fontSize: Math.round(12 * s), fontWeight: '700',
       charSpacing: 100, fill: '#7d3a48', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, kicker, title, qrPlate, cta);
+    canvas.add(silkBg);
+    if (cTL) canvas.add(cTL);
+    if (cTR) canvas.add(cTR);
+    if (cBL) canvas.add(cBL);
+    if (cBR) canvas.add(cBR);
+    canvas.add(kicker, title, qrPlate, cta);
     positionQr(0, 6, 166);
   }
 
-  // T6. จิตรลดา (Chitralada Clean — ไหมเขียวศิลาดลทอยกดอก)
+  // T6. จิตรลดา (Chitralada Clean — ไหมเขียวศิลาดล + กรอบตัดมุมและเชิงยกดอกมรกต 1:1 แยกชิ้น)
   else if (templateId === 'thai-chitralada') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-chitralada.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-celadon.jpg',
       W, H, 18 * s, 'rgba(36,66,58,0.22)', '#e4efe9'
+    );
+    const emeraldFrame = await spawnOrnamentImage(
+      '/assets/thai-ornaments/chitralada-frame-emerald.webp',
+      cx, cy, W, H, false, false, 18 * s
     );
     const kicker = new fabric.IText('CHITRALADA · CELADON', {
       left: cx, top: cy - 160 * s, fontFamily: 'Inter', fontSize: Math.round(8.5 * s), fontWeight: '700',
@@ -1826,17 +1915,27 @@ export async function applyModularTemplate(
       left: cx, top: cy + 102 * s, fontFamily: 'Prompt', fontSize: Math.round(13 * s), fontWeight: '700',
       charSpacing: 100, fill: '#eef5f2', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, kicker, title, qrPlate, ctaPill, cta);
+    canvas.add(silkBg);
+    if (emeraldFrame) canvas.add(emeraldFrame);
+    canvas.add(kicker, title, qrPlate, ctaPill, cta);
     positionQr(0, -14, 160);
   }
 
-  // T7. เรือนต้น (Ruean Ton Craft — ผ้าซิ่นทอขวางมัดหมี่สีคราม)
+  // T7. เรือนต้น (Ruean Ton Craft — ผ้าฝ้ายธรรมชาติ + แถบทอบนและเชิงมัดหมี่ครามแยกชิ้น)
   else if (templateId === 'thai-rueanton') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-rueanton.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-cotton.jpg',
       W, H, 18 * s, 'rgba(38,70,83,0.2)', '#f4efe2'
+    );
+    const topStripe = await spawnOrnamentImage(
+      '/assets/thai-ornaments/rueanton-top-stripe.webp',
+      cx, cy - 205 * s, W, 22 * s, false, false, 10 * s
+    );
+    const mudmeeBot = await spawnOrnamentImage(
+      '/assets/thai-ornaments/mudmee-hem-indigo.webp',
+      cx, cy + 141 * s, W, 150 * s, false, false, 14 * s
     );
     const title = new fabric.IText(isThai ? 'เรือนต้น คราฟต์' : 'Ruean Ton Craft', {
       left: cx, top: cy - 156 * s, fontFamily: 'Prompt', fontSize: Math.round(24 * s), fontWeight: '800',
@@ -1860,17 +1959,24 @@ export async function applyModularTemplate(
       left: cx, top: cy + 148 * s, fontFamily: 'Prompt', fontSize: Math.round(12 * s), fontWeight: '700',
       charSpacing: 60, fill: '#1d3c52', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, title, sub, qrPlate, ctaPill, cta);
+    canvas.add(silkBg);
+    if (topStripe) canvas.add(topStripe);
+    if (mudmeeBot) canvas.add(mudmeeBot);
+    canvas.add(title, sub, qrPlate, ctaPill, cta);
     positionQr(0, -18, 152);
   }
 
-  // T8. อมรินทร์ (Amarin Silk — ไหมม่วงเม็ดมะปรางยกทอง)
+  // T8. อมรินทร์ (Amarin Silk — ไหมม่วงเม็ดมะปราง + กรอบยกทองดอกพิกุลและมุมกระจัง 1:1 แยกชิ้น)
   else if (templateId === 'thai-amarin') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-amarin.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-plum.jpg',
       W, H, 18 * s, 'rgba(39,16,37,0.44)', '#3e1f3a'
+    );
+    const goldFrame = await spawnOrnamentImage(
+      '/assets/thai-ornaments/amarin-frame-gold.webp',
+      cx, cy, W, H, false, false, 18 * s
     );
     const kicker = new fabric.IText('ROYAL AMARIN SILK', {
       left: cx, top: cy - 146 * s, fontFamily: 'Inter', fontSize: Math.round(8 * s), fontWeight: '700',
@@ -1889,17 +1995,27 @@ export async function applyModularTemplate(
       left: cx, top: cy + 114 * s, fontFamily: 'Prompt', fontSize: Math.round(11.5 * s), fontWeight: '700',
       charSpacing: 80, fill: '#f5e6c4', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, kicker, title, qrBox, cta);
+    canvas.add(silkBg);
+    if (goldFrame) canvas.add(goldFrame);
+    canvas.add(kicker, title, qrBox, cta);
     positionQr(0, -4, 158);
   }
 
-  // T9. มัดหมี่ & ผ้าขิด (Isan Praewa & Khit Heritage)
+  // T9. มัดหมี่ & ผ้าขิด (Isan Praewa & Khit — พื้นไหมครีม + แถบผ้าไหมแพรวาบน-ล่างแยกชิ้น)
   else if (templateId === 'thai-isan') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-isan.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-cream.jpg',
       W, H, 16 * s, 'rgba(120,28,28,0.24)', '#f5efe0'
+    );
+    const bandTop = await spawnOrnamentImage(
+      '/assets/thai-ornaments/praewa-band-red.webp',
+      cx, cy - 167 * s, W, 98 * s, false, false, 12 * s
+    );
+    const bandBot = await spawnOrnamentImage(
+      '/assets/thai-ornaments/praewa-band-red.webp',
+      cx, cy + 167 * s, W, 98 * s, false, false, 12 * s
     );
     const title = new fabric.IText(isThai ? 'มัดหมี่ & ผ้าขิด' : 'ISAN PRAEWA', {
       left: cx, top: cy - 96 * s, fontFamily: 'Kanit', fontSize: Math.round(23 * s), fontWeight: '800',
@@ -1914,17 +2030,24 @@ export async function applyModularTemplate(
       left: cx, top: cy + 102 * s, fontFamily: 'Prompt', fontSize: Math.round(11.5 * s), fontWeight: '700',
       charSpacing: 70, fill: '#4a1414', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, title, qrPlate, cta);
+    canvas.add(silkBg);
+    if (bandTop) canvas.add(bandTop);
+    if (bandBot) canvas.add(bandBot);
+    canvas.add(title, qrPlate, cta);
     positionQr(0, 2, 142);
   }
 
-  // T10. สยามป๊อป (Siam Pop — ไหมครีมทองทอยกดอกส้มชาไทย)
+  // T10. สยามป๊อป (Siam Pop — ไหมครีมทอง + กรอบตัดมุมและเชิงยกดอกส้มชาไทย 1:1 แยกชิ้น)
   else if (templateId === 'thai-siampop') {
     const W = 324 * s;
     const H = 432 * s;
-    const artCard = await spawnThaiArtCard(
-      '/assets/thai-art/thai-siampop.jpg',
+    const silkBg = await spawnThaiArtCard(
+      '/assets/thai-art/silk-warmgold.jpg',
       W, H, 20 * s, 'rgba(154,68,28,0.22)', '#fbf3df'
+    );
+    const terraFrame = await spawnOrnamentImage(
+      '/assets/thai-ornaments/siampop-frame-terracotta.webp',
+      cx, cy, W, H, false, false, 20 * s
     );
     const title = new fabric.IText(isThai ? 'สยามป๊อป คาเฟ่' : 'SIAM POP CAFE', {
       left: cx, top: cy - 154 * s, fontFamily: 'Kanit', fontSize: Math.round(25 * s), fontWeight: '800',
@@ -1948,7 +2071,9 @@ export async function applyModularTemplate(
       left: cx, top: cy + 102 * s, fontFamily: 'Prompt', fontSize: Math.round(13.5 * s), fontWeight: '800',
       fill: '#ffffff', originX: 'center', originY: 'center',
     });
-    canvas.add(artCard, title, sub, qrPlate, ctaPill, cta);
+    canvas.add(silkBg);
+    if (terraFrame) canvas.add(terraFrame);
+    canvas.add(title, sub, qrPlate, ctaPill, cta);
     positionQr(0, -14, 160);
   }
 

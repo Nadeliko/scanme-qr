@@ -613,6 +613,178 @@ export const WORKSPACE_STICKERS: StickerIconDef[] = [
   },
 ];
 
+export interface ThaiImageOrnamentDef {
+  id: string;
+  src: string;
+  nameTh: string;
+  nameEn: string;
+  defaultWidth: number;
+  darkPreview?: boolean;
+}
+
+export const THAI_IMAGE_ORNAMENTS: ThaiImageOrnamentDef[] = [
+  {
+    id: 'kanok-frame-gold',
+    src: '/assets/thai-ornaments/kanok-frame-gold.webp',
+    nameTh: 'กรอบลายรดน้ำทอง',
+    nameEn: 'Gold Lai Rod Nam Frame',
+    defaultWidth: 260,
+    darkPreview: true,
+  },
+  {
+    id: 'kanok-corner-gold',
+    src: '/assets/thai-ornaments/kanok-corner-gold.webp',
+    nameTh: 'มุมกนกเปลวทอง',
+    nameEn: 'Gold Kanok Corner',
+    defaultWidth: 120,
+    darkPreview: true,
+  },
+  {
+    id: 'phum-crest-gold',
+    src: '/assets/thai-ornaments/phum-crest-gold.webp',
+    nameTh: 'ยอดพุ่มข้าวบิณฑ์',
+    nameEn: 'Phum Khao Bin Crest',
+    defaultWidth: 96,
+    darkPreview: true,
+  },
+  {
+    id: 'phum-pendant-gold',
+    src: '/assets/thai-ornaments/phum-pendant-gold.webp',
+    nameTh: 'ลายพุ่มข้าวบิณฑ์ล่าง',
+    nameEn: 'Gold Floral Pendant',
+    defaultWidth: 110,
+    darkPreview: true,
+  },
+  {
+    id: 'sabai-gold-drape',
+    src: '/assets/thai-ornaments/sabai-gold-drape.webp',
+    nameTh: 'สไบจีบยกทอง',
+    nameEn: 'Pleated Gold Sabai',
+    defaultWidth: 190,
+    darkPreview: false,
+  },
+  {
+    id: 'chakri-frame-gold',
+    src: '/assets/thai-ornaments/chakri-frame-gold.webp',
+    nameTh: 'กรอบกนกจักรีทอง',
+    nameEn: 'Chakri Gold Frame',
+    defaultWidth: 260,
+    darkPreview: false,
+  },
+  {
+    id: 'chakri-lotus-crest',
+    src: '/assets/thai-ornaments/chakri-lotus-crest.webp',
+    nameTh: 'ยอดดอกบัวจักรี',
+    nameEn: 'Chakri Lotus Crest',
+    defaultWidth: 84,
+    darkPreview: false,
+  },
+  {
+    id: 'chakri-hem-gold',
+    src: '/assets/thai-ornaments/chakri-hem-gold.webp',
+    nameTh: 'เชิงซิ่นจักรีทอง',
+    nameEn: 'Chakri Gold Hem',
+    defaultWidth: 260,
+    darkPreview: false,
+  },
+  {
+    id: 'prachayam-corner-gold',
+    src: '/assets/thai-ornaments/prachayam-corner-gold.webp',
+    nameTh: 'มุมประจำยามทอง',
+    nameEn: 'Prachayam Corner',
+    defaultWidth: 110,
+    darkPreview: true,
+  },
+  {
+    id: 'yokthong-hem-gold',
+    src: '/assets/thai-ornaments/yokthong-hem-gold.webp',
+    nameTh: 'เชิงซิ่นยกทอง',
+    nameEn: 'Yok Thong Hem',
+    defaultWidth: 250,
+    darkPreview: true,
+  },
+  {
+    id: 'pikul-pearl-corner',
+    src: '/assets/thai-ornaments/pikul-pearl-corner.webp',
+    nameTh: 'มุมดอกพิกุลไข่มุก',
+    nameEn: 'Pikul & Pearl Corner',
+    defaultWidth: 130,
+    darkPreview: true,
+  },
+  {
+    id: 'krajang-corner-gold',
+    src: '/assets/thai-ornaments/krajang-corner-gold.webp',
+    nameTh: 'มุมกระจังตาอ้อย',
+    nameEn: 'Krajang Gold Corner',
+    defaultWidth: 115,
+    darkPreview: true,
+  },
+  {
+    id: 'yokdok-hem-emerald',
+    src: '/assets/thai-ornaments/yokdok-hem-emerald.webp',
+    nameTh: 'เชิงยกดอกมรกต',
+    nameEn: 'Emerald Yok Dok Hem',
+    defaultWidth: 260,
+    darkPreview: false,
+  },
+  {
+    id: 'mudmee-hem-indigo',
+    src: '/assets/thai-ornaments/mudmee-hem-indigo.webp',
+    nameTh: 'เชิงมัดหมี่สีคราม',
+    nameEn: 'Indigo Mudmee Hem',
+    defaultWidth: 260,
+    darkPreview: false,
+  },
+  {
+    id: 'praewa-band-red',
+    src: '/assets/thai-ornaments/praewa-band-red.webp',
+    nameTh: 'แถบผ้าไหมแพรวา',
+    nameEn: 'Praewa Silk Band',
+    defaultWidth: 260,
+    darkPreview: false,
+  },
+  {
+    id: 'yokdok-hem-terracotta',
+    src: '/assets/thai-ornaments/yokdok-hem-terracotta.webp',
+    nameTh: 'เชิงยกดอกชาไทย',
+    nameEn: 'Terracotta Yok Dok',
+    defaultWidth: 260,
+    darkPreview: false,
+  },
+  {
+    id: 'boromphiman-frame-gold',
+    src: '/assets/thai-ornaments/boromphiman-frame-gold.webp',
+    nameTh: 'กรอบประจำยามทอง',
+    nameEn: 'Boromphiman Frame',
+    defaultWidth: 260,
+    darkPreview: true,
+  },
+  {
+    id: 'amarin-frame-gold',
+    src: '/assets/thai-ornaments/amarin-frame-gold.webp',
+    nameTh: 'กรอบอมรินทร์ยกทอง',
+    nameEn: 'Amarin Gold Frame',
+    defaultWidth: 260,
+    darkPreview: true,
+  },
+  {
+    id: 'chitralada-frame-emerald',
+    src: '/assets/thai-ornaments/chitralada-frame-emerald.webp',
+    nameTh: 'กรอบยกดอกมรกต',
+    nameEn: 'Chitralada Frame',
+    defaultWidth: 260,
+    darkPreview: false,
+  },
+  {
+    id: 'siampop-frame-terracotta',
+    src: '/assets/thai-ornaments/siampop-frame-terracotta.webp',
+    nameTh: 'กรอบยกดอกชาไทย',
+    nameEn: 'Siam Pop Frame',
+    defaultWidth: 260,
+    darkPreview: false,
+  },
+];
+
 const CORE_GOOGLE_FONTS_HREF =
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Kanit:wght@400;600;700;800&family=Mali:wght@600;700&family=Noto+Serif+Thai:wght@500;600;700&family=Playfair+Display:wght@700&family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;600;700&family=Sriracha&display=swap';
 
