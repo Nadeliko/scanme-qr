@@ -62,6 +62,18 @@ export async function generateMetadata({
     },
     description: t('description'),
     applicationName: SITE_CONFIG.name,
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: 'any' },
+        { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+        { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+        { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+        { url: '/icon.svg', type: 'image/svg+xml' },
+      ],
+      shortcut: ['/favicon.ico'],
+      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+    manifest: '/site.webmanifest',
     keywords:
       safeLocale === 'th'
         ? [
@@ -95,6 +107,14 @@ export async function generateMetadata({
       description: t('description'),
       url: canonicalUrl,
       locale: safeLocale === 'th' ? 'th_TH' : 'en_US',
+      images: [
+        {
+          url: `${SITE_CONFIG.url}/icon-512x512.png`,
+          width: 512,
+          height: 512,
+          alt: SITE_CONFIG.name,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
@@ -127,17 +147,43 @@ export default async function LocaleLayout({
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: SITE_CONFIG.name,
-    url: `${SITE_CONFIG.url}/${locale}`,
-    description: tMeta('description'),
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_CONFIG.url}/#organization`,
+        name: SITE_CONFIG.name,
+        url: SITE_CONFIG.url,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${SITE_CONFIG.url}/icon-512x512.png`,
+          width: 512,
+          height: 512,
+        },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_CONFIG.url}/#website`,
+        name: SITE_CONFIG.name,
+        url: SITE_CONFIG.url,
+        publisher: {
+          '@id': `${SITE_CONFIG.url}/#organization`,
+        },
+      },
+      {
+        '@type': 'WebApplication',
+        name: SITE_CONFIG.name,
+        url: `${SITE_CONFIG.url}/${locale}`,
+        image: `${SITE_CONFIG.url}/icon-512x512.png`,
+        description: tMeta('description'),
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Any',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+      },
+    ],
   };
 
   return (

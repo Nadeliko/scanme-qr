@@ -325,7 +325,7 @@ export function DynamicQrDetailView({ id }: DynamicQrDetailViewProps) {
   const maxDaily = Math.max(1, ...stats.dailyScans.map((d) => d.count));
 
   return (
-    <section className="mx-auto max-w-6xl px-3.5 py-8 sm:px-6 sm:py-10">
+    <section className="mx-auto w-full max-w-6xl overflow-x-hidden px-3.5 py-6 sm:px-6 sm:py-10">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link

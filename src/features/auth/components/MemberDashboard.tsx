@@ -294,19 +294,19 @@ export function MemberDashboard() {
   const memberDate = new Date(user.createdAt).toLocaleDateString();
 
   return (
-    <section className="mx-auto max-w-6xl px-3.5 py-8 sm:px-6 sm:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
+    <section className="mx-auto w-full max-w-6xl overflow-x-hidden px-3.5 py-6 sm:px-6 sm:py-10">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="min-w-0">
           <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">
             {t('title')}
           </h1>
-          <p className="mt-1 text-sm text-zinc-600">
+          <p className="mt-1 break-words text-xs text-zinc-600 sm:text-sm">
             {user.name} ({user.email}) · {t('memberSince', { date: memberDate })}
           </p>
         </div>
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-800"
+          className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-800 sm:w-auto"
         >
           <Plus className="h-4 w-4" />
           {t('createNew')}
@@ -317,22 +317,22 @@ export function MemberDashboard() {
       <div
         role="tablist"
         aria-label="Saved QR Mode"
-        className="mt-6 inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1"
+        className="mt-5 grid w-full grid-cols-2 gap-1 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 sm:mt-6 sm:inline-flex sm:w-auto sm:items-center"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'static'}
           onClick={() => setActiveTab('static')}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+          className={`inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition sm:px-4 ${
             activeTab === 'static'
               ? 'bg-white text-zinc-900 shadow-sm'
               : 'text-zinc-600 hover:text-zinc-900'
           }`}
         >
-          <Lock className="h-3.5 w-3.5 text-emerald-600" />
-          <span>{t('tabStatic')}</span>
-          <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-bold text-zinc-600">
+          <Lock className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+          <span className="truncate">{t('tabStatic')}</span>
+          <span className="shrink-0 rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-bold text-zinc-600">
             {staticItems.length}
           </span>
         </button>
@@ -342,19 +342,19 @@ export function MemberDashboard() {
           role="tab"
           aria-selected={activeTab === 'dynamic'}
           onClick={() => setActiveTab('dynamic')}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+          className={`inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition sm:px-4 ${
             activeTab === 'dynamic'
               ? 'bg-white text-zinc-900 shadow-sm'
               : 'text-zinc-600 hover:text-zinc-900'
           }`}
         >
           {isPremium ? (
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500" />
           ) : (
-            <Lock className="h-3.5 w-3.5 text-amber-600" />
+            <Lock className="h-3.5 w-3.5 shrink-0 text-amber-600" />
           )}
-          <span>{t('tabDynamic')}</span>
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+          <span className="truncate">{t('tabDynamic')}</span>
+          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
             <Crown className="h-2.5 w-2.5" />
             {isPremium ? dynamicItems.length : 'PRO'}
           </span>
@@ -382,22 +382,22 @@ export function MemberDashboard() {
             </Link>
           </div>
         ) : (
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid gap-3.5 sm:mt-6 sm:gap-4 md:grid-cols-2">
             {staticItems.map((item) => (
               <article
                 key={item.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-zinc-300 sm:p-5"
+                className="flex min-w-0 flex-col justify-between gap-3.5 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-sm transition hover:border-zinc-300 sm:gap-4 sm:p-5"
               >
-                <div className="flex items-start gap-4">
+                <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                   <SavedQrThumbnail
                     payload={item.payload}
                     style={item.style}
-                    size={88}
+                    size={72}
                   />
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-zinc-700">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold uppercase text-zinc-700">
                         {tTabs(item.type)}
                       </span>
                       <span className="text-[11px] text-zinc-400">
@@ -407,7 +407,7 @@ export function MemberDashboard() {
                       </span>
                     </div>
 
-                    <h3 className="mt-2 truncate text-sm font-bold text-zinc-900">
+                    <h3 className="mt-1.5 truncate text-sm font-bold text-zinc-900">
                       {item.label}
                     </h3>
                     <p className="mt-1 break-all font-mono text-xs text-zinc-500 line-clamp-2">
@@ -416,15 +416,15 @@ export function MemberDashboard() {
                   </div>
                 </div>
 
-                <div className="space-y-2.5 border-t border-zinc-100 pt-3.5">
-                  <div className="grid grid-cols-3 gap-2">
+                <div className="space-y-2.5 border-t border-zinc-100 pt-3">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     <button
                       type="button"
                       onClick={() => handleOpenStaticInGenerator(item)}
-                      className="col-span-3 flex items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 sm:col-span-1"
+                      className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-800 sm:col-span-1 sm:py-2"
                     >
-                      <span>{t('openInGenerator')}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <span className="truncate">{t('openInGenerator')}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                     </button>
 
                     <button
@@ -441,7 +441,7 @@ export function MemberDashboard() {
                       }
                       className="col-span-1 flex items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 disabled:opacity-50"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5 shrink-0" />
                       <span>PNG</span>
                     </button>
 
@@ -457,18 +457,18 @@ export function MemberDashboard() {
                           `static-svg-${item.id}`
                         )
                       }
-                      className="col-span-2 flex items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 disabled:opacity-50 sm:col-span-1"
+                      className="col-span-1 flex items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 disabled:opacity-50"
                     >
-                      <FileCode2 className="h-3.5 w-3.5" />
+                      <FileCode2 className="h-3.5 w-3.5 shrink-0" />
                       <span>SVG</span>
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between pt-0.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                     <button
                       type="button"
                       onClick={() => handleCopy(item.payload, `s-${item.id}`)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700 transition hover:text-zinc-900"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900"
                     >
                       {copiedKey === `s-${item.id}` ? (
                         <>
@@ -488,7 +488,7 @@ export function MemberDashboard() {
                     <button
                       type="button"
                       onClick={() => handleDeleteStatic(item.id)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 transition hover:text-red-700"
+                      className="inline-flex items-center gap-1 rounded-lg border border-red-100 bg-red-50/70 px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100 hover:text-red-700"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>{t('delete')}</span>
@@ -604,15 +604,15 @@ export function MemberDashboard() {
                 return (
                   <article
                     key={item.id}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5"
+                    className="flex min-w-0 flex-col justify-between gap-3.5 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-sm sm:gap-4 sm:p-5"
                   >
-                    <div className="flex items-start gap-4">
-                      <SavedQrThumbnail payload={shortUrl} size={88} />
+                    <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                      <SavedQrThumbnail payload={shortUrl} size={72} />
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                               item.isActive
                                 ? 'bg-emerald-50 text-emerald-700'
                                 : 'bg-zinc-200 text-zinc-600'
@@ -624,7 +624,7 @@ export function MemberDashboard() {
                           </span>
                           <Link
                             href={`/dashboard/dynamic/${item.id}`}
-                            className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-zinc-800 transition hover:bg-emerald-50 hover:text-emerald-700"
+                            className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-bold text-zinc-800 transition hover:bg-emerald-50 hover:text-emerald-700"
                           >
                             <BarChart2 className="h-3 w-3 text-emerald-600" />
                             {t('dynamic.scansCount', { count: item.scanCount })}
@@ -737,38 +737,38 @@ export function MemberDashboard() {
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleOpenDynamicInGenerator(item)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 hover:text-zinc-900"
+                            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900"
                           >
-                            <ArrowUpRight className="h-3.5 w-3.5" />
+                            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                             <span>{t('dynamic.customizeQr')}</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => startEditDynamic(item)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 hover:text-zinc-900"
+                            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900"
                           >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <Pencil className="h-3.5 w-3.5 shrink-0" />
                             <span>{t('dynamic.editUrl')}</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => handleToggleActiveDynamic(item)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900"
+                            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900"
                           >
                             {item.isActive ? (
                               <>
-                                <Pause className="h-3.5 w-3.5" />
+                                <Pause className="h-3.5 w-3.5 shrink-0" />
                                 <span>{t('dynamic.pause')}</span>
                               </>
                             ) : (
                               <>
-                                <Play className="h-3.5 w-3.5" />
+                                <Play className="h-3.5 w-3.5 shrink-0" />
                                 <span>{t('dynamic.resume')}</span>
                               </>
                             )}
@@ -777,18 +777,18 @@ export function MemberDashboard() {
                           <button
                             type="button"
                             onClick={() => handleCopy(shortUrl, `d-${item.id}`)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900"
+                            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900"
                           >
                             {copiedKey === `d-${item.id}` ? (
                               <>
-                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                                 <span className="text-emerald-700">
                                   {t('copied')}
                                 </span>
                               </>
                             ) : (
                               <>
-                                <Copy className="h-3.5 w-3.5" />
+                                <Copy className="h-3.5 w-3.5 shrink-0" />
                                 <span>{t('dynamic.copyShortLink')}</span>
                               </>
                             )}
@@ -798,9 +798,9 @@ export function MemberDashboard() {
                         <button
                           type="button"
                           onClick={() => handleDeleteDynamic(item.id)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:text-red-700"
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-100 bg-red-50/70 px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100 hover:text-red-700"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5 shrink-0" />
                           <span>{t('delete')}</span>
                         </button>
                       </div>
