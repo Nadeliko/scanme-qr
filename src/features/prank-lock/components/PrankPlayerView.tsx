@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -21,17 +22,8 @@ import { Link, usePathname, useRouter, type AppLocale } from '@/i18n/routing';
 import { trackEvent } from '@/lib/analytics/trackEvent';
 import { decodePrankPayload } from '../codec';
 import { BlindTimerGame } from '../games/BlindTimerGame';
-import { BombDefuseGame } from '../games/BombDefuseGame';
-import { ColorLiarGame } from '../games/ColorLiarGame';
-import { DodgingBossGame } from '../games/DodgingBossGame';
 import { FakeLoadingGame } from '../games/FakeLoadingGame';
 import { HoldToUnlockGame } from '../games/HoldToUnlockGame';
-import { InvisibleTargetGame } from '../games/InvisibleTargetGame';
-import { ReverseMathGame } from '../games/ReverseMathGame';
-import { ShakyMazeGame } from '../games/ShakyMazeGame';
-import { SimonTrollGame } from '../games/SimonTrollGame';
-import { SlipperySliderGame } from '../games/SlipperySliderGame';
-import { TrollCaptchaGame } from '../games/TrollCaptchaGame';
 import { soundEngine } from '../soundEngine';
 import {
   CONCRETE_PRANK_GAMES,
@@ -39,6 +31,58 @@ import {
   type ConcretePrankGameId,
   type PrankPayload,
 } from '../types';
+
+const BombDefuse3DGame = dynamic(
+  () =>
+    import('../games-3d/BombDefuse3DGame').then((m) => m.BombDefuse3DGame),
+  { ssr: false }
+);
+const DodgingBoss3DGame = dynamic(
+  () =>
+    import('../games-3d/DodgingBoss3DGame').then((m) => m.DodgingBoss3DGame),
+  { ssr: false }
+);
+const ShakyMaze3DGame = dynamic(
+  () =>
+    import('../games-3d/ShakyMaze3DGame').then((m) => m.ShakyMaze3DGame),
+  { ssr: false }
+);
+const SlipperySlider3DGame = dynamic(
+  () =>
+    import('../games-3d/SlipperySlider3DGame').then(
+      (m) => m.SlipperySlider3DGame
+    ),
+  { ssr: false }
+);
+const SimonTroll3DGame = dynamic(
+  () =>
+    import('../games-3d/SimonTroll3DGame').then((m) => m.SimonTroll3DGame),
+  { ssr: false }
+);
+const InvisibleTarget3DGame = dynamic(
+  () =>
+    import('../games-3d/InvisibleTarget3DGame').then(
+      (m) => m.InvisibleTarget3DGame
+    ),
+  { ssr: false }
+);
+const TrollCaptcha3DGame = dynamic(
+  () =>
+    import('../games-3d/TrollCaptcha3DGame').then(
+      (m) => m.TrollCaptcha3DGame
+    ),
+  { ssr: false }
+);
+const ColorLiar3DGame = dynamic(
+  () =>
+    import('../games-3d/ColorLiar3DGame').then((m) => m.ColorLiar3DGame),
+  { ssr: false }
+);
+const ReverseMath3DGame = dynamic(
+  () =>
+    import('../games-3d/ReverseMath3DGame').then((m) => m.ReverseMath3DGame),
+  { ssr: false }
+);
 
 function pickGameQueue(payload: PrankPayload): ConcretePrankGameId[] {
   if (payload.gameId === 'custom' && payload.customGames?.length) {
@@ -267,7 +311,7 @@ export function PrankPlayerView() {
         );
       case 'slippery-slider':
         return (
-          <SlipperySliderGame
+          <SlipperySlider3DGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}
@@ -275,7 +319,7 @@ export function PrankPlayerView() {
         );
       case 'dodging-boss':
         return (
-          <DodgingBossGame
+          <DodgingBoss3DGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}
@@ -283,7 +327,7 @@ export function PrankPlayerView() {
         );
       case 'troll-captcha':
         return (
-          <TrollCaptchaGame
+          <TrollCaptcha3DGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}
@@ -291,7 +335,7 @@ export function PrankPlayerView() {
         );
       case 'shaky-maze':
         return (
-          <ShakyMazeGame
+          <ShakyMaze3DGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}
@@ -307,7 +351,7 @@ export function PrankPlayerView() {
         );
       case 'color-liar':
         return (
-          <ColorLiarGame
+          <ColorLiar3DGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}
@@ -315,7 +359,7 @@ export function PrankPlayerView() {
         );
       case 'reverse-math':
         return (
-          <ReverseMathGame
+          <ReverseMath3DGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}
@@ -323,7 +367,7 @@ export function PrankPlayerView() {
         );
       case 'bomb-defuse':
         return (
-          <BombDefuseGame
+          <BombDefuse3DGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}
@@ -331,7 +375,7 @@ export function PrankPlayerView() {
         );
       case 'invisible-target':
         return (
-          <InvisibleTargetGame
+          <InvisibleTarget3DGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}
@@ -339,7 +383,7 @@ export function PrankPlayerView() {
         );
       case 'simon-troll':
         return (
-          <SimonTrollGame
+          <SimonTroll3DGame
             key={key}
             onWin={handleStageWin}
             onFail={handleStageFail}
@@ -381,6 +425,7 @@ export function PrankPlayerView() {
           </div>
 
           <div className="flex items-center gap-1.5">
+
             {!unlocked && (
               <span className="rounded-lg bg-zinc-100 px-2 py-1 font-mono text-xs font-bold text-zinc-600 tabular-nums">
                 {elapsedSec.toFixed(1)}s
